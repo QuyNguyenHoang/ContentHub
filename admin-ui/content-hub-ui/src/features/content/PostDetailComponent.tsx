@@ -17,8 +17,10 @@ import {
   cilWarning,
 } from "@coreui/icons";
 import { postApi, type PostDetailResponse } from "../../api/content/post.api";
-
+import FollowButton from "./FollowComponent";
+import followApi from "../../api/content/follow.api";
 export default function PostDetailPage() {
+  const DEFAULT_AVATAR = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
   const { slug } = useParams();
   const postId = slug ? slug.slice(-36) : null;
   // increase View
@@ -64,7 +66,8 @@ export default function PostDetailPage() {
   }, [location]);
   const [postDetail, setPostDetail] = useState<PostDetailResponse | null>(null);
   const [loading, setLoading] = useState(false);
-
+ //Follower count
+  const [followerCount, setFollowerCount] = useState(0);
   const getPostById = async () => {
     try {
       if (!postId) return;
@@ -72,13 +75,14 @@ export default function PostDetailPage() {
       setLoading(true);
       const res = await postApi.getById(postId);
       setPostDetail(res.data);
+      const followerCount = await followApi.getFollowersCount(res.data.authorUserId);
+      setFollowerCount(followerCount.data.count);
     } catch (error) {
       console.log("Load post detail fail", error);
     } finally {
       setLoading(false);
     }
   };
-
   useEffect(() => {
     getPostById();
   }, [postId]);
@@ -226,7 +230,7 @@ export default function PostDetailPage() {
           </div>
         </div>
         {/* RIGHT NAV */}
-        <div className=" d-none d-md-block col-md-3 col-lg-3 bg-white  rounded-2 p-0">
+        <div className=" d-flex flex-column d-md-block col-md-3 col-lg-3 bg-white  rounded-2 p-2">
           <div
             style={{
               position: "sticky",
@@ -244,16 +248,19 @@ export default function PostDetailPage() {
                 <div className="d-flex align-items-center gap-2">
                   <img
                     src={
-                      postDetail?.authorAvatar ? postDetail.authorAvatar : "No"
+                      postDetail?.authorAvatar ? postDetail.authorAvatar : DEFAULT_AVATAR
                     }
                     className="rounded-circle"
                     width={48}
                     height={48}
                   />
                   <span>{postDetail?.authorName}</span>
+                  <span className="ms-5">{followerCount} follow</span>
                 </div>
-                <div className="flex-grow-1 px-5">
-                  <button className="btn btn-primary w-100">Follow</button>
+                <div className="flex-grow-1 mt-2 px-2">
+                  {postDetail?.authorUserId && (
+                    <FollowButton authorId={postDetail.authorUserId} />
+                  )}
                 </div>
               </div>
             </div>

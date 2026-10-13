@@ -52,12 +52,13 @@ export default function FollowButton({
   };
 
   if (!user || user.userId === authorId) {
+    console.log("User null", user, user?.userId);
     return null;
   }
 
   return (
     <button
-      className={`btn ${
+      className={`btn w-100 ${
         isFollowing ? "btn-outline-secondary" : "btn-primary"
       }`}
       disabled={loading}

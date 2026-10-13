@@ -192,7 +192,7 @@ export default function UserManagement({}: Props) {
           <div>
             <button
               className="btn btn-sm btn-outline-success rounded-2 fw-bold text-nowrap"
-              onClick={() => navigate("/new")}
+              onClick={() => navigate("/admin/users/newUser")}
             >
               + New User
             </button>

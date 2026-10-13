@@ -184,7 +184,7 @@ export default function AppHeaderUser() {
                   </Link>
                 </li>
                 <li className="nav-item">
-                  <Link className="nav-link" to="/courses">
+                  <Link className="nav-link" to="/document">
                     Tài liệu
                   </Link>
                 </li>

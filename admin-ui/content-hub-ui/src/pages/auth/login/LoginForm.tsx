@@ -65,7 +65,7 @@ export default function LoginForm({
             <form onSubmit={handleLogin}>
               {/* USERNAME */}
               <div className="mb-2 ">
-                <label className="form-label small text-muted">Username</label>
+                <label className="form-label small text-muted">Username : <span className="text-danger">Demo</span></label>
 
                 <div></div>
                 <div className="input-group  ">
@@ -92,7 +92,7 @@ export default function LoginForm({
 
               {/* PASSWORD */}
               <div className="mb-3">
-                <label className="form-label small text-muted">Password</label>
+                <label className="form-label small text-muted">Password : <span className="text-danger">Demo@123</span></label>
 
                 <div className="input-group input-group">
                   <span className="input-group-text">

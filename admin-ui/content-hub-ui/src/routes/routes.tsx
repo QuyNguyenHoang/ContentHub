@@ -7,7 +7,8 @@ import RegisterComponent from "../features/auth/RegisterComponent";
 import UserGuad from "../api/extentions/userGuad";
 import RoleManagement from "../features/system/RoleManagement";
 import PermissionManagement from "../features/system/PermissionManagement";
-import FollowButton from "../features/content/FollowComponent";
+import DocumentComponent from "../features/document/document";
+import NewUser from "../pages/system/User/NewUser";
 const NotFoundPage = lazy(() => import("../pages/ErrorPage/404"));
 const Home = lazy(() => import("../pages/home/Home"));
 const ContentHub = lazy(() => import("../pages/home/ContentHub"));
@@ -53,6 +54,7 @@ const routes = [
           { path: "series", name: "Series", element: <SeriesList /> },
           { path: "posts", name: "Posts", element: <PostManagement /> },
           { path: "users", name: "Users", element: <UserManagement /> },
+          { path: "users/newUser", name: "NewUser", element: <NewUser /> },
         ],
       },
     ],
@@ -68,7 +70,7 @@ const routes = [
             path: "posts/:slug",
             element: <PostDetail />,
           },
-
+          { path: "/document", element: <DocumentComponent /> },
           { path: "/comment", element: <Comment /> },
         ],
       },
@@ -96,14 +98,6 @@ const routes = [
   { path: "/register", element: <RegisterComponent /> },
 
   { path: "/404", element: <NotFoundPage /> },
-  {
-  path: "/follow",
-  element: (
-    <FollowButton
-      authorId="c3d746ba-a82d-421e-bb8e-64ae705d9626"
-    />
-  ),
-}
 ];
 
 export default routes;

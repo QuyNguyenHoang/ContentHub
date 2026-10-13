@@ -54,6 +54,7 @@ export interface PostDetailResponse {
   dateModified?: string | null;
   paidDate?: string | null;
   isDeleted: boolean;
+  authorUserId:string;
   commentCount: number;
 }
 export interface Tag {

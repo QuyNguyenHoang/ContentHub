@@ -59,12 +59,13 @@ export default function HomePage() {
         className="d-flex align-items-center"
       >
         <Container>
+                      
           <Row className="align-items-center gy-5">
             <Col lg={5}>
               <Badge bg="light" text="primary" className="px-3 py-2 mb-4">
                 🚀 Trusted by 50,000+ readers
               </Badge>
-
+              
               <h2
                 className="fw-bold text-white mb-4"
                 style={{
@@ -96,7 +97,11 @@ export default function HomePage() {
                   Explore Articles
                 </Button>
 
-                <Button size="lg" variant="outline-light" onClick={()=>navigate("/posts")}>
+                <Button
+                  size="lg"
+                  variant="outline-light"
+                  onClick={() => navigate("/posts")}
+                >
                   Start Reading
                 </Button>
               </div>
