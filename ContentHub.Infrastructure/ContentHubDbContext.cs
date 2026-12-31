@@ -30,6 +30,8 @@ namespace ContentHub.Infrastructure
         public DbSet<Comment> Comments { get; set; }
         public DbSet<Reaction> Reactions { get; set; }
         public DbSet<UserFollow> UserFollows { get; set; }
+        public DbSet<Portfolio> Portfolios { get; set; }
+        public DbSet<PortfolioCv> PortfolioCvs { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
 
         {
@@ -71,6 +73,23 @@ namespace ContentHub.Infrastructure
             .WithMany()
             .HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Restrict);
+            builder.Entity<Portfolio>(entity =>
+            {
+                entity.HasOne(x => x.User)
+                    .WithOne()
+                    .HasForeignKey<Portfolio>(x => x.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.OwnsMany(x => x.Skills, x => x.ToJson());
+                entity.OwnsMany(x => x.Experiences, x => x.ToJson());
+                entity.OwnsMany(x => x.Educations, x => x.ToJson());
+                entity.OwnsMany(x => x.Projects, x => x.ToJson());
+            });
+            builder.Entity<PortfolioCv>()
+                .HasOne(x => x.User)
+                .WithMany()
+                .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
             foreach (var entityType in builder.Model.GetEntityTypes())
             {
                 foreach (var property in entityType.GetProperties())

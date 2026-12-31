@@ -1,0 +1,204 @@
+.pf-cv-count {
+  flex: none;
+  padding: 0.25rem 0.8rem;
+  border-radius: 99px;
+  background: var(--pf-tint);
+  color: var(--pf-text);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+/* ---------- Khung chọn file ---------- */
+.pf-drop {
+  display: flex;
+  gap: 1.1rem;
+  align-items: center;
+  padding: 1.5rem;
+  border: 2px dashed #b9c9dd;
+  border-radius: 14px;
+  background: #f8fafd;
+  color: var(--pf-text);
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+
+  &:is(:hover, .is-dragging):not([aria-disabled="true"]) {
+    border-color: var(--pf-blue);
+    background: #eaf2ff;
+  }
+
+  &:has(:focus-visible) {
+    outline: 3px solid #78adff;
+    outline-offset: 2px;
+  }
+
+  &[aria-disabled="true"] {
+    cursor: default;
+
+    & > svg {
+      color: #8796aa;
+    }
+  }
+
+  & > svg {
+    flex: none;
+    box-sizing: content-box;
+    padding: 0.7rem;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--pf-line);
+    color: var(--pf-blue);
+    font-size: 1.6rem;
+  }
+
+  & > span {
+    flex: 1;
+    min-width: 0;
+  }
+
+  & strong {
+    display: block;
+    color: var(--pf-ink);
+    font-weight: 600;
+  }
+
+  & progress {
+    width: 100%;
+    height: 8px;
+    margin-top: 0.5rem;
+    accent-color: var(--pf-blue);
+  }
+}
+
+.pf-drop + .pf-error {
+  margin: 0.75rem 0 0;
+}
+
+/* ---------- Danh sách CV ---------- */
+.pf-cvs {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  & > li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    align-items: center;
+    padding: 0.9rem 0.75rem 0.9rem 1rem;
+    border: 1px solid var(--pf-line);
+    border-radius: 14px;
+    transition: border-color 0.2s;
+
+    &:hover {
+      border-color: #a9bdd6;
+    }
+
+    &.is-main {
+      border-color: #9fd3b8;
+      background: #f4fbf7;
+    }
+
+    &[aria-busy="true"] {
+      opacity: 0.6;
+    }
+  }
+}
+
+.pf-cv-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 12px;
+  background: #e4eeff;
+  color: var(--pf-blue);
+  font-size: 1.4rem;
+
+  &.is-pdf {
+    background: #fde8e9;
+    color: var(--pf-red);
+  }
+}
+
+.pf-cv-info {
+  flex: 1 1 11rem;
+  min-width: 0;
+
+  & > strong {
+    display: block;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  & small {
+    display: block;
+    color: var(--pf-text);
+  }
+}
+
+.pf-cv-main,
+.pf-link {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  margin-top: 0.3rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.pf-cv-main {
+  color: #13774a;
+}
+
+.pf-link {
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--pf-blue);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.pf-cv-actions,
+.pf-cv-confirm {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  margin-left: auto;
+}
+
+.pf-cv-confirm {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  & span {
+    font-weight: 500;
+  }
+}
+
+.pf-cv-rename {
+  display: flex;
+  flex: 1 1 15rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  & .input-group {
+    flex: 1 1 13rem;
+    width: auto;
+  }
+}
+
+.pf-cv-frame {
+  display: block;
+  width: 100%;
+  height: calc(100dvh - 7rem);
+  border: 0;
+}

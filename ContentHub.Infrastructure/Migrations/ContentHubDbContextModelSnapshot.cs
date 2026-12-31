@@ -67,6 +67,108 @@ namespace ContentHub.Infrastructure.Migrations
                     b.ToTable("Comments");
                 });
 
+            modelBuilder.Entity("ContentHub.Domain.Data.Entities.Portfolio", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("DateModified")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("GithubUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("Headline")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("LinkedinUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("Location")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<bool>("OpenToWork")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("Summary")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Website")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("Portfolios");
+                });
+
+            modelBuilder.Entity("ContentHub.Domain.Data.Entities.PortfolioCv", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<byte[]>("Data")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("boolean");
+
+                    b.Property<long>("Size")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PortfolioCvs");
+                });
+
             modelBuilder.Entity("ContentHub.Domain.Data.Entities.Post", b =>
                 {
                     b.Property<Guid>("Id")
@@ -848,6 +950,170 @@ namespace ContentHub.Infrastructure.Migrations
                     b.Navigation("Parent");
 
                     b.Navigation("Post");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ContentHub.Domain.Data.Entities.Portfolio", b =>
+                {
+                    b.HasOne("ContentHub.Domain.Data.Identity.AppUser", "User")
+                        .WithOne()
+                        .HasForeignKey("ContentHub.Domain.Data.Entities.Portfolio", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsMany("ContentHub.Domain.Data.Entities.PortfolioEducation", "Educations", b1 =>
+                        {
+                            b1.Property<Guid>("PortfolioId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            b1.Property<string>("Degree")
+                                .HasColumnType("text");
+
+                            b1.Property<string>("Description")
+                                .HasColumnType("text");
+
+                            b1.Property<string>("EndMonth")
+                                .HasColumnType("text");
+
+                            b1.Property<string>("School")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.Property<string>("StartMonth")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.HasKey("PortfolioId", "Id");
+
+                            b1.ToTable("Portfolios");
+
+                            b1.ToJson("Educations");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PortfolioId");
+                        });
+
+                    b.OwnsMany("ContentHub.Domain.Data.Entities.PortfolioExperience", "Experiences", b1 =>
+                        {
+                            b1.Property<Guid>("PortfolioId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            b1.Property<string>("Company")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.Property<string>("Description")
+                                .HasColumnType("text");
+
+                            b1.Property<string>("EndMonth")
+                                .HasColumnType("text");
+
+                            b1.Property<string>("Position")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.Property<string>("StartMonth")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.HasKey("PortfolioId", "Id");
+
+                            b1.ToTable("Portfolios");
+
+                            b1.ToJson("Experiences");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PortfolioId");
+                        });
+
+                    b.OwnsMany("ContentHub.Domain.Data.Entities.PortfolioProject", "Projects", b1 =>
+                        {
+                            b1.Property<Guid>("PortfolioId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            b1.Property<string>("Description")
+                                .HasColumnType("text");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.Property<string>("Role")
+                                .HasColumnType("text");
+
+                            b1.Property<string>("Technologies")
+                                .HasColumnType("text");
+
+                            b1.Property<string>("Url")
+                                .HasColumnType("text");
+
+                            b1.HasKey("PortfolioId", "Id");
+
+                            b1.ToTable("Portfolios");
+
+                            b1.ToJson("Projects");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PortfolioId");
+                        });
+
+                    b.OwnsMany("ContentHub.Domain.Data.Entities.PortfolioSkill", "Skills", b1 =>
+                        {
+                            b1.Property<Guid>("PortfolioId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            b1.Property<int>("Level")
+                                .HasColumnType("integer");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.HasKey("PortfolioId", "Id");
+
+                            b1.ToTable("Portfolios");
+
+                            b1.ToJson("Skills");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PortfolioId");
+                        });
+
+                    b.Navigation("Educations");
+
+                    b.Navigation("Experiences");
+
+                    b.Navigation("Projects");
+
+                    b.Navigation("Skills");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ContentHub.Domain.Data.Entities.PortfolioCv", b =>
+                {
+                    b.HasOne("ContentHub.Domain.Data.Identity.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("User");
                 });

@@ -1,0 +1,226 @@
+.pf-preview {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+
+  & a {
+    color: #0a58ca;
+    text-decoration-color: rgb(10 88 202 / 0.35);
+    text-underline-offset: 0.2em;
+
+    &:hover {
+      text-decoration-color: currentcolor;
+    }
+  }
+
+  & > header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    align-items: center;
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+    background:
+      radial-gradient(
+        circle at 90% -20%,
+        rgb(58 134 255 / 0.4),
+        transparent 55%
+      ),
+      linear-gradient(115deg, #0c1829 40%, #123462);
+    color: #fff;
+
+    & img {
+      flex: none;
+      border: 3px solid rgb(255 255 255 / 0.16);
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    & > div {
+      flex: 1 1 14rem;
+      min-width: 0;
+    }
+
+    & h3 {
+      margin: 0;
+      font-weight: 700;
+      font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.1rem);
+      line-height: 1.25;
+    }
+
+    & p {
+      margin: 0.3rem 0 0;
+      color: #b9c7da;
+      font-size: 1.05rem;
+    }
+  }
+
+  & section + section {
+    margin-top: 2rem;
+  }
+
+  & section > div + div {
+    margin-top: 1.5rem;
+  }
+
+  /* Công ty, vai trò, bằng cấp: nhạt hơn tên ở ngay trên */
+  & section > div > p:not(.pf-preview-text) {
+    color: #4d5c70;
+    font-weight: 500;
+    font-size: 0.95rem;
+  }
+
+  & p {
+    margin: 0;
+  }
+
+  & small {
+    color: #4d5c70;
+    font-size: 0.9rem;
+  }
+
+  & h4 {
+    margin: 0 0 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #dbe3ed;
+    color: #0a58ca;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  & h5 {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.02rem;
+    line-height: 1.5;
+  }
+}
+
+.pf-preview .pf-preview-empty {
+  padding: 3rem 1.5rem;
+  color: #4d5c70;
+  text-align: center;
+}
+
+.pf-preview-columns {
+  display: grid;
+}
+
+.pf-preview-side,
+.pf-preview-main {
+  min-width: 0;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.pf-preview-side {
+  background: #f5f8fc;
+}
+
+/* Giữ nguyên các chỗ xuống dòng người dùng đã gõ */
+.pf-preview-text {
+  white-space: pre-line;
+
+  p + &:not(:empty),
+  div + &:not(:empty) {
+    margin-top: 0.4rem;
+  }
+}
+
+.pf-preview .pf-open {
+  margin-top: 0.75rem;
+}
+
+.pf-preview .pf-tags {
+  margin-top: 0.6rem;
+}
+
+.pf-preview-timeline > div {
+  position: relative;
+  padding-left: 1.5rem;
+
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 0.45rem;
+    left: 0;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: #0a58ca;
+  }
+
+  &:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 0.8rem;
+    bottom: -2rem;
+    left: calc(0.35rem - 1px);
+    width: 2px;
+    background: #dbe3ed;
+  }
+}
+
+.pf-preview-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.pf-preview-contacts,
+.pf-preview-skills {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  font-size: 0.95rem;
+  list-style: none;
+
+  & li {
+    display: flex;
+    gap: 0.65rem;
+  }
+}
+
+.pf-preview-contacts {
+  & svg {
+    flex: none;
+    margin-top: 0.35rem;
+    color: #4d5c70;
+  }
+
+  & span {
+    min-width: 0;
+  }
+}
+
+.pf-preview-skills {
+  gap: 0.9rem;
+
+  & li {
+    flex-wrap: wrap;
+    gap: 0.35rem 0.65rem;
+    justify-content: space-between;
+  }
+
+  & .pf-level {
+    flex: 0 0 calc(100% + 4px);
+    --pf-blue: #0a58ca;
+  }
+
+  & strong {
+    min-width: 0;
+    font-weight: 600;
+  }
+
+  & span {
+    flex: none;
+    color: #4d5c70;
+  }
+}
+
+@media (min-width: 768px) {
+  .pf-preview-columns:has(.pf-preview-side):has(.pf-preview-main) {
+    grid-template-columns: 18.5rem minmax(0, 1fr);
+  }
+}

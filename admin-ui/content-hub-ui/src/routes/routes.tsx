@@ -23,6 +23,7 @@ const NewPost = lazy(() => import("../pages/content/PostForUserUI/NewPostUI"));
 const PostDetail = lazy(
   () => import("../features/content/PostDetailComponent"),
 );
+const Portfolio = lazy(() => import("../pages/content/Portfolio/Portfolio"));
 const Comment = lazy(() => import("../features/content/CommentBox"));
 const PostManagement = lazy(
   () => import("../features/content/PostManagementComponent"),
@@ -70,6 +71,7 @@ const routes = [
             path: "posts/:slug",
             element: <PostDetail />,
           },
+          { path: "/portfolio", element: <Portfolio /> },
           { path: "/document", element: <DocumentComponent /> },
           { path: "/comment", element: <Comment /> },
         ],
