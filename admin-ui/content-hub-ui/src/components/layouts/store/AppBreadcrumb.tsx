@@ -4,6 +4,7 @@ import { useLocation, matchPath, Link } from "react-router-dom";
 import { CBreadcrumb, CBreadcrumbItem } from "@coreui/react";
 
 import routes from "../../../routes/routes";
+import "./AppBreadcrumb.css";
 
 interface AppRoute {
   path?: string;
@@ -86,7 +87,7 @@ const AppBreadcrumb: React.FC = () => {
   const breadcrumbs = getBreadcrumbs(currentLocation);
 
   return (
-    <CBreadcrumb className="my-0">
+    <CBreadcrumb className="admin-breadcrumb">
       <CBreadcrumbItem>
         <Link to="/">Home</Link>
       </CBreadcrumbItem>

@@ -1,74 +1,67 @@
-import { BsCalendar, BsEye, BsFire } from "react-icons/bs";
+import { BsEye, BsFire } from "react-icons/bs";
 import type { PostResponse } from "../../../api/content/post.api";
 import { Link } from "react-router-dom";
+import "./PostSideBar.css";
 
-interface Props{
-  posts:PostResponse[] | null;
-  postByViewCount:PostResponse[] | [];
- }
+interface Props {
+  posts: PostResponse[] | null;
+  postByViewCount: PostResponse[] | [];
+}
 
-export function PostSideBar({
-  postByViewCount,
-}:Props) {
+const dateFormatter = new Intl.DateTimeFormat("vi-VN", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+});
+
+export function PostSideBar({ postByViewCount }: Props) {
   return (
-    <div>
+    <aside className="post-side" aria-labelledby="post-side-title">
       {/* Collapse đơn giản: desktop luôn hiện, mobile ẩn */}
       <div className="collapse d-lg-block" id="sidebarHot">
-        <div
-          className="bg-white rounded-4 border-0 shadow-lg p-3"
-          style={{maxHeight:"1000px"}}
-        >
-          {/* Tiêu đề HOT */}
-          <div className="d-flex justify-content-center align-items-center gap-2 p-3 text-danger">
-            <BsFire size={24} />
-            <h5 className="m-0">POPULAR POSTS</h5>
-          </div>
+        <div className="post-side-box">
+          <h2
+            id="post-side-title"
+            className="d-flex align-items-center gap-2 mb-3"
+          >
+            <BsFire aria-hidden="true" />
+            Popular posts
+          </h2>
 
-          {postByViewCount?.map((p) => {
-            return (
-              <div
-                className="d-flex flex-row align-items-center border-bottom border-2"
-                key={p.id}
-              >
-                <div className="m-2">
-                  <img
-                    src={
-                      p.coverImage
-                        ? p.coverImage
-                        : "https://res.cloudinary.com/dg2ztzhrt/image/upload/v1775317449/contenthub_image/tfypgnrexftyhtdw5yzw.jpg"
-                    }
-                    width={56}
-                    height={56}
-                    style={{ display: "block" }}
-                    className="rounded-2"
-                  />
-                </div>
-                <div className="d-flex flex-column ms-1 small">
+          <ol className="list-unstyled m-0">
+            {postByViewCount?.map((p, index) => (
+              <li key={p.id}>
+                <span className="post-side-rank" aria-hidden="true">
+                  {index + 1}
+                </span>
+                <div>
                   <Link
-                    to={`/posts/${p.slug} - ${p.id}`}
-                    className="small text-truncate text-dark fw-bold text-decoration-none link-primary"
-                    style={{
-                      maxWidth: "300px",
-                    }}
+                    to={`/posts/${p.slug}-${p.id}`}
+                    className="stretched-link"
                   >
                     {p.name}
                   </Link>
-                  <span>
-                    <BsCalendar className="me-1" />
-                    {p.dateCreated
-                      ? new Date(p.dateCreated).toDateString()
-                      : ""}
-                  </span>
-                  <div className="d-flex align-items-center gap-1">
-                    <BsEye />
-                    <span>{p.viewCount}</span>
-                  </div>
+                  <p className="d-flex flex-wrap column-gap-3 m-0">
+                    {p.dateCreated && (
+                      <time dateTime={p.dateCreated}>
+                        {dateFormatter.format(new Date(p.dateCreated))}
+                      </time>
+                    )}
+                    <span className="d-inline-flex align-items-center gap-1">
+                      <BsEye aria-hidden="true" />
+                      {p.viewCount}
+                      <span className="visually-hidden">views</span>
+                    </span>
+                  </p>
                 </div>
-              </div>
-            );
-          })}
+                {p.coverImage && (
+                  <img src={p.coverImage} alt="" width={64} height={64} />
+                )}
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
-    </div>
+    </aside>
   );
 }

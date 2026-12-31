@@ -1,0 +1,360 @@
+/* Phông chữ thiết kế riêng cho tiếng Việt, giống trang chủ */
+@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap");
+
+/* Giao diện danh sách bài viết. Mọi quy tắc nằm trong .post-list nên không ảnh hưởng trang khác. */
+.post-list {
+  --pl-ink: #0c1829;
+  --pl-text: #4d5c70;
+  --pl-line: #dbe3ed;
+  --pl-hover: #eef3f9;
+  --pl-blue: #0a58ca;
+  --pl-blue-soft: #e4eeff;
+  --pl-radius: 20px;
+
+  color: var(--pl-ink);
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+
+  & .btn {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    color: var(--pl-text);
+    font-weight: 500;
+
+    &:hover {
+      background: var(--pl-hover);
+      color: var(--pl-ink);
+    }
+  }
+
+  & :is(a, button):focus-visible {
+    outline: 3px solid #78adff;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+}
+
+/* ---------- Thanh chọn ---------- */
+.post-list-bar {
+  padding: 0.35rem;
+  border: 1px solid var(--pl-line);
+  border-radius: var(--pl-radius);
+  background: #fff;
+
+  & .btn {
+    min-height: 2.75rem;
+    border-radius: 15px;
+  }
+
+  & .post-list-more {
+    width: 2.75rem;
+    margin-left: 0.35rem;
+    padding: 0;
+  }
+}
+
+/* ---------- Thẻ bài viết ---------- */
+.post-card {
+  --pad: clamp(1.1rem, 3vw, 1.75rem);
+
+  display: grid;
+  grid-template:
+    "author author"
+    "title media"
+    "desc desc"
+    "foot foot" / minmax(0, 1fr) 5.5rem;
+  column-gap: 1rem;
+  padding: var(--pad);
+  border: 1px solid var(--pl-line);
+  border-radius: var(--pl-radius);
+  background: #fff;
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s;
+
+  &:hover {
+    border-color: #b9c9dd;
+    box-shadow: 0 18px 40px -24px rgb(12 24 41 / 0.4);
+  }
+
+  &:hover .post-card-cover img {
+    transform: scale(1.07);
+  }
+}
+
+.post-card-author {
+  display: flex;
+  grid-area: author;
+  gap: 0.8rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.post-card-media {
+  grid-area: media;
+}
+
+.post-card-foot {
+  grid-area: foot;
+  margin-top: 1rem;
+}
+
+/* Bài đầu tiên: ảnh lớn tràn sát ba mép thẻ */
+.post-card-lead {
+  grid-template: "media" "author" "title" "desc" "foot" / minmax(0, 1fr);
+
+  & .post-card-media {
+    margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 1.5rem;
+  }
+
+  & .post-card-cover {
+    aspect-ratio: 2;
+    border-radius: calc(var(--pl-radius) - 1px) calc(var(--pl-radius) - 1px) 0 0;
+  }
+
+  & .post-card-title {
+    font-size: clamp(1.45rem, 1.1rem + 1.5vw, 2.1rem);
+    line-height: 1.3;
+  }
+}
+
+.post-card-cover {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--pl-hover);
+
+  & img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Ảnh tải qua Cloudinary có viền trắng 5px, phóng nhẹ để giấu đi */
+    transform: scale(1.035);
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+
+.post-card-avatar {
+  border: 1px solid var(--pl-line);
+  object-fit: cover;
+}
+
+.post-card-meta {
+  min-width: 0;
+  color: var(--pl-text);
+  font-size: 0.875rem;
+
+  & strong {
+    color: var(--pl-ink);
+    font-weight: 600;
+    font-size: 1rem;
+  }
+}
+
+.post-card-title {
+  grid-area: title;
+  margin: 0;
+  font-weight: 700;
+  font-size: clamp(1.2rem, 1.1rem + 0.5vw, 1.45rem);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+
+  & a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s;
+
+    &:hover {
+      color: var(--pl-blue);
+    }
+  }
+}
+
+.post-card-desc {
+  grid-area: desc;
+  align-self: start;
+  display: -webkit-box;
+  margin: 0.6rem 0 0;
+  overflow: hidden;
+  color: var(--pl-text);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+/* Trang giấy nằm lệch trên nền màu, dùng khi bài chưa có ảnh */
+.post-sheet {
+  --tone: #8fb8ff;
+
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--tone);
+
+  & > div {
+    width: 72%;
+    height: 100%;
+    margin: 18% 0 0 14%;
+    padding: 0.5rem 0.65rem;
+    border-radius: 7px 7px 0 0;
+    /* Các dòng chữ trên giấy */
+    background:
+      linear-gradient(#c9d6e6 0 0) 0.65rem 2.4rem / 65% 5px no-repeat,
+      linear-gradient(var(--tone) 0 0) 0.65rem 3.15rem / 45% 5px no-repeat,
+      linear-gradient(#c9d6e6 0 0) 0.65rem 3.9rem / 60% 5px no-repeat,
+      #fff;
+    font-weight: 700;
+    font-size: 1.35rem;
+    line-height: 1.2;
+    transform: rotate(-4deg);
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+
+.post-sheet-1 {
+  --tone: #86dcb0;
+}
+
+.post-sheet-2 {
+  --tone: #ffc98a;
+}
+
+.post-sheet-3 {
+  --tone: #f3a6b5;
+}
+
+.post-card:hover .post-sheet > div {
+  transform: rotate(0deg) translateY(-6%);
+}
+
+.post-card-tag {
+  padding: 0.25rem 0.75rem;
+  border-radius: 99px;
+  background: var(--pl-hover);
+  color: var(--pl-text);
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+
+  &:hover {
+    background: var(--pl-blue-soft);
+    color: var(--pl-blue);
+  }
+}
+
+.post-card-read {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-left: auto;
+  color: var(--pl-blue);
+  font-weight: 600;
+  text-decoration: none;
+
+  & svg {
+    transition: transform 0.25s;
+  }
+
+  &:hover svg {
+    transform: translateX(4px);
+  }
+}
+
+.post-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+  /* Kéo sang trái để chữ trong nút thẳng hàng với nội dung */
+  margin: 0.75rem 0 -0.5rem -0.85rem;
+
+  & .btn {
+    padding: 0.5rem 0.85rem;
+    border-radius: 99px;
+    font-size: 0.925rem;
+    white-space: nowrap;
+  }
+
+  & .post-card-liked svg {
+    animation: post-like 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  & .post-card-liked,
+  & .post-card-liked:hover {
+    background: var(--pl-blue-soft);
+    color: var(--pl-blue);
+  }
+}
+
+@keyframes post-like {
+  40% {
+    transform: scale(1.35) rotate(-12deg);
+  }
+}
+
+/* ---------- Điện thoại ---------- */
+@media (max-width: 575.98px) {
+  .post-list-bar .btn {
+    gap: 0.35rem;
+    padding-inline: 0.4rem;
+    font-size: 0.9rem;
+  }
+
+  .post-list-bar .flex-fill svg {
+    display: none;
+  }
+
+  .post-card-actions {
+    margin-left: -0.5rem;
+
+    & .btn {
+      gap: 0.35rem;
+      min-height: 2.5rem;
+      padding-inline: 0.5rem;
+      font-size: 0.85rem;
+    }
+  }
+
+  /* Chỉ còn biểu tượng, chữ vẫn được trình đọc màn hình đọc */
+  .post-card-save span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .post-card-read {
+    font-size: 0.9rem;
+  }
+}
+
+/* ---------- Từ máy tính bảng: ảnh nằm bên phải bài ---------- */
+@media (min-width: 576px) {
+  .post-card:not(.post-card-lead) {
+    grid-template:
+      "author media" auto
+      "title media" auto
+      "desc media" 1fr
+      "foot foot" auto / minmax(0, 1fr) clamp(9rem, 30%, 13rem);
+    column-gap: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-list *,
+  .post-card {
+    animation: none !important;
+    transition: none !important;
+  }
+}

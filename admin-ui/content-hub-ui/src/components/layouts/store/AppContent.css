@@ -1,0 +1,92 @@
+@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap");
+
+/* Màu dùng chung cho khung quản trị (thanh trên, đường dẫn, nội dung, chân trang) */
+:root {
+  --admin-page: #f2f6fb;
+  --admin-surface: #fff;
+  --admin-line: #dbe3ed;
+  --admin-ink: #0c1829;
+  --admin-muted: #4d5c70;
+  --admin-hover: #eef3f9;
+  --admin-active: #e4eeff;
+  --admin-link: #0a58ca;
+}
+
+[data-coreui-theme="dark"] {
+  --admin-page: #0f1b2d;
+  --admin-surface: #17263c;
+  --admin-line: #2c4060;
+  --admin-ink: #f0f5fb;
+  --admin-muted: #b0bfd3;
+  --admin-hover: #223552;
+  --admin-active: #1d3f78;
+  --admin-link: #a9caff;
+}
+
+.wrapper:has(.admin-content) {
+  min-width: 0;
+  background: var(--admin-page);
+
+  /* Đẩy chân trang xuống đáy khi nội dung ngắn */
+  & > .body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+}
+
+.container-fluid.admin-content {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  margin: clamp(0.75rem, 2vw, 1.75rem);
+  padding: clamp(1rem, 2vw, 1.75rem);
+  border: 1px solid var(--admin-line);
+  border-radius: 20px;
+  background: var(--admin-surface);
+  color: var(--admin-ink);
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+}
+
+/* Nút đổi màu chỉ báo cho CoreUI. Các trang con dùng Bootstrap nên cần đổi màu
+   của Bootstrap theo, nếu không chữ đen sẽ chìm trên nền tối. */
+[data-coreui-theme="dark"] .admin-content {
+  --bs-body-color: var(--admin-ink);
+  --bs-body-color-rgb: 240, 245, 251;
+  --bs-body-bg: var(--admin-surface);
+  --bs-body-bg-rgb: 23, 38, 60;
+  --bs-emphasis-color: #fff;
+  --bs-emphasis-color-rgb: 255, 255, 255;
+  --bs-secondary-color: var(--admin-muted);
+  --bs-secondary-bg: var(--admin-hover);
+  --bs-tertiary-bg: #1c2e48;
+  --bs-tertiary-bg-rgb: 28, 46, 72;
+  --bs-border-color: var(--admin-line);
+  --bs-light-rgb: 28, 46, 72;
+  --bs-white-rgb: 23, 38, 60;
+  --bs-dark-rgb: 240, 245, 251;
+  --bs-link-color-rgb: 169, 202, 255;
+  color-scheme: dark;
+
+  & .card {
+    --bs-card-bg: var(--admin-surface);
+    --bs-card-cap-bg: #1c2e48;
+    --bs-card-color: var(--admin-ink);
+  }
+
+  & .table-light {
+    --bs-table-bg: #1c2e48;
+    --bs-table-color: var(--admin-ink);
+    --bs-table-border-color: var(--admin-line);
+  }
+
+  & .text-dark {
+    color: var(--admin-ink) !important;
+  }
+}
+
+/* Mũi tên của ô chọn mặc định màu đen, đổi sang màu sáng */
+[data-coreui-theme="dark"] .admin-content .form-select {
+  --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23b0bfd3' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}

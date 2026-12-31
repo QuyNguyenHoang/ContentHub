@@ -1,0 +1,183 @@
+.comment-list,
+.comment-children {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comment-list {
+  margin-top: 0.75rem;
+
+  & > li {
+    padding-top: 1.25rem;
+  }
+}
+
+.comment {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+
+  & > img {
+    flex: none;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+}
+
+.comment-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.comment-bubble {
+  padding: 0.85rem 0.75rem 0.95rem 1.15rem;
+  border-radius: 6px 18px 18px;
+  background: #f2f6fb;
+
+  & > p {
+    margin: 0.35rem 0.4rem 0 0;
+    color: #1f2d40;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+}
+
+.comment-author {
+  line-height: 1.45;
+
+  & strong {
+    display: block;
+    font-weight: 600;
+  }
+
+  & time {
+    color: #4d5c70;
+    font-size: 0.85rem;
+  }
+}
+
+.comment-options.btn {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  color: #4d5c70;
+
+  &:hover {
+    background: #dfe8f3;
+  }
+}
+
+.comment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  /* Chữ trong nút thẳng hàng với nội dung */
+  margin: 0.25rem 0 0 0.45rem;
+}
+
+.comment-action.btn {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.35rem 0.7rem;
+  border: 0;
+  color: #4d5c70;
+  font-weight: 500;
+  font-size: 0.875rem;
+
+  &:hover {
+    background: #eef3f9;
+    color: #0c1829;
+  }
+
+  &:is(.comment-liked, .comment-toggle) {
+    color: #0a58ca;
+  }
+
+  &.comment-liked {
+    background: #e4eeff;
+  }
+}
+
+/* Nét dọc đi từ ảnh đại diện xuống các câu trả lời */
+.comment-list li:has(> .comment-children) > .comment {
+  position: relative;
+
+  &::before {
+    position: absolute;
+    top: 50px;
+    bottom: 0;
+    left: 21px;
+    width: 2px;
+    background: #cbd7e6;
+    content: "";
+  }
+}
+
+.comment-list .comment-children li:has(> .comment-children) > .comment::before {
+  top: 38px;
+  left: 15px;
+}
+
+/* Câu trả lời nối với ảnh đại diện của người được trả lời bằng một nét cong */
+.comment-children {
+  --thread: 21px; /* giữa ảnh 44px, trừ nửa nét */
+
+  margin-left: var(--thread);
+
+  & > li {
+    position: relative;
+    padding: 0.9rem 0 0 1.9rem;
+
+    &::before {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1.4rem;
+      height: calc(0.9rem + 17px);
+      border: solid #cbd7e6;
+      border-width: 0 0 2px 2px;
+      border-bottom-left-radius: 14px;
+      content: "";
+    }
+
+    &:not(:last-child)::after {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 2px;
+      background: #cbd7e6;
+      content: "";
+    }
+  }
+
+  & .comment-children {
+    --thread: 15px;
+  }
+
+  & .comment {
+    gap: 0.6rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .comment-children > li {
+    padding-left: 1.4rem;
+
+    &::before {
+      width: 1rem;
+    }
+  }
+}
+
+.comment-empty {
+  margin: 2rem 0 0.5rem;
+  color: #4d5c70;
+  text-align: center;
+}

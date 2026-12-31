@@ -1,5 +1,8 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
+import { BsPencilSquare } from "react-icons/bs";
 import { Link } from "react-router-dom";
+import "./PostComposer.css";
+
 export function PostComposer() {
   const [content, setContent] = useState("");
   const [loadForm, setLoadForm] = useState(false); // trạng thái form mở rộng
@@ -11,49 +14,58 @@ export function PostComposer() {
     setLoadForm(false); // reset form
   };
   return (
-    <div className="card p-3 mb-2">
-      <textarea
-        maxLength={256}
-        className="form-control mb-2"
-        placeholder="What's on your mind?"
-        rows={loadForm ? 4 : 2}
-        value={content}
-        onChange={(e) => {
-          const value = e.target.value;
-          setContent(value); 
-          setCount(value.length);
-        }}
-        onFocus={() => setLoadForm(true)}
-        onBlur={(e) => {
-          if (
-            !(
-              (e.relatedTarget &&
-                (e.relatedTarget as HTMLElement).tagName === "BUTTON") ||
-              (e.relatedTarget &&
-                (e.relatedTarget as HTMLElement).id === "LinkNewPost")
-            )
-          ) {
-            setLoadForm(false);
-          }
-        }}
-      ></textarea>
+    <div className="post-composer mb-3">
+      <div className="d-flex gap-3">
+        <span className="post-composer-icon" aria-hidden="true">
+          <BsPencilSquare />
+        </span>
+        <textarea
+          aria-label="What's on your mind?"
+          maxLength={256}
+          className="form-control"
+          placeholder="What's on your mind?"
+          rows={loadForm ? 4 : 1}
+          value={content}
+          onChange={(e) => {
+            const value = e.target.value;
+            setContent(value);
+            setCount(value.length);
+          }}
+          onFocus={() => setLoadForm(true)}
+          onBlur={(e) => {
+            if (
+              !(
+                (e.relatedTarget &&
+                  (e.relatedTarget as HTMLElement).tagName === "BUTTON") ||
+                (e.relatedTarget &&
+                  (e.relatedTarget as HTMLElement).id === "LinkNewPost")
+              )
+            ) {
+              setLoadForm(false);
+            }
+          }}
+        ></textarea>
+      </div>
 
       {loadForm && (
-        <div className="d-flex justify-content-between align-items-center">
-          <div className="mt-2">
-            <Link
-              id="LinkNewPost"
-              to="/new"
-              className="text-primary fw-medium text-decoration-none"
-            >
+        <div className="post-composer-foot">
+          <div>
+            <Link id="LinkNewPost" to="/new" className="post-composer-link">
               Open Full Editor
             </Link>
           </div>
           <div className="d-flex justify-content-end align-items-center">
-            <small className="text-muted me-2">{count} / 256 characters</small>
+            <span
+              className="post-composer-ring"
+              style={{ "--used": count / 256 } as CSSProperties}
+              aria-hidden="true"
+            />
+            <small>
+              {count} / 256<span> characters</span>
+            </small>
             <button
               name="BUTTON"
-              className="btn btn-primary"
+              className="btn btn-primary rounded-pill px-4"
               onClick={handlePost}
             >
               Post

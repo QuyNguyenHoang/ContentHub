@@ -1,0 +1,151 @@
+/* Thanh trên cùng: một hàng duy nhất, đường dẫn trang nằm bên trái */
+.header.admin-header {
+  --cui-header-bg: var(--admin-surface);
+
+  min-height: 4.5rem;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--admin-line);
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+
+  & > .container-fluid {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    min-height: 4.5rem;
+    padding-inline: clamp(0.75rem, 2vw, 1.75rem);
+  }
+
+  & .header-toggler,
+  & .admin-header-icons .nav-link {
+    display: grid;
+    place-items: center;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--admin-muted);
+
+    &:is(:hover, .show) {
+      background: var(--admin-hover);
+      color: var(--admin-ink);
+    }
+  }
+
+  & .header-nav {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 0.15rem;
+    align-items: center;
+  }
+
+  & .admin-header-links {
+    margin-right: 0.75rem;
+
+    & .nav-link {
+      padding: 0.45rem 0.9rem;
+      border-radius: 99px;
+      color: var(--admin-muted);
+      font-weight: 500;
+      font-size: 0.925rem;
+
+      &:hover {
+        background: var(--admin-hover);
+        color: var(--admin-ink);
+      }
+
+      &.active {
+        background: var(--admin-active);
+        color: var(--admin-link);
+      }
+    }
+  }
+
+  & .avatar {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  & .avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  & :is(a, button):focus-visible {
+    outline: 3px solid #78adff;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  /* Menu giao diện và menu tài khoản */
+  & .dropdown-menu {
+    min-width: 11rem;
+    padding: 0.4rem;
+    border: 1px solid var(--admin-line);
+    border-radius: 14px;
+    background: var(--admin-surface);
+    box-shadow: 0 16px 40px -12px rgb(12 24 41 / 0.35);
+  }
+
+  & .dropdown-header {
+    margin: 0 !important;
+    padding: 0.6rem 0.75rem 0.35rem;
+    background: none !important;
+    color: var(--admin-muted);
+    font-size: 0.85rem;
+  }
+
+  & .dropdown-item {
+    display: flex;
+    align-items: center;
+    padding: 0.55rem 0.75rem;
+    border-radius: 9px;
+    color: var(--admin-ink);
+    font-size: 0.925rem;
+    cursor: pointer;
+
+    &:is(:hover, :focus-visible) {
+      background: var(--admin-hover);
+    }
+
+    &.active {
+      background: var(--admin-active);
+      color: var(--admin-link);
+      font-weight: 600;
+    }
+
+    & .badge {
+      margin-left: auto !important;
+      border-radius: 99px;
+      background: var(--admin-hover) !important;
+      color: var(--admin-muted);
+      font-weight: 600;
+    }
+  }
+
+  & .dropdown-divider {
+    margin: 0.4rem 0.75rem;
+    border-color: var(--admin-line);
+  }
+}
+
+.admin-header .nav-item.dropdown:last-child {
+  margin-left: 0.5rem;
+
+  & .dropdown-menu {
+    min-width: 15rem;
+  }
+}
+
+/* Điện thoại: chừa chỗ cho đường dẫn trang */
+@media (max-width: 575.98px) {
+  .header.admin-header .admin-header-icons .nav-link {
+    min-width: 2.25rem;
+  }
+
+  .header.admin-header > .container-fluid {
+    gap: 0;
+  }
+}

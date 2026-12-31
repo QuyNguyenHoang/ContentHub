@@ -1,0 +1,70 @@
+.comments {
+  color: #0c1829;
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+
+  & h2 {
+    margin: 0;
+    font-weight: 700;
+    font-size: clamp(1.15rem, 1rem + 0.7vw, 1.4rem);
+  }
+
+  & .btn {
+    border-radius: 99px;
+    font-weight: 600;
+    font-size: 0.925rem;
+  }
+
+  & .btn-light {
+    background: #eef3f9;
+
+    &:hover {
+      background: #dfe8f3;
+    }
+  }
+
+  & .btn:is(.btn-primary, .btn-light) {
+    padding: 0.5rem 1.25rem;
+  }
+
+  & textarea {
+    padding: 0.85rem 1.1rem;
+    border-color: #cbd7e6;
+    border-radius: 14px;
+  }
+
+  & .dropdown-menu {
+    border-color: #dbe3ed;
+    border-radius: 14px;
+    font-size: 0.95rem;
+  }
+}
+
+.comments-sort {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex: none;
+  border: 1px solid #dbe3ed !important;
+  white-space: nowrap;
+}
+
+.comments-open {
+  width: 100%;
+  padding: 0.8rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  background: #eef3f9;
+  color: #4d5c70;
+  text-align: left;
+  transition: border-color 0.2s;
+
+  &:hover {
+    border-color: #78adff;
+  }
+}
+
+.comments-end {
+  margin: 1.5rem 0 0;
+  color: #4d5c70;
+  text-align: center;
+}

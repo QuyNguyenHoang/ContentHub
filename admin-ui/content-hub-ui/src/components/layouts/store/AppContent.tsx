@@ -1,10 +1,11 @@
 import React from 'react'
 import { Outlet } from 'react-router-dom'
 import { CContainer } from '@coreui/react'
+import './AppContent.css'
 
 const AppContent: React.FC = () => {
   return (
-    <CContainer className="px-4 min-vh-100" fluid>
+    <CContainer className="admin-content" fluid>
       <Outlet />
     </CContainer>
   )

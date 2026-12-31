@@ -1,0 +1,68 @@
+/* Cột menu bên trái, luôn dùng nền tối ở cả hai chế độ màu */
+.sidebar.admin-sidebar {
+  --cui-sidebar-bg: #0c1829;
+  --cui-sidebar-color: #b9c7da;
+
+  border: 0;
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+
+  & .sidebar-header {
+    min-height: 4.5rem;
+    padding: 0.75rem 1.25rem;
+  }
+
+  & .sidebar-brand {
+    border-radius: 10px;
+    color: #fff;
+    text-decoration: none;
+  }
+
+  & .sidebar-brand img {
+    padding: 4px;
+    border-radius: 10px;
+    background: #fff;
+    object-fit: contain;
+  }
+
+  & .sidebar-brand-full {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.1rem;
+    line-height: 1.25;
+
+    & img {
+      margin-right: 0.75rem;
+    }
+
+    & > span {
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    & small {
+      display: block;
+      color: #8fa3bd;
+      font-weight: 500;
+      font-size: 0.8rem;
+    }
+  }
+
+  & .sidebar-footer {
+    padding: 0.5rem 0.75rem;
+    border-top: 1px solid #1f3049;
+  }
+
+  & .sidebar-toggler {
+    border-radius: 10px;
+
+    &:hover {
+      background-color: #1b2c45;
+    }
+  }
+
+  & :is(a, button):focus-visible {
+    outline: 3px solid #78adff;
+    outline-offset: -3px;
+    box-shadow: none;
+  }
+}

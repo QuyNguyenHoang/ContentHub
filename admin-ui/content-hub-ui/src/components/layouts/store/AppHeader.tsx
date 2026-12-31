@@ -27,6 +27,7 @@ import {
 
 import { AppBreadcrumb } from './index'
 import { AppHeaderDropdown } from './header'
+import './AppHeader.css'
 
 /** Redux state tạm thời (migrate phase) */
 interface RootState {
@@ -60,8 +61,8 @@ const AppHeader: React.FC = () => {
   }, [])
 
   return (
-    <CHeader position="sticky" className="mb-4 p-0" ref={headerRef}>
-      <CContainer className="border-bottom px-4" fluid>
+    <CHeader position="sticky" className="admin-header" ref={headerRef}>
+      <CContainer fluid>
         <CHeaderToggler
           onClick={() =>
             dispatch({
@@ -69,12 +70,14 @@ const AppHeader: React.FC = () => {
               sidebarShow: !sidebarShow,
             })
           }
-          style={{ marginInlineStart: '-14px' }}
+          aria-label="Toggle sidebar"
         >
           <CIcon icon={cilMenu} size="lg" />
         </CHeaderToggler>
 
-        <CHeaderNav className="d-none d-md-flex">
+        <AppBreadcrumb />
+
+        <CHeaderNav className="admin-header-links d-none d-md-flex">
           <CNavItem>
             <CNavLink to="/admin/dashboard" as={NavLink}>
               Dashboard
@@ -88,31 +91,27 @@ const AppHeader: React.FC = () => {
           </CNavItem>
         </CHeaderNav>
 
-        <CHeaderNav className="ms-auto">
+        <CHeaderNav className="admin-header-icons">
           <CNavItem>
-            <CNavLink href="#">
+            <CNavLink href="#" aria-label="Notifications">
               <CIcon icon={cilBell} size="lg" />
             </CNavLink>
           </CNavItem>
           <CNavItem>
-            <CNavLink href="#">
+            <CNavLink href="#" aria-label="Tasks">
               <CIcon icon={cilList} size="lg" />
             </CNavLink>
           </CNavItem>
           <CNavItem>
-            <CNavLink href="#">
+            <CNavLink href="#" aria-label="Messages">
               <CIcon icon={cilEnvelopeOpen} size="lg" />
             </CNavLink>
           </CNavItem>
         </CHeaderNav>
 
-        <CHeaderNav>
-          <li className="nav-item py-1">
-            <div className="vr h-100 mx-2 text-body text-opacity-75" />
-          </li>
-
+        <CHeaderNav className="admin-header-icons">
           <CDropdown variant="nav-item">
-            <CDropdownToggle caret={false}>
+            <CDropdownToggle caret={false} aria-label="Color theme">
               {colorMode === 'dark' ? (
                 <CIcon icon={cilMoon} size="lg" />
               ) : colorMode === 'auto' ? (
@@ -155,16 +154,8 @@ const AppHeader: React.FC = () => {
             </CDropdownMenu>
           </CDropdown>
 
-          <li className="nav-item py-1">
-            <div className="vr h-100 mx-2 text-body text-opacity-75" />
-          </li>
-
           <AppHeaderDropdown />
         </CHeaderNav>
-      </CContainer>
-
-      <CContainer className="px-4" fluid>
-        <AppBreadcrumb />
       </CContainer>
     </CHeader>
   )

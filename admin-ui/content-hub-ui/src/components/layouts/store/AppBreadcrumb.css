@@ -1,0 +1,52 @@
+/* CoreUI bọc <ol> trong <nav>, nav giữ phần trống để đẩy các nút sang phải */
+.admin-header nav:has(> .admin-breadcrumb) {
+  flex: 1;
+  min-width: 0;
+}
+
+.breadcrumb.admin-breadcrumb {
+  --bs-breadcrumb-divider: "›";
+
+  flex-wrap: nowrap;
+  align-items: baseline;
+  margin: 0;
+  font-size: 0.95rem;
+  white-space: nowrap;
+
+  & .breadcrumb-item::before {
+    color: var(--admin-muted);
+  }
+
+  & a {
+    color: var(--admin-muted);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--admin-link);
+    }
+  }
+
+  /* Trang đang mở đóng vai trò như tên trang */
+  & .active {
+    overflow: hidden;
+    color: var(--admin-ink);
+    font-weight: 700;
+    font-size: 1.1rem;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 575.98px) {
+  /* Chỉ giữ tên trang đang mở */
+  .breadcrumb.admin-breadcrumb:has(.active) .breadcrumb-item:not(.active) {
+    display: none;
+  }
+
+  .breadcrumb.admin-breadcrumb .active {
+    padding-left: 0.25rem;
+
+    &::before {
+      display: none;
+    }
+  }
+}

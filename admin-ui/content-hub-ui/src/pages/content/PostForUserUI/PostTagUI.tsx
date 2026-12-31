@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect } from "react";
+import { BsCheck2, BsChevronDown, BsX } from "react-icons/bs";
 import { tagApi, type TagList } from "../../../api/content/tag.api";
+import "./PostTagUI.css";
 
 interface Props {
   value: string[];
@@ -60,66 +62,51 @@ export default function TagList({ value, onChange }: Props) {
   }, []);
 
   return (
-    <div
-      className="position-relative mb-3"
-      style={{ width: "100%", maxWidth: "400px" }}
-      ref={dropdownRef}
-    >
+    <div className="tag-picker" ref={dropdownRef}>
+      <strong id="tag-picker-label">Tags</strong>
+
+      {selectedTags.length > 0 && !loading && (
+        <ul className="tag-picker-chosen">
+          {selectedTags.map((id) => (
+            <li key={id}>
+              #{getTagName(id)}
+              <button
+                type="button"
+                aria-label={`Remove tag ${getTagName(id)}`}
+                onClick={() => toggleTag(id)}
+              >
+                <BsX aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
       {/* Input */}
-      <div
-        className="form-control d-flex justify-content-between align-items-center flex-wrap"
-        style={{ cursor: "pointer", minHeight: "48px", gap: "4px" }}
+      <button
+        type="button"
+        className="tag-picker-open"
+        aria-expanded={dropdownOpen}
         onClick={() => setDropdownOpen(!dropdownOpen)}
       >
-        {loading ? (
-          <span className="text-muted">Loading tags...</span>
-        ) : selectedTags.length === 0 ? (
-          <span className="text-muted">Chọn tag...</span>
-        ) : (
-          <div className="d-flex flex-wrap gap-1">
-            {selectedTags.map((id) => (
-              <span
-                key={id}
-                className="badge bg-primary d-flex align-items-center"
-              >
-                #{getTagName(id)}
-                <i
-                  className="bi bi-x ms-2"
-                  style={{ cursor: "pointer" }}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    toggleTag(id);
-                  }}
-                />
-              </span>
-            ))}
-          </div>
-        )}
-
-        <i
-          className={`bi ${dropdownOpen ? "bi-chevron-up" : "bi-chevron-down"}`}
-        />
-      </div>
+        {loading ? "Loading tags..." : "Choose tags"}
+        <BsChevronDown aria-hidden="true" />
+      </button>
 
       {/* Dropdown */}
       {dropdownOpen && !loading && (
-        <ul
-          className="dropdown-menu show w-100 mt-1 shadow-sm p-2"
-          style={{ maxHeight: "250px", overflowY: "auto" }}
-        >
+        <ul className="tag-picker-menu" aria-labelledby="tag-picker-label">
           {tags.map((tag) => {
             const isSelected = selectedTags.includes(tag.id);
             return (
               <li key={tag.id}>
                 <button
                   type="button"
-                  className={`dropdown-item d-flex justify-content-between ${
-                    isSelected ? "active bg-primary text-white" : ""
-                  }`}
+                  aria-pressed={isSelected}
                   onClick={() => toggleTag(tag.id)}
                 >
                   #{tag.name}
-                  {isSelected && <i className="bi bi-check-lg" />}
+                  {isSelected && <BsCheck2 aria-hidden="true" />}
                 </button>
               </li>
             );

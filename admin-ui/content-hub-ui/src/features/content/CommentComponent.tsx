@@ -6,10 +6,17 @@ import {
   commentApi,
   type CommentResponse,
 } from "../../api/content/comment.api";
-import CIcon from "@coreui/icons-react";
-import { cilCheck, cilSwapVertical } from "@coreui/icons";
+import { BsCheck2, BsSortDown } from "react-icons/bs";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../components/layouts/store/store";
+import "./CommentComponent.css";
+
+const filters = [
+  { value: "all", label: "All comments" },
+  { value: "relevant", label: "Top comments" },
+  { value: "newest", label: "Newest" },
+  { value: "oldest", label: "Oldest" },
+];
 
 export default function Comment() {
   const { user } = useSelector((state: RootState) => state.auth);
@@ -237,130 +244,80 @@ export default function Comment() {
   }, [filterBox, postId]);
 
   return (
-    <div className="my-4">
+    <div className="comments">
       {/* filter   */}
-      <div className="d-flex justify-content-between">
-        <div className="d-flex justify-content-center align-items-center mb-3">
-          <h3 className="fw-bold  me-2">
-            Top comment <span>({totalComments})</span>
-          </h3>
-          <div className="dropdown">
-            <button
-              className="btn btn-outline-primary rounded-2 d-flex align-items-center justify-content-center"
-              type="button"
-              data-bs-toggle="dropdown"
-              aria-expanded="false"
-            >
-              <CIcon icon={cilSwapVertical} width={20} height={20} />
-            </button>
+      <div className="d-flex justify-content-between align-items-center gap-3 mb-4">
+        <h2>Comments ({totalComments})</h2>
+        <div className="dropdown">
+          <button
+            className="comments-sort btn"
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+            <BsSortDown aria-hidden="true" />
+            {filters.find((filter) => filter.value === filterBox)?.label}
+          </button>
 
-            <ul className="dropdown-menu dropdown-menu-end shadow-sm p-1">
-              <li>
+          <ul className="dropdown-menu dropdown-menu-end shadow-sm p-1">
+            {filters.map((filter) => (
+              <li key={filter.value}>
                 <button
-                  className={`dropdown-item d-flex justify-content-between align-items-center rounded-2 ${
-                    filterBox === "all" ? "active" : ""
+                  type="button"
+                  className={`dropdown-item d-flex justify-content-between align-items-center gap-3 rounded-2 ${
+                    filterBox === filter.value ? "active" : ""
                   }`}
-                  onClick={() => setFilter("all")}
+                  onClick={() => setFilter(filter.value)}
                 >
-                  <span>All comments</span>
-                  {filterBox === "all" && (
-                    <CIcon icon={cilCheck} width={16} height={16} />
+                  {filter.label}
+                  {filterBox === filter.value && (
+                    <BsCheck2 aria-hidden="true" />
                   )}
                 </button>
               </li>
-
-              <li>
-                <button
-                  className={`dropdown-item d-flex justify-content-between align-items-center rounded-2 ${
-                    filterBox === "relevant" ? "active" : ""
-                  }`}
-                  onClick={() => setFilter("relevant")}
-                >
-                  <span className="me-1">Top comments</span>
-                  {filterBox === "relevant" && (
-                    <CIcon icon={cilCheck} width={16} height={16} />
-                  )}
-                </button>
-              </li>
-
-              <li>
-                <button
-                  className={`dropdown-item d-flex justify-content-between align-items-center rounded-2 ${
-                    filterBox === "newest" ? "active" : ""
-                  }`}
-                  onClick={() => setFilter("newest")}
-                >
-                  <span>Newest</span>
-                  {filterBox === "newest" && (
-                    <CIcon icon={cilCheck} width={16} height={16} />
-                  )}
-                </button>
-              </li>
-
-              <li>
-                <button
-                  className={`dropdown-item d-flex justify-content-between align-items-center rounded-2 ${
-                    filterBox === "oldest" ? "active" : ""
-                  }`}
-                  onClick={() => setFilter("oldest")}
-                >
-                  <span>Oldest</span>
-                  {filterBox === "oldest" && (
-                    <CIcon icon={cilCheck} width={16} height={16} />
-                  )}
-                </button>
-              </li>
-            </ul>
-          </div>
+            ))}
+          </ul>
         </div>
-        <div></div>
       </div>
 
       {/* Input comment */}
       {!commentBox && (
-        <div
-          className="d-flex align-items-center gap-2 p-2 border rounded-pill bg-white shadow-sm"
-          role="button"
+        <button
+          type="button"
+          className="comments-open"
           onClick={() => setCommentBox(true)}
         >
-          {/* Fake input */}
-          <span className="text-muted flex-grow-1 ms-3">
-            Write a comment...
-          </span>
-        </div>
+          Write a comment...
+        </button>
       )}
       {commentBox && (
-        <div
-          className="mt-2 border border-primary rounded-3 p-3"
-          ref={commentBoxRef}
-          style={{ borderStyle: "dashed" }}
-        >
-          <div className="form-floating mt-3">
-            <textarea
-              className="form-control"
-              id="floatingComment"
-              placeholder="Leave a comment here"
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              style={{ minHeight: 100 }}
-            ></textarea>
-            <label htmlFor="floatingComment">Enter your comment</label>
-          </div>
-          <div className="d-flex justify-content-end mt-2 gap-2">
+        <div className="comments-form" ref={commentBoxRef}>
+          <textarea
+            className="form-control"
+            aria-label="Enter your comment"
+            placeholder="Enter your comment"
+            rows={4}
+            autoFocus
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+          ></textarea>
+          <div className="d-flex justify-content-end mt-3 gap-2">
             <button
-              className="btn btn-sm btn-outline-primary rounded-3"
-              onClick={handleSend}
-            >
-              Submit
-            </button>
-            <button
-              className="btn btn-sm btn-outline-danger rounded-3"
+              type="button"
+              className="btn btn-light"
               onClick={() => {
                 setContent("");
                 setCommentBox(false);
               }}
             >
               Cancel
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={handleSend}
+            >
+              Submit
             </button>
           </div>
         </div>
@@ -376,26 +333,30 @@ export default function Comment() {
 
       {/* No more */}
       {hasMore && !loading && (
-        <div className="text-center mt-3">
+        <div className="text-center mt-4">
           <button
+            type="button"
             disabled={loading}
-            className="btn btn-primary rounded-2 px-4"
+            className="btn btn-light"
             onClick={() => setPageNumber((prev) => prev + 1)}
           >
-            Xem thêm
+            Load more comments
           </button>
         </div>
       )}
 
       {loading && (
-        <div className="d-flex text-center mt-3 justify-content-center align-items-center">
-          <div className="spinner-border text-primary me-2" role="status"></div>
+        <div
+          className="d-flex mt-4 justify-content-center align-items-center gap-2"
+          role="status"
+        >
+          <div className="spinner-border spinner-border-sm text-primary"></div>
           <span>Loading comments...</span>
         </div>
       )}
 
-      {!hasMore && (
-        <p className="text-center text-muted mt-3">No more comments</p>
+      {!hasMore && comments.length > 0 && (
+        <p className="comments-end">No more comments</p>
       )}
 
       {/* Load more trigger (infinite scroll) */}

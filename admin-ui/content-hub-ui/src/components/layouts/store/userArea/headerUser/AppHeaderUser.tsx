@@ -8,6 +8,7 @@ import {
   BsChevronDown,
   BsFacebook,
   BsHouseDoorFill,
+  BsPersonVcard,
   BsInfoCircle,
   BsLightbulb,
   BsList,
@@ -173,7 +174,7 @@ export default function AppHeaderUser() {
                   </Link>
                 </li>
                 <li className="nav-item">
-                  <Link className="nav-link" to="/courses">
+                  <Link className="nav-link" to="/portfolio">
                     Portfolio
                   </Link>
                 </li>
@@ -348,6 +349,16 @@ export default function AppHeaderUser() {
               >
                 <BsHouseDoorFill />
                 Trang chủ
+              </Link>
+            </li>
+
+            <li>
+              <Link
+                className="d-flex align-items-center gap-2 text-dark fw-bold text-decoration-none"
+                to="/portfolio"
+              >
+                <BsPersonVcard />
+                Portfolio
               </Link>
             </li>
 

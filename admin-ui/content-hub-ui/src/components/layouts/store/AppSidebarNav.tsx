@@ -4,6 +4,7 @@ import { NavLink } from "react-router-dom";
 
 import SimpleBar from "simplebar-react";
 import "simplebar-react/dist/simplebar.min.css";
+import "./AppSidebarNav.css";
 
 import { CBadge, CNavLink, CSidebarNav } from "@coreui/react";
 

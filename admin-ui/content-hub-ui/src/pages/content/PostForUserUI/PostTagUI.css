@@ -1,0 +1,116 @@
+.tag-picker {
+  position: relative;
+
+  & > strong {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+
+  & ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.tag-picker .tag-picker-chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+
+  & li {
+    display: inline-flex;
+    gap: 0.15rem;
+    align-items: center;
+    padding: 0.2rem 0.3rem 0.2rem 0.75rem;
+    border-radius: 99px;
+    background: #e4eeff;
+    color: #0a4cb0;
+    font-weight: 500;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+  }
+
+  & button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    font-size: 1.2rem;
+
+    &:hover {
+      background: #c9dcff;
+    }
+  }
+}
+
+.tag-picker-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border: 1px solid #cbd7e6;
+  border-radius: 12px;
+  background: #fff;
+  color: #4d5c70;
+
+  &:hover,
+  &[aria-expanded="true"] {
+    border-color: #78adff;
+  }
+
+  & svg {
+    transition: transform 0.2s;
+  }
+
+  &[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+}
+
+.tag-picker .tag-picker-menu {
+  position: absolute;
+  z-index: 15;
+  right: 0;
+  left: 0;
+  max-height: 16rem;
+  margin-top: 0.4rem;
+  padding: 0.4rem;
+  overflow-y: auto;
+  border: 1px solid #dbe3ed;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 16px 40px -12px rgb(12 24 41 / 0.3);
+
+  & button {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: #0c1829;
+    text-align: left;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      background: #eef3f9;
+    }
+
+    &[aria-pressed="true"] {
+      color: #0a58ca;
+      font-weight: 600;
+    }
+  }
+}

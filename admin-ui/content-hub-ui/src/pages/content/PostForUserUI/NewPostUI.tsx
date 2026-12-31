@@ -1,4 +1,4 @@
-import { useEditor, EditorContent } from "@tiptap/react";
+import { useEditor, EditorContent, type ChainedCommands } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import ResizeImage from "tiptap-extension-resize-image";
@@ -6,45 +6,116 @@ import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
 import Underline from "@tiptap/extension-underline";
 import TextAlign from "@tiptap/extension-text-align";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, type ReactNode } from "react";
 import { postApi, type Series } from "../../../api/content/post.api";
 import { mediaApi } from "../../../api/extentions/media.api";
 
 import TagList from "../PostForUserUI/PostTagUI";
 import {
-  cilAlignCenter,
-  cilAlignLeft,
-  cilAlignRight,
-  cilBold,
-  cilCode,
-  cilImage,
-  cilItalic,
-  cilJustifyCenter,
-  cilLink,
-  cilList,
-  cilListNumbered,
-  cilSettings,
-  cilSpeech,
-  cilUnderline,
-} from "@coreui/icons";
-import CIcon from "@coreui/icons-react";
+  BsBlockquoteLeft,
+  BsChevronDown,
+  BsDiagram3,
+  BsEmojiSmile,
+  BsHr,
+  BsKeyboard,
+  BsPaperclip,
+  BsPlusLg,
+  BsTable,
+  BsYoutube,
+  BsCodeSlash,
+  BsEye,
+  BsGear,
+  BsImage,
+  BsJustify,
+  BsLink45Deg,
+  BsListOl,
+  BsListUl,
+  BsPencil,
+  BsStars,
+  BsTextCenter,
+  BsTextLeft,
+  BsTextRight,
+  BsTypeBold,
+  BsTypeH1,
+  BsTypeH2,
+  BsTypeH3,
+  BsTypeItalic,
+  BsTypeUnderline,
+  BsXLg,
+  BsCameraVideo,
+} from "react-icons/bs";
+import NewPostSidePanel, { type OutlineItem } from "./NewPostSidePanel";
+import { SoonBadge } from "./ComingSoon";
 import "./style.css";
+import "./PostDetail.css";
+import "./NewPostUI.css";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../../components/layouts/store/store";
 
+const WORDS_PER_MINUTE = 200;
+const TITLE_LENGTH = 100;
+
+/** Các khối sẽ chèn được sau này. Thêm onClick và bỏ disabled khi đã có xử lý. */
+const plannedBlocks = [
+  { label: "Table", icon: <BsTable /> },
+  { label: "Divider", icon: <BsHr /> },
+  { label: "Video", icon: <BsYoutube /> },
+  { label: "File", icon: <BsPaperclip /> },
+  { label: "Diagram", icon: <BsDiagram3 /> },
+  { label: "Emoji", icon: <BsEmojiSmile /> },
+];
+
+/** Phím tắt có sẵn của trình soạn thảo */
+const shortcuts = [
+  { keys: "Ctrl B", label: "Bold" },
+  { keys: "Ctrl I", label: "Italic" },
+  { keys: "Ctrl U", label: "Underline" },
+  { keys: "Ctrl Z", label: "Undo" },
+  { keys: "## + space", label: "Heading 2" },
+  { keys: "- + space", label: "Bullet list" },
+  { keys: "> + space", label: "Quote" },
+  { keys: "``` + space", label: "Code block" },
+];
+
+interface ToolbarButtonProps {
+  onClick: () => void;
+  active?: boolean;
+  title: string;
+  children: ReactNode;
+}
+
+function ToolbarButton({
+  onClick,
+  active,
+  title,
+  children,
+}: ToolbarButtonProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={active ? "new-post-tool is-active" : "new-post-tool"}
+      title={title}
+      aria-label={title}
+      aria-pressed={active}
+    >
+      {children}
+    </button>
+  );
+}
 
 export default function NewPostPage() {
   //Auto save
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const savingRef = React.useRef(false);
-  const {user} = useSelector((state:RootState)=>state.auth);
+  const { user } = useSelector((state: RootState) => state.auth);
   const AuthId = user?.userId;
   const [postId, setPostId] = useState<string | null>(null);
   const [modalSetting, setModalSetting] = useState(false);
   const [loadingMedia, setLoadingMedia] = useState(false);
   const [seriesList, setSeriesList] = useState<Series[]>([]);
- 
+
   useEffect(() => {
     const fetchSeriesList = async () => {
       try {
@@ -66,7 +137,7 @@ export default function NewPostPage() {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [form, setForm] = useState({
-    coverImageId:"",
+    coverImageId: "",
     name: "",
     description: "",
     content: "",
@@ -271,8 +342,8 @@ export default function NewPostPage() {
 
       const payload = {
         ...form,
-        coverImageId:coverImageId,
-        coverImageUrl:coverPreview,
+        coverImageId: coverImageId,
+        coverImageUrl: coverPreview,
         name: form.name.trim(),
         content: editor?.getHTML() || "",
         tags: form.tags.join(","),
@@ -295,7 +366,7 @@ export default function NewPostPage() {
       alert("Post saved successfully");
       setPostId(null);
       setForm({
-        coverImageId:"",
+        coverImageId: "",
         name: "",
         description: "",
         content: "",
@@ -321,143 +392,305 @@ export default function NewPostPage() {
 
   if (!editor) return null;
 
-  const ToolbarButton = ({ onClick, active, icon, title, children }: any) => (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`btn btn-light ${active ? "active" : ""}`}
-      title={title}
-    >
-      {icon ? <CIcon icon={icon} size="lg" /> : children}
-    </button>
-  );
   const navigate = useNavigate();
   const [showToast, setShowToast] = useState(false);
   //upload cover image
   const [coverPreview, setCoverPreview] = useState("");
   const [loadingImgCover, setLoadingImgCover] = useState(false);
   const [coverImageId, setCoverImageId] = useState("");
+
+  // Số liệu chỉ để hiển thị, tính từ nội dung đang viết
+  const text = editor.getText();
+  const words = text.split(/\s+/).filter(Boolean).length;
+  const outline: OutlineItem[] = [];
+  editor.state.doc.descendants((node) => {
+    if (node.type.name === "heading" && node.textContent.trim()) {
+      outline.push({ level: node.attrs.level, text: node.textContent });
+    }
+  });
+
+  // Chạy lệnh của editor rồi vẽ lại thanh công cụ
+  const run = (command: (chain: ChainedCommands) => ChainedCommands) => () => {
+    command(editor.chain().focus()).run();
+    setToolbarUpdate((u) => u + 1);
+  };
+
+  const toolGroups = [
+    {
+      label: "Text style",
+      tools: [
+        {
+          title: "Bold",
+          icon: <BsTypeBold />,
+          active: editor.isActive("bold"),
+          onClick: run((chain) => chain.toggleBold()),
+        },
+        {
+          title: "Italic",
+          icon: <BsTypeItalic />,
+          active: editor.isActive("italic"),
+          onClick: run((chain) => chain.toggleItalic()),
+        },
+        {
+          title: "Underline",
+          icon: <BsTypeUnderline />,
+          active: editor.isActive("underline"),
+          onClick: run((chain) => chain.toggleUnderline()),
+        },
+      ],
+    },
+    {
+      label: "Headings and lists",
+      tools: [
+        {
+          title: "Heading 1",
+          icon: <BsTypeH1 />,
+          active: editor.isActive("heading", { level: 1 }),
+          onClick: run((chain) => chain.toggleHeading({ level: 1 })),
+        },
+        {
+          title: "Heading 2",
+          icon: <BsTypeH2 />,
+          active: editor.isActive("heading", { level: 2 }),
+          onClick: run((chain) => chain.toggleHeading({ level: 2 })),
+        },
+        {
+          title: "Heading 3",
+          icon: <BsTypeH3 />,
+          active: editor.isActive("heading", { level: 3 }),
+          onClick: run((chain) => chain.toggleHeading({ level: 3 })),
+        },
+        {
+          title: "Bullet list",
+          icon: <BsListUl />,
+          active: editor.isActive("bulletList"),
+          onClick: run((chain) => chain.toggleBulletList()),
+        },
+        {
+          title: "Numbered list",
+          icon: <BsListOl />,
+          active: editor.isActive("orderedList"),
+          onClick: run((chain) => chain.toggleOrderedList()),
+        },
+      ],
+    },
+    {
+      label: "Code and quote",
+      tools: [
+        {
+          title: "Code block",
+          icon: <BsCodeSlash />,
+          active: editor.isActive("codeBlock"),
+          onClick: run((chain) => chain.toggleCodeBlock()),
+        },
+        {
+          title: "Blockquote",
+          icon: <BsBlockquoteLeft />,
+          active: editor.isActive("blockquote"),
+          onClick: run((chain) => chain.toggleBlockquote()),
+        },
+      ],
+    },
+    {
+      label: "Text alignment",
+      tools: [
+        {
+          title: "Align left",
+          icon: <BsTextLeft />,
+          active: editor.isActive({ textAlign: "left" }),
+          onClick: run((chain) => chain.setTextAlign("left")),
+        },
+        {
+          title: "Align center",
+          icon: <BsTextCenter />,
+          active: editor.isActive({ textAlign: "center" }),
+          onClick: run((chain) => chain.setTextAlign("center")),
+        },
+        {
+          title: "Align right",
+          icon: <BsTextRight />,
+          active: editor.isActive({ textAlign: "right" }),
+          onClick: run((chain) => chain.setTextAlign("right")),
+        },
+        {
+          title: "Justify",
+          icon: <BsJustify />,
+          active: editor.isActive({ textAlign: "justify" }),
+          onClick: run((chain) => chain.setTextAlign("justify")),
+        },
+      ],
+    },
+  ];
+
   return (
-    <div>
-      <div className="container py-4" style={{ maxWidth: 900 }}>
-        <div className="d-flex align-items-center mb-2">
-          {/* 2 nút gần nút X */}
-          <div className="d-flex gap-2">
-            <button
-              type="button"
-              className="btn btn-outline-primary"
-              onClick={() => navigate("/new")}
-            >
-              Edit
-            </button>
-            <button
-              type="button"
-              className="btn btn-outline-primary"
-              onClick={() => navigate("/postdetail")}
-            >
-              Review
-            </button>
+    <div className="new-post">
+      <form
+        id="new-post-form"
+        className="container new-post-layout"
+        onSubmit={handleSubmit}
+      >
+        {err && (
+          <div className="alert alert-danger m-0" role="alert">
+            {err}
           </div>
-          {/* Toast */}
-          {showToast && (
-            <div
-              style={{
-                position: "fixed",
-                top: 0,
-                left: 0,
-                width: "100vw",
-                height: "100vh",
-                backgroundColor: "rgba(0,0,0,0.3)",
-                zIndex: 9998,
+        )}
+
+        {/* Trang giấy: ảnh bìa, tiêu đề và nội dung */}
+        <div className="new-post-sheet">
+          {/* Upload cover image */}
+          <div className="new-post-cover">
+            <input
+              id="coverImage"
+              type="file"
+              className="visually-hidden"
+              accept="image/*"
+              disabled={loading}
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+
+                try {
+                  setLoadingImgCover(true);
+
+                  const res = await mediaApi.uploadMedia(file);
+
+                  setCoverPreview(res.path);
+                  setCoverImageId(res.imageId);
+                  console.log(res.imageId);
+                  const html = editor.getHTML();
+                  setForm((prev) => {
+                    const updated = { ...prev, content: html };
+                    triggerAutoSave(updated);
+                    return updated;
+                  });
+                } catch (error) {
+                  console.error("Upload failed:", error);
+                } finally {
+                  setLoadingImgCover(false);
+                  e.target.value = "";
+                }
               }}
             />
-          )}
-          <div
-            className={`toast align-items-top rounded-2 ${showToast ? "show" : ""}`}
-            role="alert"
-            aria-live="assertive"
-            aria-atomic="true"
-            style={{
-              position: "fixed",
-              top: "50%",
-              left: "50%",
-              transform: "translate(-50%, -50%)",
-              zIndex: 9999,
-              minWidth: 250,
-            }}
-          >
-            <div className="toast-header">
-              <strong className="me-auto">You have unsaved changes</strong>
 
-              <button
-                type="button"
-                className="btn-close"
-                data-bs-dismiss="toast"
-                aria-label="Close"
-                onClick={() => setShowToast(false)}
-              ></button>
-            </div>
-            <div className="toast-body">Your post auto save Draft</div>
+            {coverPreview ? (
+              <>
+                <div className="new-post-cover-image">
+                  <img src={coverPreview} alt="Cover" />
+                </div>
+                <div className="new-post-cover-actions">
+                  <label htmlFor="coverImage" className="btn btn-light">
+                    Change
+                  </label>
+                  <button
+                    type="button"
+                    className="btn btn-light text-danger"
+                    onClick={() => setCoverPreview("")}
+                  >
+                    Remove
+                  </button>
+                </div>
+              </>
+            ) : loadingImgCover ? (
+              <div className="new-post-drop" role="status">
+                <span className="spinner-border text-primary" />
+                Uploading cover...
+              </div>
+            ) : (
+              <label htmlFor="coverImage" className="new-post-drop">
+                <BsImage aria-hidden="true" />
+                <strong>Add a cover image</strong>
+                <span>A wide image, about twice as wide as it is tall</span>
+              </label>
+            )}
+          </div>
 
-            <button
-              type="button"
-              className="btn btn-sm btn-danger m-2"
-              onClick={() => {
-                setShowToast(false);
-                setTimeout(() => {
-                  navigate("/posts");
-                });
-              }}
-            >
-              Yes, leave this page
+          <div className="new-post-cover-more">
+            <button type="submit" className="btn">
+              <BsStars aria-hidden="true" />
+              Generate image
             </button>
-            <button
-              type="button"
-              className="btn btn-sm btn-secondary m-2"
-              onClick={() => {
-                setShowToast(false);
-              }}
-            >
-              No, keep editing
+            <button type="submit" className="btn">
+              <BsCameraVideo aria-hidden="true" />
+              Upload video cover
             </button>
           </div>
-          {/* nút Close ở cuối */}
-          <button
-            type="button"
-            className="btn-close ms-auto"
-            aria-label="Close"
-            onClick={() => {
-              setShowToast(true);
-            }}
-          ></button>
-        </div>
-        <div className="card shadow-sm border-0">
-          <div className="card-body">
-            <h3 className="mb-4 fw-bold">Create Post</h3>
-            {err && <div className="alert alert-danger">{err}</div>}
 
-            <form onSubmit={handleSubmit}>
-              {/* Upload cover image */}
-              <div className="row g-2">
-                <div className="col-12 col-md-auto border rounded p-3 me-2 ">
+          {/* TITLE */}
+          <input
+            name="name"
+            value={form.name}
+            onChange={handleChange}
+            className="new-post-title"
+            maxLength={100}
+            aria-label="Title"
+            placeholder="New post title here..."
+            required
+          />
+          <small className="new-post-count">
+            {form.name.length} / {TITLE_LENGTH}
+          </small>
+
+          {/* EDITOR */}
+          {/* Toolbar */}
+          <div className="new-post-toolbar">
+            <div className="new-post-tools" role="toolbar" aria-label="Format">
+              {toolGroups.map((group) => (
+                <div role="group" aria-label={group.label} key={group.label}>
+                  {group.tools.map(({ icon, ...tool }) => (
+                    <ToolbarButton key={tool.title} {...tool}>
+                      {icon}
+                    </ToolbarButton>
+                  ))}
+                </div>
+              ))}
+
+              {/* Links & Images */}
+              <div role="group" aria-label="Links and images">
+                <ToolbarButton
+                  onClick={() => {
+                    const url = prompt("Enter URL");
+                    if (url)
+                      editor.chain().focus().setLink({ href: url }).run();
+                  }}
+                  title="Insert link"
+                >
+                  <BsLink45Deg />
+                </ToolbarButton>
+
+                {/* Up image */}
+                <label
+                  className={
+                    loadingMedia ? "new-post-tool is-disabled" : "new-post-tool"
+                  }
+                  title="Upload image"
+                >
+                  {loadingMedia ? (
+                    <span className="spinner-border spinner-border-sm text-primary" />
+                  ) : (
+                    <BsImage aria-hidden="true" />
+                  )}
                   <input
-                    id="coverImage"
                     type="file"
-                    className="d-none"
                     accept="image/*"
-                    disabled={loading}
+                    className="visually-hidden"
+                    aria-label="Upload image"
+                    disabled={loadingMedia}
                     onChange={async (e) => {
                       const file = e.target.files?.[0];
                       if (!file) return;
 
                       try {
-                        setLoadingImgCover(true);
+                        setLoadingMedia(true);
 
                         const res = await mediaApi.uploadMedia(file);
 
-                        setCoverPreview(res.path);
-                        setCoverImageId(res.imageId);
-                        console.log(res.imageId);
+                        setTimeout(() => {
+                          editor
+                            .chain()
+                            .focus()
+                            .setImage({ src: res.path })
+                            .run();
+                        }, 0);
                         const html = editor.getHTML();
                         setForm((prev) => {
                           const updated = { ...prev, content: html };
@@ -467,523 +700,334 @@ export default function NewPostPage() {
                       } catch (error) {
                         console.error("Upload failed:", error);
                       } finally {
-                        setLoadingImgCover(false);
+                        setLoadingMedia(false);
                         e.target.value = "";
                       }
                     }}
                   />
-
-                  {coverPreview ? (
-                    <>
-                      <img
-                        src={coverPreview}
-                        alt="Cover"
-                        className="w-100 rounded mb-3"
-                      />
-
-                      <div className="d-flex gap-2">
-                        <label
-                          htmlFor="coverImage"
-                          className="btn btn-outline-primary"
-                        >
-                          Change
-                        </label>
-
-                        <button
-                          type="button"
-                          className="btn btn-outline-danger"
-                          onClick={() => setCoverPreview("")}
-                        >
-                          Remove
-                        </button>
-                      </div>
-                    </>
-                  ) : loadingImgCover ? (
-                    <div className="d-flex flex-row align-items-center">
-                      <div className="spinner-border text-center text-primary me-2"></div>
-                      <span className="small">Loading Image Cover...</span>
-                    </div>
-                  ) : (
-                    <label
-                      htmlFor="coverImage"
-                      className="btn btn-outline-primary w-100"
-                    >
-                      Upload Cover
-                    </label>
-                  )}
-                </div>
-                <div className="col-12 col-md-auto border rounded p-3 me-2">
-                  <button className="btn btn-outline-primary w-100">
-                    Generate Image
-                  </button>
-                </div>
-
-                <div className="col-12 col-md-auto border rounded p-3">
-                  <button className="btn btn-outline-primary w-100">
-                    Upload Video Cover
-                  </button>
-                </div>
-              </div>
-              {/* TITLE */}
-              <div className="mb-4">
-                <label className="form-label small text-muted mb-2">
-                  Title
                 </label>
-
-                <input
-                  name="name"
-                  value={form.name}
-                  onChange={handleChange}
-                  className="form-control form-control-lg border-0 shadow-sm"
-                  maxLength={100}
-                  placeholder="New post title here..."
-                  required
-                  style={{
-                    fontSize: "2rem",
-                    fontWeight: "bold",
-                  }}
-                />
               </div>
+            </div>
 
-              {/* TagUI */}
-              <TagList
-                value={form.tags}
-                onChange={(tags) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    tags,
-                  }))
-                }
-              />
+            {/* Các khối sẽ có sau */}
+            <div className="new-post-insert dropdown">
+              <button
+                type="button"
+                className="new-post-insert-open"
+                aria-label="Insert"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                <BsPlusLg aria-hidden="true" />
+                <span>Insert</span>
+                <BsChevronDown aria-hidden="true" />
+              </button>
+              <ul className="dropdown-menu dropdown-menu-end">
+                {plannedBlocks.map((block) => (
+                  <li key={block.label}>
+                    <button type="button" className="dropdown-item" disabled>
+                      {block.icon}
+                      {block.label}
+                      <SoonBadge />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
 
-              {/* DESCRIPTION */}
-              <div className="mb-3">
-                <label className="form-label fw-semibold">Description</label>
-                <textarea
-                  name="description"
-                  value={form.description}
-                  onChange={handleChange}
-                  className="form-control"
-                  rows={3}
-                  placeholder="Short description..."
-                />
-              </div>
+          {/* Editor content */}
+          <div
+            className="new-post-content post-content"
+            onClick={() => editor.chain().focus().run()}
+          >
+            <EditorContent editor={editor} />
+          </div>
 
-              {/* EDITOR */}
-              <div className="mb-4">
-                <label className="form-label fw-semibold">Content</label>
-                <div className="border rounded-3 shadow-sm">
-                  {/* Toolbar */}
-                  <div className="border-bottom bg-white p-2 d-flex flex-wrap gap-2 sticky-top">
-                    {/* Text style */}
-                    <div className="btn-group btn-group-sm">
-                      <ToolbarButton
-                        onClick={() => {
-                          editor.chain().focus().toggleBold().run();
-                          setToolbarUpdate((u) => u + 1);
-                        }}
-                        active={editor.isActive("bold")}
-                        icon={cilBold}
-                        title="Bold (B)"
-                      />
-                      <ToolbarButton
-                        onClick={() => {
-                          editor.chain().focus().toggleItalic().run();
-                          setToolbarUpdate((u) => u + 1);
-                        }}
-                        active={editor.isActive("italic")}
-                        icon={cilItalic}
-                        title="Italic (I)"
-                      />
-                      <ToolbarButton
-                        onClick={() => {
-                          editor.chain().focus().toggleUnderline().run();
-                          setToolbarUpdate((u) => u + 1);
-                        }}
-                        active={editor.isActive("underline")}
-                        icon={cilUnderline}
-                        title="Underline (U)"
-                      />
-                    </div>
-
-                    {/* Headings & Lists */}
-                    <div className="btn-group btn-group-sm">
-                      <ToolbarButton
-                        onClick={() => {
-                          editor
-                            .chain()
-                            .focus()
-                            .toggleHeading({ level: 1 })
-                            .run();
-                          setToolbarUpdate((u) => u + 1);
-                        }}
-                        active={editor.isActive("heading", { level: 1 })}
-                        title="Heading 1"
-                      >
-                        H1
-                      </ToolbarButton>
-                      <ToolbarButton
-                        onClick={() => {
-                          editor
-                            .chain()
-                            .focus()
-                            .toggleHeading({ level: 2 })
-                            .run();
-                          setToolbarUpdate((u) => u + 1);
-                        }}
-                        active={editor.isActive("heading", { level: 2 })}
-                        title="Heading 2"
-                      >
-                        H2
-                      </ToolbarButton>
-                      <ToolbarButton
-                        onClick={() => {
-                          editor
-                            .chain()
-                            .focus()
-                            .toggleHeading({ level: 3 })
-                            .run();
-                          setToolbarUpdate((u) => u + 1);
-                        }}
-                        active={editor.isActive("heading", { level: 3 })}
-                        title="Heading 3"
-                      >
-                        H3
-                      </ToolbarButton>
-                      <ToolbarButton
-                        onClick={() => {
-                          editor.chain().focus().toggleBulletList().run();
-                          setToolbarUpdate((u) => u + 1);
-                        }}
-                        active={editor.isActive("bulletList")}
-                        icon={cilList}
-                        title="Bullet List"
-                      />
-                      <ToolbarButton
-                        onClick={() => {
-                          editor.chain().focus().toggleOrderedList().run();
-                          setToolbarUpdate((u) => u + 1);
-                        }}
-                        active={editor.isActive("orderedList")}
-                        icon={cilListNumbered}
-                        title="Numbered List"
-                      />
-                    </div>
-
-                    {/* Code & Blockquote */}
-                    <div className="btn-group btn-group-sm">
-                      <ToolbarButton
-                        onClick={() => {
-                          editor.chain().focus().toggleCodeBlock().run();
-                          setToolbarUpdate((u) => u + 1);
-                        }}
-                        active={editor.isActive("codeBlock")}
-                        icon={cilCode}
-                        title="Code Block"
-                      />
-                      <ToolbarButton
-                        onClick={() => {
-                          editor.chain().focus().toggleBlockquote().run();
-                          setToolbarUpdate((u) => u + 1);
-                        }}
-                        active={editor.isActive("blockquote")}
-                        icon={cilSpeech}
-                        title="Blockquote"
-                      />
-                    </div>
-
-                    {/* Links & Images */}
-                    <div className="btn-group btn-group-sm">
-                      <ToolbarButton
-                        onClick={() => {
-                          const url = prompt("Enter URL");
-                          if (url)
-                            editor.chain().focus().setLink({ href: url }).run();
-                        }}
-                        icon={cilLink}
-                        title="Insert Link"
-                      />
-
-                      {/* Up image */}
-                      <label
-                        className={`btn btn-light mb-0 ${loadingMedia ? "disabled opacity-50" : ""}`}
-                        title="Upload Image"
-                        style={{
-                          pointerEvents: loadingMedia ? "none" : "auto",
-                        }}
-                      >
-                        {loadingMedia ? (
-                          <span className="spinner-border spinner-border-sm text-success"></span>
-                        ) : (
-                          <CIcon icon={cilImage} size="lg" />
-                        )}
-
-                        <input
-                          type="file"
-                          accept="image/*"
-                          style={{ display: "none" }}
-                          disabled={loadingMedia}
-                          onChange={async (e) => {
-                            const file = e.target.files?.[0];
-                            if (!file) return;
-
-                            try {
-                              setLoadingMedia(true);
-
-                              const res = await mediaApi.uploadMedia(file);
-
-                              setTimeout(() => {
-                                editor
-                                  .chain()
-                                  .focus()
-                                  .setImage({ src: res.path })
-                                  .run();
-                              }, 0);
-                              const html = editor.getHTML();
-                              setForm((prev) => {
-                                const updated = { ...prev, content: html };
-                                triggerAutoSave(updated);
-                                return updated;
-                              });
-                            } catch (error) {
-                              console.error("Upload failed:", error);
-                            } finally {
-                              setLoadingMedia(false);
-                              e.target.value = "";
-                            }
-                          }}
-                        />
-                      </label>
-                    </div>
-
-                    {/* Text alignment */}
-                    <div className="btn-group btn-group-sm ms-auto">
-                      <ToolbarButton
-                        onClick={() => {
-                          editor.chain().focus().setTextAlign("left").run();
-                          setToolbarUpdate((u) => u + 1);
-                        }}
-                        active={editor.isActive({ textAlign: "left" })}
-                        icon={cilAlignLeft}
-                        title="Align Left"
-                      />
-                      <ToolbarButton
-                        onClick={() => {
-                          editor.chain().focus().setTextAlign("center").run();
-                          setToolbarUpdate((u) => u + 1);
-                        }}
-                        active={editor.isActive({ textAlign: "center" })}
-                        icon={cilAlignCenter}
-                        title="Align Center"
-                      />
-                      <ToolbarButton
-                        onClick={() => {
-                          editor.chain().focus().setTextAlign("right").run();
-                          setToolbarUpdate((u) => u + 1);
-                        }}
-                        active={editor.isActive({ textAlign: "right" })}
-                        icon={cilAlignRight}
-                        title="Align Right"
-                      />
-                      <ToolbarButton
-                        onClick={() => {
-                          editor.chain().focus().setTextAlign("justify").run();
-                          setToolbarUpdate((u) => u + 1);
-                        }}
-                        active={editor.isActive({ textAlign: "justify" })}
-                        icon={cilJustifyCenter}
-                        title="Justify"
-                      />
-                    </div>
+          <footer className="new-post-stats">
+            <span>
+              <strong>{words}</strong> {words === 1 ? "word" : "words"}
+            </span>
+            <span>
+              <strong>{text.length}</strong> characters
+            </span>
+            <span>
+              <strong>{Math.ceil(words / WORDS_PER_MINUTE)}</strong> min read
+            </span>
+            <details>
+              <summary>
+                <BsKeyboard aria-hidden="true" />
+                Shortcuts
+              </summary>
+              <dl>
+                {shortcuts.map((shortcut) => (
+                  <div key={shortcut.label}>
+                    <dt>{shortcut.label}</dt>
+                    <dd>
+                      <kbd>{shortcut.keys}</kbd>
+                    </dd>
                   </div>
+                ))}
+              </dl>
+            </details>
+          </footer>
+        </div>
 
-                  {/* Editor content */}
-                  <div
-                    className="p-4 bg-white"
-                    style={{ minHeight: 300, cursor: "text" }}
-                    onClick={() => editor.chain().focus().run()}
-                  >
-                    <EditorContent editor={editor} />
-                  </div>
-                </div>
-              </div>
+        {/* Thông tin kèm theo bài */}
+        <NewPostSidePanel
+          title={form.name}
+          description={form.description}
+          words={words}
+          hasCover={Boolean(coverPreview)}
+          tagCount={form.tags.length}
+          outline={outline}
+        >
+          {/* DESCRIPTION */}
+          <div>
+            <label htmlFor="postDescription">Description</label>
+            <textarea
+              id="postDescription"
+              name="description"
+              value={form.description}
+              onChange={handleChange}
+              className="form-control"
+              rows={5}
+              placeholder="Short description..."
+            />
+            <small>
+              Shown under the title in the post list. {form.description.length}{" "}
+              characters.
+            </small>
+          </div>
 
-              {/* ACTION */}
-              <div className="d-flex justify-content-between align-items-center mt-4">
-                <small className="text-muted">Draft is auto-saving...</small>
-                <div className="d-flex  justify-content-end">
-                  <button
-                    className="btn btn-light  rounded-circle  me-2 "
-                    onClick={() => {
-                      setModalSetting(true);
-                    }}
-                  >
-                    <CIcon icon={cilSettings} width={24} height={24} />
-                  </button>
-                  <button
-                    type="submit"
-                    className="btn btn-primary px-4"
-                    disabled={loading}
-                  >
-                    {loading ? "Publishing..." : " Publish"}
-                  </button>
-                </div>
-              </div>
+          {/* TagUI */}
+          <TagList
+            value={form.tags}
+            onChange={(tags) =>
+              setForm((prev) => ({
+                ...prev,
+                tags,
+              }))
+            }
+          />
+        </NewPostSidePanel>
 
-              {/* Modal Setting */}
-              {modalSetting && (
-                <div
-                  className="modal d-block fade show"
-                  tabIndex={-1}
-                  style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
+        {/* Modal Setting */}
+        {modalSetting && (
+          <div className="new-post-overlay">
+            <div
+              className="new-post-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="options-title"
+            >
+              <div className="d-flex justify-content-between align-items-center mb-4">
+                <h2 id="options-title">Advanced post options</h2>
+                <button
+                  type="button"
+                  className="new-post-round"
+                  aria-label="Close"
+                  onClick={() => setModalSetting(false)}
                 >
-                  <div
-                    className="modal-dialog modal-dialog-centered modal-lg"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <div className="modal-content">
-                      <div className="modal-header">
-                        <h5 className="modal-title">Advanced Post Options</h5>
-                        <button
-                          type="button"
-                          className="btn-close"
-                          data-bs-dismiss="modal"
-                          aria-label="Close"
-                          onClick={() => setModalSetting(false)}
-                        ></button>
-                      </div>
+                  <BsXLg aria-hidden="true" />
+                </button>
+              </div>
 
-                      <div className="modal-body">
-                        {/* --- Nội dung UI thêm vào đây --- */}
+              {/* Canonical URL */}
+              <div className="new-post-option">
+                <label htmlFor="canonicalUrl">Canonical URL</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  id="canonicalUrl"
+                  placeholder="https://yoursite.com/post-title"
+                />
+                <small>
+                  Change meta tag canonical_url if this post was first published
+                  elsewhere (like your own blog).
+                </small>
+              </div>
 
-                        {/* Canonical URL */}
-                        <div className="mb-4">
-                          <label
-                            htmlFor="canonicalUrl"
-                            className="form-label fw-bold"
-                          >
-                            Canonical URL
-                          </label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="canonicalUrl"
-                            placeholder="https://yoursite.com/post-title"
-                          />
-                          <small className="text-muted">
-                            Change meta tag canonical_url if this post was first
-                            published elsewhere (like your own blog).
-                          </small>
-                        </div>
-
-                        {/* Schedule Publication */}
-                        <div className="mb-4">
-                          <label className="form-label fw-bold">
-                            Schedule Publication
-                          </label>
-                          <div className="d-flex gap-2 mb-1">
-                            <input type="date" className="form-control" />
-                            <input type="time" className="form-control" />
-                          </div>
-                          <small className="text-muted">
-                            Set a date and time to publish your post in the
-                            future. Leave empty to publish immediately.
-                          </small>
-                          <div
-                            className="text-muted mt-1"
-                            style={{ fontSize: "0.85rem" }}
-                          >
-                            Using your local timezone: Asia/Saigon. Current
-                            time: 1:22 PM on April 3, 2026.
-                          </div>
-                        </div>
-
-                        {/* Series */}
-
-                        <div className="mb-4">
-                          <label
-                            htmlFor="series"
-                            className="form-label fw-bold"
-                          >
-                            Series
-                          </label>
-
-                          {/* Nếu chưa có series */}
-                          {seriesList.length === 0 ? (
-                            <p className="text-muted">No series yet</p>
-                          ) : (
-                            <div className="list-group mb-2">
-                              {seriesList.map((s) => (
-                                <label
-                                  key={s.id}
-                                  className="list-group-item list-group-item-action d-flex align-items-center"
-                                >
-                                  <input
-                                    type="radio"
-                                    name="series"
-                                    value={s.id}
-                                    onChange={() =>
-                                      setForm((prev) => ({
-                                        ...prev,
-                                        seriesId: s.id,
-                                      }))
-                                    }
-                                    className="form-check-input me-2"
-                                  />
-                                  {s.name}
-                                </label>
-                              ))}
-                            </div>
-                          )}
-
-                          {/* Nút thêm series mới */}
-                          <button
-                            className="btn btn-outline-primary"
-                            onClick={() => navigate("/new-series")} // hoặc mở modal thêm series
-                          >
-                            Add New Series
-                          </button>
-
-                          <small className="text-muted d-block mt-2">
-                            Organize your posts into a series for better
-                            discoverability.
-                          </small>
-
-                          <div
-                            className="text-muted mt-1"
-                            style={{ fontSize: "0.85rem" }}
-                          >
-                            Give your series a unique name. The series will be
-                            visible once it has multiple posts.
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="modal-footer">
-                        <button
-                          type="button"
-                          className="btn btn-secondary"
-                          data-bs-dismiss="modal"
-                          onClick={() => setModalSetting(false)}
-                        >
-                          Close
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-primary"
-                          onClick={() => alert("This function will be soon")}
-                        >
-                          Save changes
-                        </button>
-                      </div>
-                    </div>
-                  </div>
+              {/* Schedule Publication */}
+              <fieldset className="new-post-option">
+                <legend>Schedule publication</legend>
+                <div className="d-flex gap-2">
+                  <input
+                    type="date"
+                    className="form-control"
+                    aria-label="Date"
+                  />
+                  <input
+                    type="time"
+                    className="form-control"
+                    aria-label="Time"
+                  />
                 </div>
-              )}
-            </form>
+                <small>
+                  Leave empty to publish immediately. Times use your local
+                  timezone: {Intl.DateTimeFormat().resolvedOptions().timeZone}.
+                </small>
+              </fieldset>
+
+              {/* Series */}
+              <fieldset className="new-post-option">
+                <legend>Series</legend>
+
+                {/* Nếu chưa có series */}
+                {seriesList.length === 0 ? (
+                  <p>No series yet</p>
+                ) : (
+                  <div className="new-post-series">
+                    {seriesList.map((s) => (
+                      <label key={s.id}>
+                        <input
+                          type="radio"
+                          name="series"
+                          value={s.id}
+                          onChange={() =>
+                            setForm((prev) => ({
+                              ...prev,
+                              seriesId: s.id,
+                            }))
+                          }
+                          className="form-check-input m-0"
+                        />
+                        {s.name}
+                      </label>
+                    ))}
+                  </div>
+                )}
+
+                {/* Nút thêm series mới */}
+                <button
+                  type="submit"
+                  className="btn btn-light"
+                  onClick={() => navigate("/new-series")} // hoặc mở modal thêm series
+                >
+                  Add new series
+                </button>
+                <small>
+                  A series groups related posts. It becomes visible once it has
+                  more than one post.
+                </small>
+              </fieldset>
+
+              <div className="d-flex justify-content-end gap-2">
+                <button
+                  type="button"
+                  className="btn btn-light"
+                  onClick={() => setModalSetting(false)}
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => alert("This function will be soon")}
+                >
+                  Save changes
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </form>
+
+      {/* Thanh trên cùng: đứng sau form để giữ thứ tự nút submit, CSS đưa lên đầu */}
+      <header className="new-post-bar">
+        <div className="container d-flex align-items-center gap-2 gap-sm-3">
+          <button
+            type="button"
+            className="new-post-round"
+            aria-label="Close"
+            onClick={() => {
+              setShowToast(true);
+            }}
+          >
+            <BsXLg aria-hidden="true" />
+          </button>
+          <h1>Create post</h1>
+          <span className="new-post-status">Draft</span>
+
+          <div className="new-post-views me-auto me-md-0">
+            <button
+              type="button"
+              className="is-active"
+              onClick={() => navigate("/new")}
+            >
+              <BsPencil aria-hidden="true" />
+              Edit
+            </button>
+            <button type="button" onClick={() => navigate("/postdetail")}>
+              <BsEye aria-hidden="true" />
+              Review
+            </button>
+          </div>
+
+          <button
+            type="submit"
+            form="new-post-form"
+            className="new-post-round ms-md-auto"
+            aria-label="Advanced options"
+            onClick={() => {
+              setModalSetting(true);
+            }}
+          >
+            <BsGear aria-hidden="true" />
+          </button>
+          <button
+            type="submit"
+            form="new-post-form"
+            className="btn btn-primary"
+            disabled={loading}
+          >
+            {loading ? "Publishing..." : "Publish"}
+          </button>
+        </div>
+      </header>
+
+      {/* Hỏi lại trước khi rời trang */}
+      {showToast && (
+        <div className="new-post-overlay">
+          <div
+            className="new-post-dialog new-post-leave"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="leave-title"
+            aria-describedby="leave-text"
+          >
+            <h2 id="leave-title">Leave this page?</h2>
+            <p id="leave-text">
+              Your draft saves as you write. Changes made after the last save
+              may be lost.
+            </p>
+            <div className="d-flex flex-wrap justify-content-end gap-2">
+              <button
+                type="button"
+                className="btn btn-light"
+                autoFocus
+                onClick={() => {
+                  setShowToast(false);
+                }}
+              >
+                No, keep editing
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger"
+                onClick={() => {
+                  setShowToast(false);
+                  setTimeout(() => {
+                    navigate("/posts");
+                  });
+                }}
+              >
+                Yes, leave this page
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

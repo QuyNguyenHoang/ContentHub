@@ -1,26 +1,44 @@
-import { PostDetail } from "../../pages/content/PostForUserUI/PostDetail";
-import Comment from "../../features/content/CommentComponent";
-import { useLocation, useParams } from "react-router-dom";
-import { useEffect, useState } from "react";
-import CIcon from "@coreui/icons-react";
+import { useEffect, useMemo, useState } from "react";
 import {
-  cilCommentBubble,
-  cilHappy,
-  cilHeart,
-  cilOptions,
-  cilPin,
-  cilSad,
-  cilSmile,
-  cilSync,
-  cilThumbDown,
-  cilThumbUp,
-  cilWarning,
-} from "@coreui/icons";
-import { postApi, type PostDetailResponse } from "../../api/content/post.api";
-import FollowButton from "./FollowComponent";
+  BsArrowRepeat,
+  BsBookmark,
+  BsChat,
+  BsEmojiFrown,
+  BsEmojiLaughing,
+  BsEmojiSmile,
+  BsExclamationTriangle,
+  BsHandThumbsDown,
+  BsHandThumbsUp,
+  BsHeart,
+  BsThreeDots,
+} from "react-icons/bs";
+import { useLocation, useParams } from "react-router-dom";
 import followApi from "../../api/content/follow.api";
+import { postApi, type PostDetailResponse } from "../../api/content/post.api";
+import Comment from "../../features/content/CommentComponent";
+import {
+  DEFAULT_AVATAR,
+  showDefaultAvatar,
+} from "../../pages/content/PostForUserUI/defaultAvatar";
+import {
+  PostDetail,
+  PostDetailHeader,
+} from "../../pages/content/PostForUserUI/PostDetail";
+import { readPostContent } from "../../pages/content/PostForUserUI/postContent";
+import FollowButton from "./FollowComponent";
+import "./PostDetailComponent.css";
+
+const reactions = [
+  { label: "Like", icon: <BsHandThumbsUp /> },
+  { label: "Love", icon: <BsHeart /> },
+  { label: "Haha", icon: <BsEmojiLaughing /> },
+  { label: "Smile", icon: <BsEmojiSmile /> },
+  { label: "Sad", icon: <BsEmojiFrown /> },
+  { label: "Alert", icon: <BsExclamationTriangle /> },
+  { label: "Dislike", icon: <BsHandThumbsDown /> },
+];
+
 export default function PostDetailPage() {
-  const DEFAULT_AVATAR = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
   const { slug } = useParams();
   const postId = slug ? slug.slice(-36) : null;
   // increase View
@@ -66,7 +84,7 @@ export default function PostDetailPage() {
   }, [location]);
   const [postDetail, setPostDetail] = useState<PostDetailResponse | null>(null);
   const [loading, setLoading] = useState(false);
- //Follower count
+  //Follower count
   const [followerCount, setFollowerCount] = useState(0);
   const getPostById = async () => {
     try {
@@ -75,7 +93,9 @@ export default function PostDetailPage() {
       setLoading(true);
       const res = await postApi.getById(postId);
       setPostDetail(res.data);
-      const followerCount = await followApi.getFollowersCount(res.data.authorUserId);
+      const followerCount = await followApi.getFollowersCount(
+        res.data.authorUserId,
+      );
       setFollowerCount(followerCount.data.count);
     } catch (error) {
       console.log("Load post detail fail", error);
@@ -86,102 +106,38 @@ export default function PostDetailPage() {
   useEffect(() => {
     getPostById();
   }, [postId]);
+  const { html, headings, minutes } = useMemo(
+    () => readPostContent(postDetail?.content),
+    [postDetail?.content],
+  );
+
   return (
-    <div className="container-fluid">
-      <div className="row">
-        {/* LEFT FIXED BAR */}
-        <div className="d-none d-md-block col-md-1 col-lg-1">
-          <div
-            style={{
-              position: "fixed",
-              top: "100px",
-              left: 0,
-              width: "80px",
-              height: "100vh",
-              zIndex: 10,
-            }}
-          >
-            <div className=" d-flex flex-column align-items-center pt-3 position-relative">
+    <div className="post-page">
+      <PostDetailHeader
+        postDetail={postDetail}
+        loading={loading}
+        minutes={minutes}
+      />
+
+      <div className="container">
+        <div className="post-layout">
+          {/* ACTIONS: cột dọc trên máy tính, thanh dưới cùng trên điện thoại */}
+          <div className="post-actions">
+            <div role="group" aria-label="Post actions">
               {/* REACTION BUTTON */}
               <button
-                className="btn btn-light mb-2 d-flex flex-column align-items-center position-relative"
+                type="button"
+                aria-label="React"
+                aria-expanded={action}
                 onClick={() => setAction((prev) => !prev)}
               >
-                {/* ICON + */}
-                <div className="position-relative">
-                  <CIcon icon={cilHeart} />
-                </div>
-
-                <small>120</small>
+                <BsHeart />
               </button>
 
-              {/* REACTION PANEL */}
-              {action && (
-                <div
-                  className="bg-white border rounded shadow-sm p-2 position-absolute"
-                  style={{
-                    left: "85px",
-                    top: "0",
-                    zIndex: 20,
-                    borderRadius: "999px",
-                  }}
-                >
-                  <div className="d-flex align-items-center gap-1">
-                    <button
-                      className="btn btn-light rounded-circle d-flex align-items-center justify-content-center"
-                      style={{ width: "40px", height: "40px" }}
-                    >
-                      <CIcon icon={cilThumbUp} size="sm" />
-                    </button>
-
-                    <button
-                      className="btn btn-light rounded-circle d-flex align-items-center justify-content-center"
-                      style={{ width: "40px", height: "40px" }}
-                    >
-                      <CIcon icon={cilHeart} size="sm" />
-                    </button>
-
-                    <button
-                      className="btn btn-light rounded-circle d-flex align-items-center justify-content-center"
-                      style={{ width: "40px", height: "40px" }}
-                    >
-                      <CIcon icon={cilHappy} size="sm" />
-                    </button>
-
-                    <button
-                      className="btn btn-light rounded-circle d-flex align-items-center justify-content-center"
-                      style={{ width: "40px", height: "40px" }}
-                    >
-                      <CIcon icon={cilSmile} size="sm" />
-                    </button>
-
-                    <button
-                      className="btn btn-light rounded-circle d-flex align-items-center justify-content-center"
-                      style={{ width: "40px", height: "40px" }}
-                    >
-                      <CIcon icon={cilSad} size="sm" />
-                    </button>
-
-                    <button
-                      className="btn btn-light rounded-circle d-flex align-items-center justify-content-center"
-                      style={{ width: "40px", height: "40px" }}
-                    >
-                      <CIcon icon={cilWarning} size="sm" />
-                    </button>
-
-                    <button
-                      className="btn btn-light rounded-circle d-flex align-items-center justify-content-center"
-                      style={{ width: "40px", height: "40px" }}
-                    >
-                      <CIcon icon={cilThumbDown} size="sm" />
-                    </button>
-                  </div>
-                </div>
-              )}
               {/* Comment */}
               <button
-                className="btn btn-light d-flex flex-column mb-2"
-                style={{ cursor: "pointer" }}
+                type="button"
+                aria-label="Go to comments"
                 onClick={() => {
                   document.getElementById("comments")?.scrollIntoView({
                     behavior: "smooth",
@@ -189,98 +145,94 @@ export default function PostDetailPage() {
                   });
                 }}
               >
-                <CIcon icon={cilCommentBubble} />
-                <small>0</small>
+                <BsChat />
+                {postDetail && postDetail.commentCount > 0 && (
+                  <small>{postDetail.commentCount}</small>
+                )}
               </button>
 
               {/* SAVE */}
-              <button className="btn btn-light d-flex flex-column mb-2">
-                <CIcon icon={cilPin} />
-                <small>10</small>
+              <button type="button" aria-label="Save">
+                <BsBookmark />
+              </button>
+              <button type="button" aria-label="Repost">
+                <BsArrowRepeat />
+              </button>
+              <button type="button" aria-label="More options">
+                <BsThreeDots />
               </button>
 
-              <button className="btn btn-light d-flex flex-column mb-2">
-                <CIcon icon={cilSync} />
-              </button>
-
-              <button className="btn btn-light d-flex flex-column mb-2">
-                <CIcon icon={cilOptions} />
-              </button>
+              {/* REACTION PANEL */}
+              {action && (
+                <div className="post-reactions">
+                  {reactions.map((reaction) => (
+                    <button
+                      type="button"
+                      key={reaction.label}
+                      aria-label={reaction.label}
+                      title={reaction.label}
+                    >
+                      {reaction.icon}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
-        </div>
 
-        {/* CONTENT */}
-        <div className="col-12 col-md-8 col-lg-8">
-          <div>
+          {/* CONTENT */}
+          <div className="post-main">
             {/* POST */}
-            <div className="bg-white rounded shadow-sm">
-              <PostDetail postDetail={postDetail} loading={loading} />
-            </div>
+            <PostDetail postDetail={postDetail} loading={loading} html={html} />
 
             {/* COMMENT */}
-            <div
-              id="comments"
-              className="mt-4 p-3 border border-2 rounded bg-light shadow-sm"
-              style={{ scrollMarginTop: "100px" }}
-            >
-              <h3 className="text-center">Comment</h3>
+            <section id="comments" className="post-comments">
               <Comment />
-            </div>
+            </section>
           </div>
-        </div>
-        {/* RIGHT NAV */}
-        <div className=" d-flex flex-column d-md-block col-md-3 col-lg-3 bg-white  rounded-2 p-2">
-          <div
-            style={{
-              position: "sticky",
-              top: "60px",
-              maxHeight: "calc(100vh - 60px)",
-              overflowY: "auto",
-            }}
-          >
-            <div
-              className=" card p-3 vh-100 shadow-lg mb-3"
-              style={{ maxHeight: "300px" }}
-            >
-              {/* Author */}
-              <div>
-                <div className="d-flex align-items-center gap-2">
-                  <img
-                    src={
-                      postDetail?.authorAvatar ? postDetail.authorAvatar : DEFAULT_AVATAR
-                    }
-                    className="rounded-circle"
-                    width={48}
-                    height={48}
-                  />
-                  <span>{postDetail?.authorName}</span>
-                  <span className="ms-5">{followerCount} follow</span>
-                </div>
-                <div className="flex-grow-1 mt-2 px-2">
-                  {postDetail?.authorUserId && (
-                    <FollowButton authorId={postDetail.authorUserId} />
-                  )}
-                </div>
-              </div>
-            </div>
-            <div
-              className="card vh-100 shadow-lg px-2"
-              style={{ maxHeight: "400px" }}
-            >
-              <h4 className="text-center text-danger blink-text mt-4">HOT</h4>
-              <span></span>
-            </div>
-          </div>
-        </div>
-      </div>
 
-      {/* MOBILE NAV */}
-      <div className="d-md-none position-fixed bg-secondary bottom-0 start-0 w-100 border-top p-3 ">
-        <div className="d-flex justify-content-around">
-          <span>🏠</span>
-          <span>🔍</span>
-          <span>👤</span>
+          {/* RIGHT NAV */}
+          <aside className="post-aside">
+            {/* Author */}
+            {postDetail && (
+              <div className="post-author">
+                <img
+                  src={postDetail.authorAvatar || DEFAULT_AVATAR}
+                  alt=""
+                  width={64}
+                  height={64}
+                  onError={showDefaultAvatar}
+                />
+                <div>
+                  <strong>{postDetail.authorName}</strong>
+                  <span>
+                    {followerCount}{" "}
+                    {followerCount === 1 ? "follower" : "followers"}
+                  </span>
+                </div>
+                {postDetail.authorUserId && (
+                  <FollowButton authorId={postDetail.authorUserId} />
+                )}
+              </div>
+            )}
+
+            {/* Mục lục, chỉ có ích khi bài có từ hai phần trở lên */}
+            {headings.length > 1 && (
+              <nav className="post-toc" aria-labelledby="post-toc-title">
+                <h2 id="post-toc-title">In this post</h2>
+                <ul>
+                  {headings.map((heading) => (
+                    <li
+                      key={heading.id}
+                      className={heading.isSub ? "post-toc-sub" : undefined}
+                    >
+                      <a href={`#${heading.id}`}>{heading.text}</a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+          </aside>
         </div>
       </div>
     </div>

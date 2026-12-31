@@ -1,0 +1,103 @@
+/* Ô viết nhanh ở đầu danh sách bài */
+.post-composer {
+  padding: 1rem 1.25rem;
+  border: 1px solid #dbe3ed;
+  border-radius: 20px;
+  background: #fff;
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  transition: border-color 0.2s;
+
+  &:focus-within {
+    border-color: #78adff;
+  }
+
+  & textarea {
+    min-height: 2.75rem;
+    padding: 0.6rem 1.1rem;
+    border: 0;
+    border-radius: 22px;
+    background: #eef3f9;
+    resize: none;
+
+    &::placeholder {
+      color: #4d5c70;
+    }
+
+    &:focus {
+      background: #eef3f9;
+      box-shadow: 0 0 0 3px #cfe0ff;
+    }
+  }
+
+  & small {
+    color: #4d5c70;
+  }
+
+  & .btn {
+    font-weight: 600;
+  }
+}
+
+.post-composer-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: #e4eeff;
+  color: #0a58ca;
+  font-size: 1.1rem;
+}
+
+.post-composer-foot {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1rem;
+
+  & small {
+    margin: 0 1rem 0 0.5rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+/* Vòng tròn đầy dần theo số ký tự đã gõ */
+.post-composer-ring {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: conic-gradient(
+    #0a58ca calc(var(--used) * 1turn),
+    #d5dfeb calc(var(--used) * 1turn)
+  );
+  mask: radial-gradient(circle, transparent 0.4rem, #000 0.43rem);
+}
+
+@media (max-width: 575.98px) {
+  .post-composer-foot small span {
+    display: none;
+  }
+
+  .post-composer-foot small {
+    margin-right: 0.6rem;
+  }
+
+  .post-composer-foot,
+  .post-composer-foot .btn {
+    font-size: 0.925rem;
+  }
+}
+
+.post-composer-link {
+  color: #0a58ca;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

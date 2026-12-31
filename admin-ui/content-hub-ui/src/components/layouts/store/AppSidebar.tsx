@@ -11,10 +11,10 @@ import {
 import { AppSidebarNav } from './AppSidebarNav'
 import navigation from './nav'
 import { Link } from 'react-router-dom'
+import './AppSidebar.css'
 
-// ✅ import SVG đúng kiểu Vite / TS
-import logo from '../../../assets/icon/react.svg'
-import sygnet from '../../../assets/icon/react.svg'
+// Cùng logo với trang người dùng, nằm trong thư mục public
+const logo = '/learning.png'
 
 interface RootState {
   sidebarShow: boolean
@@ -30,28 +30,30 @@ const AppSidebar: React.FC = () => {
     <CSidebar
       position="fixed"
       colorScheme="dark"
-      className="border-end"
+      className="admin-sidebar"
       visible={sidebarShow}
       unfoldable={unfoldable}
       onVisibleChange={(visible) =>
         dispatch({ type: 'set', sidebarShow: visible })
       }
     >
-      <CSidebarHeader className="border-bottom">
+      <CSidebarHeader>
 
         {/* ✅ KHÔNG bọc <Link> bên trong nữa → tránh <a> lồng <a> */}
         <CSidebarBrand as={Link} to="/">
+          <span className="sidebar-brand-full">
+            <img src={logo} width={40} height={40} alt="" />
+            <span>
+              Content Hub
+              <small>Admin</small>
+            </span>
+          </span>
           <img
             src={logo}
-            className="sidebar-brand-full"
-            height={32}
-            alt="Logo"
-          />
-          <img
-            src={sygnet}
             className="sidebar-brand-narrow"
-            height={32}
-            alt="Sygnet"
+            width={40}
+            height={40}
+            alt="Content Hub"
           />
         </CSidebarBrand>
 
@@ -66,8 +68,9 @@ const AppSidebar: React.FC = () => {
 
       <AppSidebarNav items={navigation} />
 
-      <CSidebarFooter className="border-top d-none d-lg-flex">
+      <CSidebarFooter className="d-none d-lg-flex">
         <CSidebarToggler
+          aria-label="Collapse sidebar"
           onClick={() =>
             dispatch({
               type: 'set',

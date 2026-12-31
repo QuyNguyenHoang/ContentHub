@@ -2,10 +2,12 @@ import CIcon from "@coreui/icons-react";
 import { BsEye } from "react-icons/bs";
 import {
   cilBell,
-  cilPlus,
   cilSpeedometer,
   cilStar,
   cilUser,
+  cilPeople,
+  cilShieldAlt,
+  cilGraph,
   cilTag,
   cilLayers,
   cilDescription,
@@ -36,13 +38,13 @@ const nav = [
   {
     component: CNavGroup,
     name: "System",
-    icon: <CIcon icon={cilLockLocked} customClassName="nav-icon" />,
+    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
     items: [
       {
         component: CNavItem,
         name: "Roles",
         to: "/admin/roles",
-        icon: <CIcon icon={cilUser} customClassName="nav-icon" />,
+        icon: <CIcon icon={cilLockLocked} customClassName="nav-icon" />,
       },
       {
         component: CNavItem,
@@ -62,7 +64,7 @@ const nav = [
         component: CNavItem,
         name: "Total Users",
         to: "/roles/create",
-        icon: <CIcon icon={cilUser} customClassName="nav-icon" />,
+        icon: <CIcon icon={cilPeople} customClassName="nav-icon" />,
       },
       {
         component: CNavItem,
@@ -74,7 +76,7 @@ const nav = [
         component: CNavItem,
         name: "Traffic",
         to: "",
-        icon: <CIcon icon={cilPlus} customClassName="nav-icon" />,
+        icon: <CIcon icon={cilGraph} customClassName="nav-icon" />,
       },
     ],
   },
@@ -139,7 +141,7 @@ const nav = [
     items: [
       {
         component: CNavItem,
-        name: "",
+        name: "Login",
         to: "/login",
       },
       {

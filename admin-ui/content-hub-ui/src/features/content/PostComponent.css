@@ -1,0 +1,115 @@
+.posts-page {
+  /* Bù phần đệm của UserLayout để nền đầu trang tràn hết chiều ngang */
+  margin: -1rem -0.75rem;
+  background: #f2f6fb;
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+}
+
+/* ---------- Đầu trang ---------- */
+.posts-header {
+  position: relative;
+  padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(5.5rem, 9vw, 8rem);
+  overflow: hidden;
+  background: #0c1829;
+  color: #fff;
+
+  & h1 {
+    max-width: 34rem;
+    margin: 0;
+    font-weight: 700;
+    font-size: clamp(1.9rem, 1.4rem + 2vw, 3rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  & p {
+    max-width: 32rem;
+    margin: 1rem 0 0;
+    color: #b9c7da;
+    font-size: 1.1rem;
+    line-height: 1.65;
+  }
+}
+
+.posts-header-photos {
+  display: none;
+}
+
+/* Nội dung nằm chồng lên mép dưới của đầu trang */
+.posts-body {
+  position: relative;
+  margin-top: clamp(-5rem, -6vw, -3.5rem);
+  padding-bottom: 1rem;
+}
+
+/* ---------- Đang tải ---------- */
+.posts-skeleton {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: clamp(1.1rem, 3vw, 1.75rem);
+  border: 1px solid #dbe3ed;
+  border-radius: 20px;
+  background: #fff;
+
+  & .placeholder {
+    border-radius: 8px;
+    background: #cbd7e6;
+  }
+
+  & .posts-skeleton-cover {
+    aspect-ratio: 2;
+    border-radius: 14px;
+  }
+}
+
+.posts-end {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+  margin: 0;
+  color: #4d5c70;
+
+  &::before,
+  &::after {
+    flex: 1;
+    height: 1px;
+    background: #cfdae7;
+    content: "";
+  }
+}
+
+@media (min-width: 992px) {
+  /* Ba ảnh so le, tràn qua mép trên và dưới */
+  .posts-header-photos {
+    position: absolute;
+    inset: 0 0 0 58%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    padding-right: 1rem;
+
+    & img {
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      object-fit: cover;
+      transform: translateY(-16%);
+    }
+
+    & img:nth-child(2) {
+      transform: translateY(14%);
+    }
+
+    & img:nth-child(3) {
+      transform: translateY(-30%);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .posts-page .placeholder-glow .placeholder {
+    animation: none;
+  }
+}

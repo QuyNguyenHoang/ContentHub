@@ -1,0 +1,300 @@
+.side-tabs {
+  display: flex;
+  padding: 0.25rem;
+  border-radius: 12px;
+  background: #eef3f9;
+
+  & button {
+    flex: 1;
+    padding: 0.5rem;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: #4d5c70;
+    font-weight: 600;
+    font-size: 0.925rem;
+
+    &:hover {
+      color: #0c1829;
+    }
+
+    &[aria-selected="true"] {
+      background: #fff;
+      color: #0c1829;
+    }
+  }
+}
+
+.side-panel:not([hidden]) {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.side-panel {
+  & .form-select {
+    padding: 0.7rem 1rem;
+    border-radius: 12px;
+  }
+
+  & .input-group {
+    flex-wrap: nowrap;
+
+    & > :not(:first-child) {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+
+    & > :not(:last-child) {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+  }
+
+  & .input-group-text {
+    border-color: #dbe3ed;
+    border-radius: 12px;
+    background: #eef3f9;
+    color: #4d5c70;
+    font-size: 0.925rem;
+  }
+
+  /* Danh sách thẻ mở ngay trong cột, không bị khung cuộn cắt mất */
+  & .tag-picker .tag-picker-menu {
+    position: static;
+    max-height: 13rem;
+    box-shadow: none;
+  }
+}
+
+.side-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+
+  & h2 {
+    margin: 0;
+    font-weight: 600;
+    font-size: 1rem;
+  }
+
+  & span {
+    color: #4d5c70;
+    font-size: 0.875rem;
+  }
+}
+
+/* ---------- Việc cần làm trước khi đăng ---------- */
+.side-meter {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #e3eaf3;
+
+  & span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #1f9d63;
+    transition: width 0.3s;
+  }
+}
+
+.side-checks {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  color: #34445a;
+  font-size: 0.925rem;
+  list-style: none;
+
+  & li {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+  }
+
+  & svg {
+    flex: none;
+    color: #8796aa;
+    font-size: 1.05rem;
+  }
+
+  & .is-done {
+    color: #4d5c70;
+
+    & svg {
+      color: #1f9d63;
+    }
+  }
+}
+
+.side-outline {
+  margin: 0;
+  padding: 0;
+  color: #34445a;
+  font-size: 0.925rem;
+  list-style: none;
+
+  & li {
+    padding-block: 0.35rem;
+    overflow-wrap: anywhere;
+  }
+
+  & [data-level="1"] {
+    font-weight: 600;
+  }
+
+  & [data-level="3"] {
+    padding-left: 1rem;
+  }
+}
+
+/* ---------- Trợ lý viết ---------- */
+.side-ai {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+
+  & button {
+    display: grid;
+    gap: 0.5rem;
+    justify-items: start;
+    padding: 0.8rem;
+    border: 1px solid #dbe3ed;
+    border-radius: 12px;
+    background: #f5f8fc;
+    color: #4d5c70;
+    font-weight: 500;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    text-align: left;
+
+    & svg {
+      color: #0a58ca;
+      font-size: 1.15rem;
+    }
+
+    &:enabled:hover {
+      border-color: #0a58ca;
+      background: #eaf2ff;
+    }
+  }
+}
+
+/* ---------- SEO ---------- */
+.side-result {
+  margin-bottom: 0.6rem;
+  padding: 1rem;
+  border: 1px solid #dbe3ed;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+
+  & span {
+    color: #4d5c70;
+    font-size: 0.825rem;
+  }
+
+  & strong {
+    display: block;
+    margin-block: 0.2rem;
+    color: #1a0dab;
+    font-weight: 500;
+    font-size: 1.1rem;
+    line-height: 1.4;
+  }
+
+  & p {
+    margin: 0;
+    color: #4d5c70;
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+}
+
+.side-fields {
+  display: grid;
+  gap: 1rem;
+
+  & label {
+    margin: 0 !important;
+    font-weight: 500 !important;
+    font-size: 0.925rem;
+  }
+
+  & .form-control {
+    margin-top: 0.35rem;
+  }
+
+  & .input-group {
+    margin-top: 0.35rem;
+
+    & .form-control {
+      margin-top: 0;
+    }
+  }
+}
+
+/* ---------- Cài đặt ---------- */
+.side-choices,
+.side-switches {
+  border: 1px solid #dbe3ed;
+  border-radius: 12px;
+
+  & label {
+    display: flex !important;
+    gap: 0.85rem;
+    align-items: center;
+    margin: 0 !important;
+    padding: 0.75rem 1rem;
+    font-weight: 500 !important;
+    font-size: 0.925rem;
+
+    & + label {
+      border-top: 1px solid #e6edf5;
+    }
+
+    & > span {
+      flex: 1;
+    }
+  }
+
+  & svg {
+    flex: none;
+    color: #4d5c70;
+    font-size: 1.1rem;
+  }
+
+  & strong {
+    font-weight: 500;
+  }
+
+  & small {
+    margin: 0 !important;
+    font-weight: 400;
+    font-size: 0.825rem;
+  }
+
+  & .form-check-input {
+    flex: none;
+    margin: 0;
+  }
+}
+
+.side-empty {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin: 0;
+  padding: 1rem;
+  border: 1px dashed #b9c9dd;
+  border-radius: 12px;
+  color: #4d5c70;
+  font-size: 0.875rem;
+
+  & svg {
+    flex: none;
+    font-size: 1.25rem;
+  }
+}

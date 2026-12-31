@@ -1,0 +1,113 @@
+/* Khung bài được đọc nhiều, bám theo khi cuộn trang */
+.post-side {
+  position: sticky;
+  top: 5.5rem;
+  color: #0c1829;
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+
+  & h2 {
+    font-weight: 700;
+    font-size: 1.2rem;
+
+    & svg {
+      color: #e5484d;
+    }
+  }
+
+  & li {
+    position: relative;
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+    padding-block: 0.95rem;
+    border-top: 1px solid #dbe3ed;
+
+    &:last-child {
+      padding-bottom: 0;
+    }
+
+    & > div {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  & a {
+    display: -webkit-box;
+    overflow: hidden;
+    color: inherit;
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  & li:hover a {
+    color: #0a58ca;
+  }
+
+  & li:focus-within {
+    border-radius: 8px;
+    outline: 3px solid #78adff;
+    outline-offset: 2px;
+  }
+
+  & p {
+    margin-top: 0.25rem !important;
+    color: #4d5c70;
+    font-size: 0.825rem;
+  }
+
+  & img {
+    flex: none;
+    border-radius: 12px;
+    object-fit: cover;
+  }
+}
+
+/* Bài đứng đầu: ảnh lớn nằm trên */
+.post-side li:first-child:has(img) {
+  flex-wrap: wrap;
+  padding-top: 0;
+  border-top: 0;
+
+  & img {
+    order: -1;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2;
+  }
+
+  & a {
+    font-size: 1.05rem;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+}
+
+.post-side-box {
+  max-height: calc(100vh - 7rem);
+  padding: 1.5rem;
+  overflow-y: auto;
+  border: 1px solid #dbe3ed;
+  border-radius: 20px;
+  background: #fff;
+}
+
+.post-side-rank {
+  flex: none;
+  width: 1.4rem;
+  color: #8796aa;
+  font-weight: 700;
+  font-size: 1.35rem;
+  line-height: 1.1;
+}
+
+/* Ba bài đứng đầu */
+.post-side li:nth-child(-n + 3) .post-side-rank {
+  color: #0a58ca;
+}
