@@ -1,0 +1,150 @@
+/* Phần riêng của trang tài liệu, khung chung nằm ở Portfolio.css và PortfolioCv.css. */
+
+.doc-page .pf-header {
+  min-height: 0;
+}
+
+/* Không có thanh lưu nên thông báo nằm sát góc dưới */
+.doc-page > .toast {
+  bottom: 1.25rem !important;
+}
+
+/* ---------- Dung lượng đã dùng ---------- */
+.doc-storage {
+  display: grid;
+  flex: 0 1 19rem;
+  grid-template-columns: 1fr auto;
+  gap: 0.6rem 1rem;
+  font-size: 0.925rem;
+
+  & label {
+    color: #c6d3e4;
+  }
+
+  & span {
+    font-weight: 600;
+  }
+
+  & meter {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 8px;
+    border: 0;
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.18);
+    appearance: none;
+
+    &::-webkit-meter-inner-element,
+    &::-webkit-meter-bar {
+      height: 8px;
+      border: 0;
+      border-radius: 99px;
+      background: rgb(255 255 255 / 0.18);
+    }
+
+    &::-webkit-meter-inner-element {
+      background: none;
+    }
+
+    &::-webkit-meter-optimum-value {
+      border-radius: 99px;
+      background: #4ade94;
+    }
+
+    &::-webkit-meter-suboptimum-value {
+      border-radius: 99px;
+      background: #ffc44d;
+    }
+
+    &::-moz-meter-bar {
+      border-radius: 99px;
+      background: #4ade94;
+    }
+
+    &:-moz-meter-sub-optimum::-moz-meter-bar {
+      background: #ffc44d;
+    }
+  }
+}
+
+/* Màn hình nhỏ: dung lượng xuống hàng riêng để tiêu đề không bị bóp */
+@media (max-width: 575.98px) {
+  .doc-page .pf-identity,
+  .doc-storage {
+    flex: 1 0 100%;
+  }
+}
+
+/* ---------- Tải lên ---------- */
+.doc-page .pf-drop strong {
+  overflow-wrap: anywhere;
+}
+
+.doc-upload-errors {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  overflow-wrap: anywhere;
+  list-style: none;
+}
+
+/* ---------- Tìm và lọc ---------- */
+.doc-toolbar {
+  display: grid;
+  gap: 1rem;
+
+  & > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  & + p + .pf-empty .btn {
+    margin-top: 1rem;
+  }
+}
+
+@media (min-width: 360px) {
+  .doc-toolbar {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 768px) {
+  .doc-toolbar {
+    grid-template-columns: minmax(0, 1fr) 11rem 11rem;
+
+    & > :first-child {
+      grid-column: auto;
+    }
+  }
+}
+
+/* ---------- Danh sách file ---------- */
+.doc-icon {
+  &.is-excel {
+    background: #e0f4ea;
+    color: #13774a;
+  }
+
+  &.is-slides {
+    background: #ffecdf;
+    color: #b2480a;
+  }
+
+  &.is-image {
+    background: #efe9fd;
+    color: #6540b8;
+  }
+
+  &.is-text {
+    background: var(--pf-tint);
+    color: var(--pf-text);
+  }
+}
+
+.doc-image {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100dvh - 7rem);
+  margin: 0 auto;
+}

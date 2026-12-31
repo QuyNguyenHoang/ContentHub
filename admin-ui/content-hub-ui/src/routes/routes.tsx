@@ -7,7 +7,6 @@ import RegisterComponent from "../features/auth/RegisterComponent";
 import UserGuad from "../api/extentions/userGuad";
 import RoleManagement from "../features/system/RoleManagement";
 import PermissionManagement from "../features/system/PermissionManagement";
-import DocumentComponent from "../features/document/document";
 import NewUser from "../pages/system/User/NewUser";
 const NotFoundPage = lazy(() => import("../pages/ErrorPage/404"));
 const Home = lazy(() => import("../pages/home/Home"));
@@ -24,6 +23,7 @@ const PostDetail = lazy(
   () => import("../features/content/PostDetailComponent"),
 );
 const Portfolio = lazy(() => import("../pages/content/Portfolio/Portfolio"));
+const Document = lazy(() => import("../pages/content/Document/Document"));
 const Comment = lazy(() => import("../features/content/CommentBox"));
 const PostManagement = lazy(
   () => import("../features/content/PostManagementComponent"),
@@ -72,7 +72,7 @@ const routes = [
             element: <PostDetail />,
           },
           { path: "/portfolio", element: <Portfolio /> },
-          { path: "/document", element: <DocumentComponent /> },
+          { path: "/document", element: <Document /> },
           { path: "/comment", element: <Comment /> },
         ],
       },
