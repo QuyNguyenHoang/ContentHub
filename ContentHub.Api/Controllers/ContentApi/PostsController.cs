@@ -102,15 +102,32 @@ namespace ContentHub.Api.Controllers.ContentApi
         [Authorize(Policy = Permissions.Posts.Edit)]
         [Authorize(Policy = Permissions.Posts.Reject)]
         [HttpPost("{id}/reject")]
-        public async Task<ActionResult> Reject(Guid id)
+        public async Task<ActionResult> Reject(Guid id, [FromBody] RejectPostRequest? request = null)
         {
             var adminIdString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             if(!Guid.TryParse(adminIdString, out var adminId))
             {
                 return Unauthorized();
             }
-            await _postRepository.ReturnBack(id, adminId);
+            await _postRepository.ReturnBack(id, adminId, request?.Note);
             return Ok("Rejected successfully");
+        }
+
+        // PUT: admin/api/posts/{id}/status
+        // Đổi được sang mọi trạng thái nên cần đủ cả ba quyền
+        [Authorize(Policy = Permissions.Posts.Edit)]
+        [Authorize(Policy = Permissions.Posts.Approve)]
+        [Authorize(Policy = Permissions.Posts.Reject)]
+        [HttpPut("{id}/status")]
+        public async Task<ActionResult> ChangeStatus(Guid id, [FromBody] ChangePostStatusRequest request)
+        {
+            var adminIdString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (!Guid.TryParse(adminIdString, out var adminId))
+            {
+                return Unauthorized();
+            }
+            await _postRepository.ChangeStatusAsync(id, adminId, request);
+            return Ok("Status changed successfully");
         }
 
         // GET: admin/api/posts/{id}/reasons

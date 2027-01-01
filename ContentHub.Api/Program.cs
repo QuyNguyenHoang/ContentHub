@@ -2,6 +2,7 @@
 using ContentHub.Api.Authorization;
 using ContentHub.Api.Services;
 using ContentHub.Application.ConfigOptions;
+using ContentHub.Application.Extensions;
 using ContentHub.Application.IRepositories;
 using ContentHub.Application.Models.Contents;
 using ContentHub.Domain.Data.Identity;
@@ -148,7 +149,7 @@ builder.Services.AddScoped<ICommentRepository,CommentRepository>();
 builder.Services.AddScoped<IReactionRepository, ReactionRepository>();
 builder.Services.AddScoped<IPostActivityLogRepository, PostActivityLogRepository>();
 builder.Services.AddScoped<IAnalyticRepository, AnalyticRepository>();
-builder.Services.AddScoped<ContentHub.Application.IService.IEmailService, ContentHub.Infrastructure.Service.SmtpEmailSender>();
+builder.Services.AddScoped<ContentHub.Application.IService.IEmailService, ContentHub.Infrastructure.Services.SmtpEmailSender>();
 builder.Services.AddScoped<DateRangeResolver>();
 builder.Services.AddScoped<IUserFollowRepository, UserFollowRepository>();
 builder.Services.AddScoped<IPortfolioRepository, PortfolioRepository>();

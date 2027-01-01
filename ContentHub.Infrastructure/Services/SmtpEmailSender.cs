@@ -3,7 +3,7 @@ using Microsoft.Extensions.Configuration;
 using System.Net;
 using System.Net.Mail;
 
-namespace  ContentHub.Infrastructure.Service
+namespace ContentHub.Infrastructure.Services
 {
     public class SmtpEmailSender : IEmailService
     {

@@ -29,7 +29,7 @@ namespace ContentHub.Infrastructure.Repositories
                                 .Where(p => p.PostId == postId)
                 .Select(p => new PostActivityLogDto
                 {
-                    Id = postId,
+                    Id = p.Id,
                     FromStatus = p.FromStatus,
                     ToStatus = p.ToStatus,
                     DateCreated = p.DateCreated,

@@ -23,7 +23,8 @@ namespace ContentHub.Application.IRepositories
             int pageNumber = 1,
             int pageSize = 10);
         Task Approve(Guid id, Guid adminId);
-        Task ReturnBack(Guid id, Guid adminId);
+        Task ReturnBack(Guid id, Guid adminId, string? note = null);
+        Task ChangeStatusAsync(Guid id, Guid adminId, ChangePostStatusRequest request);
         Task<List<string?>> GetReturnReason(Guid id);
         Task<bool> HasPublicInLast(Guid id);
         Task SentToApprove(Guid id, Guid authorId);

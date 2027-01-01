@@ -26,7 +26,7 @@ namespace ContentHub.Infrastructure.Repositories.Auth
         private readonly SignInManager<AppUser> _signInManager;
         private readonly RoleManager<AppRole> _roleManager;
         private readonly ITokenService _tokenService;
-        private readonly IEmailService _emailSevice;
+        private readonly IEmailService _emailService;
 
         public AuthRepository(UserManager<AppUser> userManager,
             SignInManager<AppUser> signInManager,
@@ -38,7 +38,7 @@ namespace ContentHub.Infrastructure.Repositories.Auth
             _signInManager = signInManager;
             _roleManager = roleManager;
             _tokenService = tokenService;
-            _emailSevice = emailService;
+            _emailService = emailService;
         }
         //Hasing Token 
         private static string HashRefreshToken(string refreshToken)
@@ -175,7 +175,7 @@ namespace ContentHub.Infrastructure.Repositories.Auth
                 new Claim(UserClaims.Roles, string.Join(";", roles)),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
-            //add permisions
+            //add permissions
             foreach (var permission in permissions)
             {
                 claims.Add(new Claim(AppClaimTypes.Permission, permission));
@@ -212,7 +212,7 @@ namespace ContentHub.Infrastructure.Repositories.Auth
                 new Claim(UserClaims.Roles, string.Join(";", roles)),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
-            //add permisions
+            //add permissions
             foreach (var permission in permissions)
             {
                 claims.Add(new Claim(AppClaimTypes.Permission, permission));
@@ -334,7 +334,7 @@ namespace ContentHub.Infrastructure.Repositories.Auth
 
         public async Task SendMailConfirmAsync(string email, string confirmUrl)
         {
-            await _emailSevice.SendEmailAsync(
+            await _emailService.SendEmailAsync(
                 email,
                 "Confirm your Email to complete registration",
                $@"

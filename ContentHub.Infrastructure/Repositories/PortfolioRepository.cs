@@ -76,8 +76,11 @@ namespace ContentHub.Infrastructure.Repositories
             };
         }
 
-        public async Task SaveAsync(Guid userId, UpdatePortfolioRequest request)
+        public async Task<bool> SaveAsync(Guid userId, UpdatePortfolioRequest request)
         {
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            if (!await LockUserAsync(userId)) return false;
+
             var portfolio = await _context.Portfolios
                 .FirstOrDefaultAsync(x => x.UserId == userId);
 
@@ -87,7 +90,7 @@ namespace ContentHub.Infrastructure.Repositories
                 _context.Portfolios.Add(portfolio);
             }
 
-            portfolio.FullName = request.FullName.Trim();
+            portfolio.FullName = Text(request.FullName);
             portfolio.Headline = Clean(request.Headline);
             portfolio.Summary = Clean(request.Summary);
             portfolio.Email = Clean(request.Email);
@@ -100,14 +103,14 @@ namespace ContentHub.Infrastructure.Repositories
             portfolio.DateModified = DateTime.UtcNow;
 
             portfolio.Skills = request.Skills
-                .DistinctBy(x => x.Name.Trim().ToLowerInvariant())
-                .Select(x => new PortfolioSkill { Name = x.Name.Trim(), Level = x.Level })
+                .DistinctBy(x => Text(x.Name).ToLowerInvariant())
+                .Select(x => new PortfolioSkill { Name = Text(x.Name), Level = x.Level })
                 .ToList();
             portfolio.Experiences = request.Experiences
                 .Select(x => new PortfolioExperience
                 {
-                    Position = x.Position.Trim(),
-                    Company = x.Company.Trim(),
+                    Position = Text(x.Position),
+                    Company = Text(x.Company),
                     StartMonth = x.StartMonth,
                     EndMonth = Clean(x.EndMonth),
                     Description = Clean(x.Description)
@@ -116,7 +119,7 @@ namespace ContentHub.Infrastructure.Repositories
             portfolio.Educations = request.Educations
                 .Select(x => new PortfolioEducation
                 {
-                    School = x.School.Trim(),
+                    School = Text(x.School),
                     Degree = Clean(x.Degree),
                     StartMonth = x.StartMonth,
                     EndMonth = Clean(x.EndMonth),
@@ -126,7 +129,7 @@ namespace ContentHub.Infrastructure.Repositories
             portfolio.Projects = request.Projects
                 .Select(x => new PortfolioProject
                 {
-                    Name = x.Name.Trim(),
+                    Name = Text(x.Name),
                     Role = Clean(x.Role),
                     Url = Clean(x.Url),
                     Technologies = Clean(x.Technologies),
@@ -135,10 +138,15 @@ namespace ContentHub.Infrastructure.Repositories
                 .ToList();
 
             await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return true;
         }
 
         public async Task<PortfolioCvDto?> AddCvAsync(PortfolioCv cv, int maxCount)
         {
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            if (!await LockUserAsync(cv.UserId)) return null;
+
             var count = await _context.PortfolioCvs.CountAsync(x => x.UserId == cv.UserId);
             if (count >= maxCount) return null;
 
@@ -146,6 +154,7 @@ namespace ContentHub.Infrastructure.Repositories
             cv.IsPrimary = count == 0; // CV đầu tiên tự động là CV chính
             _context.PortfolioCvs.Add(cv);
             await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
 
             return new PortfolioCvDto
             {
@@ -182,20 +191,24 @@ namespace ContentHub.Infrastructure.Repositories
 
         public async Task<bool> SetPrimaryCvAsync(Guid userId, Guid cvId)
         {
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            if (!await LockUserAsync(userId)) return false;
+
             var exists = await _context.PortfolioCvs
                 .AnyAsync(x => x.Id == cvId && x.UserId == userId);
 
             if (!exists) return false;
 
-            // Một câu lệnh duy nhất nên không có lúc nào có hai CV chính
-            await _context.PortfolioCvs
-                .Where(x => x.UserId == userId)
-                .ExecuteUpdateAsync(s => s.SetProperty(x => x.IsPrimary, x => x.Id == cvId));
+            await MarkPrimaryAsync(userId, cvId);
+            await transaction.CommitAsync();
             return true;
         }
 
         public async Task<bool> DeleteCvAsync(Guid userId, Guid cvId)
         {
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            if (!await LockUserAsync(userId)) return false;
+
             var deleted = await _context.PortfolioCvs
                 .Where(x => x.Id == cvId && x.UserId == userId)
                 .ExecuteDeleteAsync();
@@ -211,14 +224,43 @@ namespace ContentHub.Infrastructure.Repositories
                 .FirstOrDefaultAsync();
 
             if (remaining is { IsPrimary: false })
-                await SetPrimaryCvAsync(userId, remaining.Id);
+                await MarkPrimaryAsync(userId, remaining.Id);
 
+            await transaction.CommitAsync();
             return true;
+        }
+
+        /// <summary>
+        /// Giữ khóa trên dòng của người dùng đến hết transaction, để hai yêu cầu cùng lúc
+        /// không vượt giới hạn số CV, không tạo hai CV chính hay hai hồ sơ.
+        /// Trả về false khi không còn người dùng này.
+        /// </summary>
+        private async Task<bool> LockUserAsync(Guid userId)
+        {
+            // NO KEY UPDATE không chặn các bảng khác thêm dòng trỏ tới người dùng này
+            var ids = await _context.Database
+                .SqlQuery<Guid>($"SELECT \"Id\" AS \"Value\" FROM \"AppUsers\" WHERE \"Id\" = {userId} FOR NO KEY UPDATE")
+                .ToListAsync();
+            return ids.Count > 0;
+        }
+
+        private Task<int> MarkPrimaryAsync(Guid userId, Guid cvId)
+        {
+            return _context.PortfolioCvs
+                .Where(x => x.UserId == userId)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.IsPrimary, x => x.Id == cvId));
+        }
+
+        /// <summary>PostgreSQL không lưu được ký tự NUL.</summary>
+        private static string Text(string value)
+        {
+            return value.Replace("\0", "").Trim();
         }
 
         private static string? Clean(string? value)
         {
-            return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+            var text = Text(value ?? string.Empty);
+            return text.Length == 0 ? null : text;
         }
     }
 }

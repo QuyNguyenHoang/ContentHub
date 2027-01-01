@@ -8,9 +8,10 @@ namespace ContentHub.Application.IRepositories
         /// <summary>Trả về null khi không có người dùng này.</summary>
         Task<PortfolioDto?> GetAsync(Guid userId);
 
-        Task SaveAsync(Guid userId, UpdatePortfolioRequest request);
+        /// <summary>Trả về false khi không có người dùng này.</summary>
+        Task<bool> SaveAsync(Guid userId, UpdatePortfolioRequest request);
 
-        /// <summary>Trả về null khi đã đủ số CV cho phép.</summary>
+        /// <summary>Trả về null khi đã đủ số CV cho phép, hoặc không còn người dùng này.</summary>
         Task<PortfolioCvDto?> AddCvAsync(PortfolioCv cv, int maxCount);
 
         Task<PortfolioCv?> GetCvFileAsync(Guid userId, Guid cvId);

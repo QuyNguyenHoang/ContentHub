@@ -1,4 +1,5 @@
 using ContentHub.Domain.Data.Entities;
+using System.Collections;
 using System.ComponentModel.DataAnnotations;
 
 namespace ContentHub.Application.Models.Contents.Portfolio
@@ -11,6 +12,24 @@ namespace ContentHub.Application.Models.Contents.Portfolio
         public const string Month = @"^(19|20)\d{2}-(0[1-9]|1[0-2])$";
         public const string MonthMessage = "Use the format YYYY-MM";
         public const string Phone = @"^[0-9+()\-.\s]{6,30}$";
+        public const string Email = @"^[^\s@]+@[^\s@]+\.[^\s@]+$";
+    }
+
+    /// <summary>Giới hạn số mục trong danh sách và không nhận mục null.</summary>
+    [AttributeUsage(AttributeTargets.Property)]
+    public sealed class ItemsAttribute(int maxCount) : ValidationAttribute
+    {
+        protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
+        {
+            if (value is not IList items) return ValidationResult.Success;
+
+            var error = items.Count > maxCount ? $"You can add up to {maxCount} items"
+                : items.Contains(null) ? "The list has an empty item"
+                : null;
+            return error == null
+                ? ValidationResult.Success
+                : new ValidationResult(error, [validationContext.MemberName!]);
+        }
     }
 
     public class UpdatePortfolioRequest
@@ -24,7 +43,7 @@ namespace ContentHub.Application.Models.Contents.Portfolio
         [StringLength(2000)]
         public string? Summary { get; set; }
 
-        [EmailAddress, StringLength(256)]
+        [StringLength(256), RegularExpression(PortfolioRules.Email, ErrorMessage = "Email is not valid")]
         public string? Email { get; set; }
 
         [RegularExpression(PortfolioRules.Phone, ErrorMessage = "Phone number is not valid")]
@@ -44,16 +63,16 @@ namespace ContentHub.Application.Models.Contents.Portfolio
 
         public bool OpenToWork { get; set; }
 
-        [MaxLength(50)]
+        [Items(50)]
         public List<SkillRequest> Skills { get; set; } = [];
 
-        [MaxLength(30)]
+        [Items(30)]
         public List<ExperienceRequest> Experiences { get; set; } = [];
 
-        [MaxLength(20)]
+        [Items(20)]
         public List<EducationRequest> Educations { get; set; } = [];
 
-        [MaxLength(30)]
+        [Items(30)]
         public List<ProjectRequest> Projects { get; set; } = [];
     }
 

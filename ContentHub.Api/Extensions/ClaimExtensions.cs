@@ -6,7 +6,7 @@ using System.Reflection;
 using System.Security.Claims;
 using static ContentHub.Api.Controllers.RoleController;
 
-namespace ContentHub.Api.Extentions
+namespace ContentHub.Api.Extensions
 {
     public static class ClaimExtensions
     {

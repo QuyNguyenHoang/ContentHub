@@ -77,7 +77,7 @@ namespace ContentHub.Domain.SeedWorks.Constant
             [Description("Trả nhuận bút")]
             public const string Pay = "Permissions.Royalty.Pay";
         }
-        public static class Commment
+        public static class Comment
         {
             [Description("Thêm mới bình luận")]
             public const string Create = "Permissions.Comment.Create";

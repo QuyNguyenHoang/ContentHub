@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
-using ContentHub.Api.Extentions;
+using ContentHub.Api.Extensions;
 using ContentHub.Application.Models.Auth;
 using ContentHub.Application.Models.System;
 using ContentHub.Application.Models;

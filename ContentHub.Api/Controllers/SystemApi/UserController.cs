@@ -44,8 +44,8 @@ namespace ContentHub.Api.Controllers.System
             int pageNumber = 1,
             int pageSize = 10)
         {
-            var resullt = await _userRepo.GetUserPagingAsync(filter, keyword, pageNumber, pageSize);
-            return Ok(resullt);
+            var result = await _userRepo.GetUserPagingAsync(filter, keyword, pageNumber, pageSize);
+            return Ok(result);
         }
         //Update User
         [HttpPut("{id}")]

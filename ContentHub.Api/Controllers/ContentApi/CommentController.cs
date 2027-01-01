@@ -25,7 +25,7 @@ namespace ContentHub.Api.Controllers.ContentApi
 
         }
         [HttpPost]
-        [Authorize(Policy = Permissions.Commment.Create)]
+        [Authorize(Policy = Permissions.Comment.Create)]
         public async Task<ActionResult<CommentDto>> NewComment(CommentRequestDto commentReq)
         {
             var result = await _commentRepo.NewCommentAsync(commentReq);
@@ -35,7 +35,7 @@ namespace ContentHub.Api.Controllers.ContentApi
             return Ok(result);
         }
         [HttpGet]
-        [Authorize(Policy = Permissions.Commment.View)]
+        [Authorize(Policy = Permissions.Comment.View)]
         public async Task<ActionResult<PagedResult<CommentDto>>> ListCommnentPaged(Guid postId,
             string? filter,
             int pageNumber = 1,
@@ -45,7 +45,7 @@ namespace ContentHub.Api.Controllers.ContentApi
             return Ok(result);
         }
         [HttpDelete("{id}")]
-        [Authorize(Policy = Permissions.Commment.Delete)]
+        [Authorize(Policy = Permissions.Comment.Delete)]
         public async Task<ActionResult> DeleteComment(Guid id)
         {
             try

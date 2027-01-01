@@ -6,7 +6,7 @@ using ContentHub.Application.Models.Contents;
 using ContentHub.Domain.Data.Entities;
 using ContentHub.Domain.SeedWorks;
 using ContentHub.Infrastructure.SeedWorks;
-using ContentHub.Infrastructure.Service;
+using ContentHub.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System.IO.MemoryMappedFiles;
@@ -145,6 +145,7 @@ namespace ContentHub.Infrastructure.Repositories
                         IsDeleted = p.IsDeleted,
                         Content = p.Content ?? "No content",
                         Description = p.Description,
+                        ViewCount = p.ViewCount,
                         DateCreated = p.DateCreated,
                         DateModified = p.DateModified,
                         CategoryName = p.Category != null ? p.Category.Name : "No Category",
@@ -230,6 +231,7 @@ namespace ContentHub.Infrastructure.Repositories
                     IsDeleted = p.IsDeleted,
                     Content = p.Content ?? "No content",
                     Description = p.Description,
+                    ViewCount = p.ViewCount,
                     DateCreated = p.DateCreated,
                     DateModified = p.DateModified,
                     CategoryName = p.Category != null ? p.Category.Name : "No Category",
@@ -281,9 +283,50 @@ namespace ContentHub.Infrastructure.Repositories
         {
             return _context.PostCategories.AnyAsync(c => c.Id == categoryId);
         }
+        // Trạng thái tác giả được phép đặt khi tạo hoặc sửa bài.
+        // Published và Rejected chỉ có được khi admin duyệt (Approve / ReturnBack).
+        private static PostStatus ResolveAuthorStatus(PostStatus current, PostStatus? requested)
+        {
+            // Không gửi trạng thái thì giữ nguyên, riêng bài đã đăng mà sửa thì phải duyệt lại
+            var next = requested
+                ?? (current == PostStatus.Published ? PostStatus.Pending : current);
+
+            return (current, next) switch
+            {
+                (PostStatus.Draft, PostStatus.Draft or PostStatus.Pending) => next,
+                (PostStatus.Pending, PostStatus.Pending) => next,
+                (PostStatus.Rejected, PostStatus.Draft or PostStatus.Pending) => next,
+                // Sửa bài bị từ chối mà chưa gửi lại
+                (PostStatus.Rejected, PostStatus.Rejected) => next,
+                (PostStatus.Published, PostStatus.Pending) => next,
+                _ => throw new InvalidOperationException(
+                    $"Cannot change post status from {current} to {next}")
+            };
+        }
+
+        // Đổi trạng thái và ghi lịch sử cùng lúc để hai nơi luôn khớp nhau
+        private void ChangeStatus(Post post, PostStatus next, Guid userId, string note)
+        {
+            if (post.Status == next)
+            {
+                return;
+            }
+            _context.PostActivityLogs.Add(new PostActivityLog
+            {
+                Id = Guid.NewGuid(),
+                FromStatus = post.Status,
+                ToStatus = next,
+                UserId = userId,
+                PostId = post.Id,
+                Note = note
+            });
+            post.Status = next;
+        }
+
         //Create Post
         public async Task<PostDto> AddNewPostAsync(CreatePostRequest postRequest)
         {
+            var status = ResolveAuthorStatus(PostStatus.Draft, postRequest.Status);
             using var transaction = await _context.Database.BeginTransactionAsync();
             var checkAuthorId = await IsAuthorExisted(postRequest.AuthorUserId);
             Console.WriteLine(checkAuthorId);
@@ -314,6 +357,7 @@ namespace ContentHub.Infrastructure.Repositories
             try
             {
                 var addNewPost = _mapper.Map<Post>(postRequest);
+                addNewPost.Status = PostStatus.Draft;
                 await _repo.Add(addNewPost);
                 await _repo.CompleteAsync();
                 var postId = addNewPost.Id;
@@ -339,7 +383,7 @@ namespace ContentHub.Infrastructure.Repositories
                     };
                     await _context.AddAsync(picture);
                 }
-
+                ChangeStatus(addNewPost, status, addNewPost.AuthorUserId, "Sent for review");
 
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
@@ -385,6 +429,10 @@ namespace ContentHub.Infrastructure.Repositories
                     IsDeleted = p.IsDeleted,
                     Content = p.Content ?? "No content",
                     Description = p.Description,
+                    Source = p.Source,
+                    SeoDescription = p.SeoDescription,
+                    ViewCount = p.ViewCount,
+                    CommentCount = _context.Comments.Count(c => c.PostId == p.Id),
                     DateCreated = p.DateCreated,
                     DateModified = p.DateModified,
                     CategoryName = p.Category != null ? p.Category.Name : "No Category",
@@ -426,7 +474,7 @@ namespace ContentHub.Infrastructure.Repositories
         //Get post by User (post lastest)
         public async Task<PostDto> GetPostByUser(Guid userId)
         {
-            var postByUser = await _context.Posts.Where(p => p.AuthorUserId == userId && p.Status == 0)
+            var postByUser = await _context.Posts.Where(p => p.AuthorUserId == userId && p.Status == PostStatus.Draft && !p.IsDeleted)
                 .OrderByDescending(p => p.DateCreated)
                 .FirstOrDefaultAsync();
 
@@ -477,8 +525,47 @@ namespace ContentHub.Infrastructure.Repositories
         // Approve Post (User send Post [Draft --> Approve])
         public async Task Approve(Guid postId, Guid adminId)
         {
-            using var transaction = await _context.Database.BeginTransactionAsync();
+            var post = await GetPostForReviewAsync(postId);
+            if (post.Status != PostStatus.Pending)
+            {
+                throw new InvalidOperationException("Only pending posts can be approved");
+            }
+            await SaveReviewAsync(post, adminId, PostStatus.Published, null);
+        }
 
+        //Return back for User (Post invalid)
+        public async Task ReturnBack(Guid postId, Guid adminId, string? note = null)
+        {
+            var post = await GetPostForReviewAsync(postId);
+            if (post.Status != PostStatus.Pending)
+            {
+                throw new InvalidOperationException("Only pending posts can be rejected");
+            }
+            await SaveReviewAsync(post, adminId, PostStatus.Rejected, note);
+        }
+
+        // Admin đổi trạng thái bài sang bất kỳ trạng thái nào
+        public async Task ChangeStatusAsync(Guid postId, Guid adminId, ChangePostStatusRequest request)
+        {
+            var post = await GetPostForReviewAsync(postId);
+            if (request.CurrentStatus.HasValue && request.CurrentStatus != post.Status)
+            {
+                throw new InvalidOperationException(
+                    $"This post is now {post.Status}. Reload the list and try again.");
+            }
+            if (request.Status == post.Status)
+            {
+                throw new InvalidOperationException($"This post is already {post.Status}");
+            }
+            if (request.Status == PostStatus.Rejected && string.IsNullOrWhiteSpace(request.Note))
+            {
+                throw new InvalidOperationException("Give the author a reason for rejecting this post");
+            }
+            await SaveReviewAsync(post, adminId, request.Status, request.Note);
+        }
+
+        private async Task<Post> GetPostForReviewAsync(Guid postId)
+        {
             var post = await _context.Posts
                 .Include(p => p.Author)
                 .FirstOrDefaultAsync(p => p.Id == postId);
@@ -487,171 +574,76 @@ namespace ContentHub.Infrastructure.Repositories
             {
                 throw new KeyNotFoundException("Post not found");
             }
-            if (post?.Author == null)
+            if (post.IsDeleted)
             {
-                throw new KeyNotFoundException("Post author not found");
+                throw new InvalidOperationException("Restore this post from the recycle bin first");
             }
-
-            var userEmail = post.Author.Email;
-
-            if (post.Status != PostStatus.Pending)
-            {
-                throw new InvalidOperationException("Only pending posts can be approved");
-            }
-
-            var admin = await _context.Users.FindAsync(adminId);
-
-            if (admin == null)
-            {
-                throw new KeyNotFoundException("Admin not found");
-            }
-
-            var activityLog = new PostActivityLog
-            {
-                Id = Guid.NewGuid(),
-                FromStatus = post.Status,
-                ToStatus = PostStatus.Published,
-                UserId = admin.Id,
-                PostId = post.Id,
-                Note = $"Post approved by {admin.FirstName} {admin.LastName}",
-
-            };
-
-            post.Status = PostStatus.Published;
-
-
-            _context.PostActivityLogs.Add(activityLog);
-
-            await _context.SaveChangesAsync();
-
-            await transaction.CommitAsync();
-            try
-            {
-                if (userEmail != null)
-                {
-                    await _emailSender.SendEmailAsync(
-                    userEmail,
-                    "Your post has been approved",
-                    $@"
-                <div style='font-family: Arial, sans-serif; line-height: 1.6;'>
-                    <h2 style='color: #16a34a;'>
-                        Your post has been approved
-                    </h2>
-
-                    <p>Hello {post.Author.FirstName},</p>
-
-                    <p>
-                        Your post 
-                        <strong>{post.Name}</strong> 
-                        has been reviewed and approved by our administrator.
-                    </p>
-
-                    <p>
-                        Your content is now publicly available on ContentHub.
-                    </p>
-
-                    <hr />
-
-                    <p style='font-size: 14px; color: gray;'>
-                        Thank you for contributing to ContentHub.
-                    </p>
-                </div>
-                "
-
-            );
-                }
-            }
-            catch (Exception)
-            {
-            }
-
-
+            return post;
         }
 
-        //Return back for User (Post invalid)
-        public async Task ReturnBack(Guid postId, Guid adminId)
+        private async Task SaveReviewAsync(Post post, Guid adminId, PostStatus next, string? note)
         {
+            var admin = await _context.Users.FindAsync(adminId)
+                ?? throw new KeyNotFoundException("Admin not found");
 
-            using var transaction = await _context.Database.BeginTransactionAsync();
-            var post = await _context.Posts
-                   .Include(p => p.Author)
-                   .FirstOrDefaultAsync(p => p.Id == postId);
+            note = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
+            ChangeStatus(post, next, admin.Id, note ?? next switch
+            {
+                PostStatus.Published => $"Post approved by {admin.FirstName} {admin.LastName}",
+                PostStatus.Rejected => "This post is InValid",
+                _ => $"Status changed by {admin.FirstName} {admin.LastName}"
+            });
+            // Bài và lịch sử nằm trong cùng một lần lưu nên luôn thành công hoặc thất bại cùng nhau
+            await _context.SaveChangesAsync();
 
-            if (post == null)
+            await SendReviewEmailAsync(post, next, note);
+        }
+
+        // Chỉ báo cho tác giả khi bài được đăng hoặc bị từ chối
+        private async Task SendReviewEmailAsync(Post post, PostStatus status, string? note)
+        {
+            var email = post.Author?.Email;
+            if (string.IsNullOrWhiteSpace(email) ||
+                status is not (PostStatus.Published or PostStatus.Rejected))
             {
-                throw new KeyNotFoundException("Not found Post");
+                return;
             }
-            if (post.Author == null)
-            {
-                throw new KeyNotFoundException("Not found");
-            }
-            var userEmail = post.Author.Email;
+
+            // Tên, tiêu đề và lý do do người dùng nhập, phải mã hoá trước khi đưa vào HTML
+            static string Encode(string? text) => global::System.Net.WebUtility.HtmlEncode(text ?? "");
+
+            var published = status == PostStatus.Published;
+            var heading = published ? "Your post has been approved" : "Your post was rejected";
+            var color = published ? "#16a34a" : "#dc2626";
+            var message = published
+                ? "has been approved and is now publicly available on ContentHub."
+                : "was reviewed and rejected by our administrator.";
+            var reason = note == null
+                ? ""
+                : $"<p><strong>{(published ? "Note" : "Reason")}:</strong> {Encode(note).Replace("\n", "<br />")}</p>";
+
             try
             {
-
-                var adminApprove = await _context.Users
-                        .FirstOrDefaultAsync(u => u.Id == adminId);
-                if (adminApprove == null)
-                {
-                    throw new KeyNotFoundException("Not found User");
-                }
-                var postActivity = new PostActivityLog
-                {
-                    Id = Guid.NewGuid(),
-                    FromStatus = post.Status,
-                    ToStatus = PostStatus.Rejected,
-                    UserId = adminApprove.Id,
-                    PostId = post.Id,
-                    Note = ("This post is InValid")
-                };
-                _context.PostActivityLogs.Add(postActivity);
-                post.Status = PostStatus.Rejected;
-                await _context.SaveChangesAsync();
-                await transaction.CommitAsync();
-            }
-            catch
-            {
-                await transaction.RollbackAsync();
-                throw;
-            }
-            try
-            {
-                if (userEmail != null)
-                {
-                    await _emailSender.SendEmailAsync(
-                        userEmail,
-                        "Your post has been Rejected!!!",
-                       $@"
+                await _emailSender.SendEmailAsync(
+                    email,
+                    heading,
+                    $@"
                 <div style='font-family: Arial, sans-serif; line-height: 1.6;'>
-                    <h2 style='color: #16a34a;'>
-                        Your post was Rejected
-                    </h2>
-
-                    <p>Hello {post.Author.FirstName},</p>
-
-                    <p>
-                        Your post 
-                        <strong>{post.Name}</strong> 
-                        has been reviewed and Rejected by our administrator. Because your post is Invalid!!! 
-                    </p>
-
-                   
-
+                    <h2 style='color: {color};'>{heading}</h2>
+                    <p>Hello {Encode(post.Author?.FirstName)},</p>
+                    <p>Your post <strong>{Encode(post.Name)}</strong> {message}</p>
+                    {reason}
+                    <hr />
                     <p style='font-size: 14px; color: gray;'>
                         Thank you for contributing to ContentHub.
                     </p>
-                </div>
-                "
-                        );
-                }
+                </div>");
             }
             catch (Exception ex)
             {
-                await transaction.RollbackAsync();
-                _logger.LogError(ex, ex.Message);
-                throw;
+                // Trạng thái đã lưu xong, không gửi được email thì chỉ ghi log
+                _logger.LogError(ex, "Cannot send review email for post {PostId}", post.Id);
             }
-
         }
 
         //Get Reason return (Detail)
@@ -689,16 +681,15 @@ namespace ContentHub.Infrastructure.Repositories
             {
                 throw new KeyNotFoundException("Not found User!!!");
             }
-            var postAvtivity = new PostActivityLog
+            if (post.AuthorUserId != authorId)
             {
-                Id = Guid.NewGuid(),
-                FromStatus = PostStatus.Draft,
-                ToStatus = PostStatus.Pending,
-                Note = ($"{user.UserName} waiting for Approve")
-
-            };
-            _context.PostActivityLogs.Add(postAvtivity);
-            post.Status = PostStatus.Pending;
+                throw new InvalidOperationException("Only the author can send this post for review");
+            }
+            if (post.IsDeleted || post.Status is not (PostStatus.Draft or PostStatus.Rejected))
+            {
+                throw new InvalidOperationException("Only draft or rejected posts can be sent for review");
+            }
+            ChangeStatus(post, PostStatus.Pending, authorId, $"{user.UserName} waiting for Approve");
             await _context.SaveChangesAsync();
         }
 
@@ -718,7 +709,13 @@ namespace ContentHub.Infrastructure.Repositories
                 if (nameExists)
                     throw new InvalidOperationException("Name already exists");
             }
+            var currentStatus = updatePost.Status;
+            var nextStatus = ResolveAuthorStatus(currentStatus, postRequest.Status);
             _mapper.Map(postRequest, updatePost);
+            // AutoMapper chép cả Status từ request, trả về giá trị cũ để ChangeStatus ghi đúng lịch sử
+            updatePost.Status = currentStatus;
+            ChangeStatus(updatePost, nextStatus, updatePost.AuthorUserId,
+                nextStatus == PostStatus.Pending ? "Sent for review" : "Moved back to draft");
             await _context.SaveChangesAsync();
             return _mapper.Map<PostDto>(updatePost);
 

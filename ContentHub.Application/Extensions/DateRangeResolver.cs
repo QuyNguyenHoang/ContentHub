@@ -1,4 +1,6 @@
 ﻿
+namespace ContentHub.Application.Extensions;
+
 public class DateRangeResolver
 {
     public (DateTime? from, DateTime? to) Resolve(TimeRange range)

@@ -1,4 +1,5 @@
-﻿using CloudinaryDotNet.Actions;
+﻿using ContentHub.Application.Extensions;
+using CloudinaryDotNet.Actions;
 using ContentHub.Application.IRepositories;
 using ContentHub.Application.Models.AnalyticDto;
 using ContentHub.Application.Models.System.UserDto;

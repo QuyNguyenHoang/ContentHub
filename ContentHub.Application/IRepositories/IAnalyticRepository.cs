@@ -1,4 +1,5 @@
-﻿using ContentHub.Application.Models.AnalyticDto;
+﻿using ContentHub.Application.Extensions;
+using ContentHub.Application.Models.AnalyticDto;
 using ContentHub.Application.Models.System.UserDto;
 
 namespace ContentHub.Application.IRepositories

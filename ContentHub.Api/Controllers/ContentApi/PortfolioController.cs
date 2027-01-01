@@ -40,8 +40,9 @@ namespace ContentHub.Api.Controllers.ContentApi
         public async Task<IActionResult> Save(UpdatePortfolioRequest request)
         {
             var userId = GetCurrentUserId();
-            await _portfolioRepository.SaveAsync(userId, request);
-            return Ok(await _portfolioRepository.GetAsync(userId));
+            return await _portfolioRepository.SaveAsync(userId, request)
+                ? Ok(await _portfolioRepository.GetAsync(userId))
+                : Unauthorized();
         }
 
         [HttpPost("cvs")]
@@ -72,9 +73,7 @@ namespace ContentHub.Api.Controllers.ContentApi
             if (contentType == null)
                 return BadRequest(new { message = "Only real PDF or DOCX files are allowed." });
 
-            var name = Path.GetFileNameWithoutExtension(fileName).Trim();
-            if (name.Length == 0) name = "CV";
-            if (name.Length > MaxFileNameLength) name = name[..MaxFileNameLength];
+            var name = CleanFileName(Path.GetFileNameWithoutExtension(fileName));
 
             var cv = await _portfolioRepository.AddCvAsync(new PortfolioCv
             {
@@ -105,7 +104,7 @@ namespace ContentHub.Api.Controllers.ContentApi
         public async Task<IActionResult> RenameCv(Guid id, RenameCvRequest request)
         {
             var name = request.Name.Trim();
-            if (name.IndexOfAny(['/', '\\', ':', '*', '?', '"', '<', '>', '|']) >= 0 || name.Any(char.IsControl))
+            if (name.Any(IsForbiddenInName))
                 return BadRequest(new { message = "The name has characters that are not allowed." });
 
             return await _portfolioRepository.RenameCvAsync(GetCurrentUserId(), id, name)
@@ -141,6 +140,24 @@ namespace ContentHub.Api.Controllers.ContentApi
             {
                 return false;
             }
+        }
+
+        /// <summary>Ký tự mà Windows không cho đặt trong tên file, người dùng sẽ không tải về được.</summary>
+        private static bool IsForbiddenInName(char c)
+        {
+            return char.IsControl(c) || "/\\:*?\"<>|".Contains(c);
+        }
+
+        private static string CleanFileName(string name)
+        {
+            name = string.Concat(name.Select(c => IsForbiddenInName(c) ? '_' : c)).Trim();
+            if (name.Length > MaxFileNameLength)
+            {
+                // Không cắt đôi một biểu tượng cảm xúc, vì nửa ký tự không lưu được
+                var end = char.IsHighSurrogate(name[MaxFileNameLength - 1]) ? MaxFileNameLength - 1 : MaxFileNameLength;
+                name = name[..end].Trim();
+            }
+            return name.Length == 0 ? "CV" : name;
         }
 
         private Guid GetCurrentUserId()
