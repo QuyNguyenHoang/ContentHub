@@ -15,7 +15,7 @@ interface JwtClaims {
   role?: string;
   roles?: string;
 
-  [key: string]: any;
+  [key: string]: string | undefined;
 }
 
 export const decodeToken = (token: string): TokenPayload | null => {

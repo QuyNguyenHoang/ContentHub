@@ -1,0 +1,41 @@
+.ad-profile {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding-block: 1rem 2rem;
+  color: var(--ad-ink);
+}
+
+.ad-profile-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.ad-profile-facts {
+  display: grid;
+  gap: 0.9rem;
+
+  & dt {
+    color: var(--ad-muted);
+    font-weight: 400;
+    font-size: 0.85rem;
+  }
+
+  & dd {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (min-width: 992px) {
+  .ad-profile-cols {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+  }
+}
+
+.ad-profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}

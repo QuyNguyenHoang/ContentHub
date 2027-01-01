@@ -1,65 +1,74 @@
-import { BsCircleFill } from "react-icons/bs";
 import type { UserDto } from "../../api/system/user.api";
+import Avatar from "../../components/admin/Avatar";
+import DataTable, { type Column } from "../../components/admin/DataTable";
+import { formatDate } from "../../components/admin/format";
+import NotFound from "../../components/common/NotFound";
+import type { LoadState } from "../../components/common/useLoad";
 
 interface Props {
-    topUser: UserDto[] | [];
+  topUser: UserDto[];
+  state: LoadState;
+  onRetry: () => void;
 }
-export default function TopUser({
-    topUser,
-}: Props) {
-  return (
-    <div className="card p-0">
-      <h5 className="text-black text-center p-2">Top Users</h5>
-      <div className="table-responsive">
-        <table className="table  table-hover table-sm align-middle small">
-          <thead className="align-items-center text-nowrap">
-            <tr className="align-middle">
-              <th className="ps-3">User</th>
-              <th>Date Created</th>
-              <th>Email</th>
-              <th>Total posts</th>
-              <th>Activity</th>
-            </tr>
-          </thead>
-          <tbody>
-            {topUser.map((u) => {
-              return (
-                <tr
-                  className="text-black align-items-center align-middle"
-                  key={u.id}
-                >
-                  <td className="ps-2">
-                    <span>
-                      <img
-                        src={
-                          u.avatar
-                            ? u.avatar
-                            : "https://cdn-icons-png.flaticon.com/512/149/149071.png"
-                        }
-                        width={32}
-                        height={32}
-                        className="me-1 rounded-circle"
-                      />
-                      {u.userName}
-                    </span>
-                  </td>
-                  <td>{new Date(u.dateCreated).toLocaleString("vi-VN")}</td>
-                  <td>{u.email ? u.email : "NO"}</td>
-                  <td style={{ maxWidth: "100px" }}>{u.totalPost}</td>
-                  <td>
-                    Online{" "}
-                    <BsCircleFill
-                      color="#11c33b"
-                      style={{ animation: "blink 1.2s infinite" }}
-                      size={10}
-                    />
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+
+const columns: Column<UserDto>[] = [
+  {
+    key: "author",
+    header: "Author",
+    primary: true,
+    cell: (user) => (
+      <div className="ad-person">
+        <Avatar name={user.userName} src={user.avatar} />
+        <div>
+          <strong>{user.userName}</strong>
+        </div>
       </div>
-    </div>
+    ),
+  },
+  {
+    key: "email",
+    header: "Email",
+    cell: (user) => user.email || <span className="ad-dim">No email</span>,
+  },
+  {
+    key: "joined",
+    header: "Joined",
+    className: "is-nowrap",
+    cell: (user) => formatDate(user.dateCreated),
+  },
+  {
+    key: "posts",
+    header: "Posts",
+    className: "is-number",
+    cell: (user) => <strong>{user.totalPost}</strong>,
+  },
+];
+
+export default function TopUser({ topUser, state, onRetry }: Props) {
+  return (
+    <section className="ad-card">
+      <div className="ad-card-head" style={{ paddingBottom: "1rem" }}>
+        <h2>Top authors</h2>
+        <p>The ten people with the most posts.</p>
+      </div>
+      <DataTable
+        label="Top authors"
+        columns={columns}
+        rows={topUser}
+        rowKey={(user) => user.id}
+        loading={state === "loading"}
+        error={
+          state === "error"
+            ? { text: "Could not load top authors", onRetry }
+            : null
+        }
+        empty={
+          <NotFound
+            text="No authors yet"
+            hint="People appear here after they write a post."
+          />
+        }
+      />
+    </section>
   );
 }

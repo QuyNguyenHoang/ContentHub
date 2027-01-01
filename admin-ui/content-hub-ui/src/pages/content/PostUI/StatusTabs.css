@@ -1,0 +1,49 @@
+.ad-status-tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.6rem 1rem 0;
+  border-bottom: 1px solid var(--ad-line);
+  overflow-x: auto;
+  scrollbar-width: thin;
+
+  & button {
+    display: inline-flex;
+    flex: none;
+    gap: 0.5rem;
+    align-items: center;
+    min-height: var(--ad-control);
+    padding: 0 0.75rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--ad-muted);
+    font-weight: 600;
+    font-size: 0.875rem;
+
+    &:hover {
+      color: var(--ad-ink);
+    }
+
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+
+    &[aria-pressed="true"] {
+      border-bottom-color: var(--ad-accent);
+      color: var(--ad-accent-text);
+
+      & span {
+        background: var(--ad-accent-soft);
+        color: var(--ad-accent-text);
+      }
+    }
+  }
+
+  & span {
+    padding: 0.05rem 0.5rem;
+    border-radius: 99px;
+    background: var(--ad-subtle);
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+  }
+}

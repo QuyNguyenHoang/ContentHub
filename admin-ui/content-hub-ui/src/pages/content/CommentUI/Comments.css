@@ -1,0 +1,162 @@
+.ad-comments {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.ad-pick {
+  display: grid;
+
+  & button {
+    display: grid;
+    gap: 0.3rem;
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: 0;
+    border-bottom: 1px solid var(--ad-line);
+    background: none;
+    color: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      background: var(--ad-bg);
+    }
+
+    &[aria-current="true"] {
+      background: var(--ad-accent-soft);
+    }
+  }
+
+  & strong {
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  & small {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    align-items: center;
+    color: var(--ad-muted);
+    font-size: 0.82rem;
+  }
+
+  & svg {
+    margin-right: 0.3rem;
+  }
+}
+
+.ad-comments .ad-paging label {
+  display: none;
+}
+
+.ad-thread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  & > li {
+    padding: 1.1rem 1.25rem;
+    border-bottom: 1px solid var(--ad-line);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  & ul {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-left: clamp(0.75rem, 3vw, 2.6rem);
+  }
+}
+
+.ad-comment {
+  display: flex;
+  gap: 0.75rem;
+
+  & > div {
+    flex: 1;
+    min-width: 0;
+  }
+
+  & header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 0.6rem;
+    align-items: baseline;
+    font-size: 0.875rem;
+  }
+
+  & time,
+  & .is-removed {
+    color: var(--ad-muted);
+  }
+
+  & time {
+    font-size: 0.82rem;
+  }
+
+  & p {
+    margin-top: 0.2rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  & .is-removed {
+    font-style: italic;
+  }
+}
+
+.ad-comment-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.35rem;
+
+  & button {
+    display: inline-flex;
+    gap: 0.35rem;
+    align-items: center;
+    min-height: 1.9rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ad-muted);
+    font-weight: 600;
+    font-size: 0.82rem;
+
+    &:hover {
+      color: var(--ad-accent-text);
+    }
+
+    &.is-danger:hover {
+      color: var(--ad-danger-text);
+    }
+  }
+}
+
+.ad-write {
+  display: grid;
+  gap: 0.6rem;
+
+  & .ad-actions {
+    justify-content: flex-end;
+  }
+
+  .ad-comment & {
+    margin-top: 0.6rem;
+  }
+
+  .ad-card > & {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--ad-line);
+  }
+}
+
+@media (min-width: 992px) {
+  .ad-comments {
+    grid-template-columns: minmax(17rem, 23rem) minmax(0, 1fr);
+  }
+}

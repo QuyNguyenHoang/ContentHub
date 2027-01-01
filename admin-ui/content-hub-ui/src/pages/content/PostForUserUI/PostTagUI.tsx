@@ -63,7 +63,7 @@ export default function TagList({ value, onChange }: Props) {
 
   return (
     <div className="tag-picker" ref={dropdownRef}>
-      <strong id="tag-picker-label">Tags</strong>
+      <strong id="tag-picker-label">Thẻ</strong>
 
       {selectedTags.length > 0 && !loading && (
         <ul className="tag-picker-chosen">
@@ -72,7 +72,7 @@ export default function TagList({ value, onChange }: Props) {
               #{getTagName(id)}
               <button
                 type="button"
-                aria-label={`Remove tag ${getTagName(id)}`}
+                aria-label={`Bỏ thẻ ${getTagName(id)}`}
                 onClick={() => toggleTag(id)}
               >
                 <BsX aria-hidden="true" />
@@ -89,7 +89,7 @@ export default function TagList({ value, onChange }: Props) {
         aria-expanded={dropdownOpen}
         onClick={() => setDropdownOpen(!dropdownOpen)}
       >
-        {loading ? "Loading tags..." : "Choose tags"}
+        {loading ? "Đang tải thẻ..." : "Chọn thẻ"}
         <BsChevronDown aria-hidden="true" />
       </button>
 

@@ -3,7 +3,7 @@
   position: sticky;
   top: 5.5rem;
   color: #0c1829;
-  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-family: var(--ad-font, "Be Vietnam Pro", system-ui, sans-serif);
 
   & h2 {
     font-weight: 700;

@@ -1,0 +1,113 @@
+.hp-page > * {
+  max-width: 52rem;
+}
+
+.hp-page > .ad-card {
+  margin-bottom: 1rem;
+}
+
+.hp-page > p a {
+  color: var(--ad-accent-text);
+}
+
+.hp-box {
+  display: grid;
+  gap: 1.1rem;
+  padding: 1.25rem;
+
+  & h2 {
+    font-weight: 600;
+    font-size: 1.15rem;
+  }
+
+  & h3 {
+    font-weight: 600;
+    font-size: 1rem;
+  }
+
+  & div > ul {
+    margin-top: 0.4rem;
+    padding-left: 1.25rem;
+    list-style: disc;
+
+    & li {
+      margin-bottom: 0.25rem;
+    }
+  }
+}
+
+.hp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.hp-questions {
+  & details + details {
+    border-top: 1px solid var(--ad-line);
+  }
+
+  & summary {
+    padding: 0.9rem 1.25rem;
+    font-weight: 600;
+  }
+
+  & p {
+    padding: 0 1.25rem 1.1rem;
+    color: var(--ad-muted);
+  }
+}
+
+.hp-list {
+  padding: 0.5rem;
+  list-style: none;
+
+  & button {
+    width: 100%;
+    padding: 0.75rem;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--ad-ink);
+    font-weight: 600;
+    text-align: left;
+
+    &:hover {
+      background: var(--ad-subtle);
+    }
+  }
+
+  & small {
+    display: block;
+    color: var(--ad-muted);
+    font-weight: 400;
+  }
+}
+
+.hp-post {
+  max-width: 48rem;
+  padding: 1.5rem;
+  font-size: 1.05rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+
+  & :is(p, ul, ol, pre, blockquote, table) {
+    margin-bottom: 1rem;
+  }
+
+  & :is(h1, h2, h3, h4) {
+    margin: 1.5rem 0 0.5rem;
+    font-weight: 600;
+    font-size: 1.3rem;
+  }
+
+  & img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  & :is(pre, table) {
+    display: block;
+    overflow: auto;
+  }
+}

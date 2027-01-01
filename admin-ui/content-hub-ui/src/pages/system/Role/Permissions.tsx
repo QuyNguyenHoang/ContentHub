@@ -1,11 +1,15 @@
 import { useMemo, useState } from "react";
-import type { PermissionDto } from "../../../api/system/role.api";
-import NotFound from "../../../components/common/NotFound";
 import { useNavigate } from "react-router-dom";
-
+import type { PermissionDto } from "../../../api/system/role.api";
+import Button from "../../../components/admin/Button";
+import ErrorState from "../../../components/admin/ErrorState";
+import SkeletonRows from "../../../components/admin/SkeletonRows";
+import NotFound from "../../../components/common/NotFound";
+import "./Permissions.css";
 
 interface Props {
   loading: boolean;
+  onRetry: () => void;
   permissions: PermissionDto | null;
   setPermissions: React.Dispatch<React.SetStateAction<PermissionDto | null>>;
   savePermissions: (data: PermissionDto) => Promise<void>;
@@ -13,6 +17,7 @@ interface Props {
 
 export default function Permission({
   loading,
+  onRetry,
   permissions,
   setPermissions,
   savePermissions,
@@ -69,94 +74,79 @@ export default function Permission({
     }
   };
 
-  if (loading) {
+  if (loading || !permissions)
     return (
-      <div className="d-flex justify-content-center py-5">
-        <div className="spinner-border text-primary" />
-      </div>
+      <section className="ad-card">
+        {loading ? (
+          <SkeletonRows />
+        ) : (
+          <ErrorState text="Could not load permissions" onRetry={onRetry} />
+        )}
+      </section>
     );
-  }
 
-  if (!permissions) {
-    return <NotFound text="Permission not found" />;
-  }
+  if (permissions.roleClaims.length === 0)
+    return (
+      <section className="ad-card">
+        <NotFound text="This role has no permissions to choose from" />
+      </section>
+    );
+
+  const selectedTotal = permissions.roleClaims.filter((x) => x.selected).length;
 
   return (
     <>
-      <div className="row">
+      <div className="ad-perms">
         {Object.entries(groups).map(([module, claims]) => {
           const total = claims.length;
           const selectedCount = claims.filter((x) => x.selected).length;
 
-          const allChecked = total > 0 && selectedCount === total;
-
           return (
-            <div
-              key={module}
-              className="col-12 col-md-6 col-lg-4 col-xl-3 mb-4"
-            >
-              <div className="card shadow-sm h-100">
-                <div className="card-header bg-light">
-                  <div className="d-flex justify-content-between align-items-center">
-                    <strong>{module}</strong>
-
-                    <div className="form-check m-0">
-                      <input
-                        type="checkbox"
-                        className="form-check-input"
-                        checked={allChecked}
-                        onChange={(e) => toggleModule(module, e.target.checked)}
-                      />
-                    </div>
-                  </div>
-
-                  <small className="text-muted">
-                    {selectedCount}/{total} permissions
-                  </small>
-                </div>
-
-                <div className="card-body">
-                  {claims.map((claim) => (
-                    <div key={`${claim.value}-${claim.displayName}`} className="form-check mb-2">
-                      <input
-                        type="checkbox"
-                        className="form-check-input"
-                        checked={claim.selected}
-                        onChange={() => togglePermission(claim.value)}
-                      />
-
-                      <label className="form-check-label">
-                        {claim.displayName}
-                      </label>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+            <fieldset key={module} className="ad-card ad-perm">
+              <legend className="ad-sr">{module}</legend>
+              <label className="ad-perm-head">
+                <input
+                  type="checkbox"
+                  aria-label={`All ${module} permissions`}
+                  checked={total > 0 && selectedCount === total}
+                  ref={(box) => {
+                    if (box)
+                      box.indeterminate =
+                        selectedCount > 0 && selectedCount < total;
+                  }}
+                  onChange={(e) => toggleModule(module, e.target.checked)}
+                />
+                <strong>{module}</strong>
+                <span>
+                  {selectedCount}/{total}
+                </span>
+              </label>
+              {claims.map((claim) => (
+                <label key={`${claim.value}-${claim.displayName}`}>
+                  <input
+                    type="checkbox"
+                    checked={claim.selected}
+                    onChange={() => togglePermission(claim.value)}
+                  />
+                  {claim.displayName}
+                </label>
+              ))}
+            </fieldset>
           );
         })}
       </div>
 
-      <div className="d-flex justify-content-start mt-3 gap-3 p-2">
-        <button
-          className="btn btn-sm btn-outline-primary"
-          disabled={saving}
-          onClick={handleSave}
-        >
-          {saving ? (
-            <>
-              <span className="spinner-border spinner-border-sm me-2" />
-              Saving...
-            </>
-          ) : (
-            "Save Permissions"
-          )}
-        </button>
-        <button className="btn btn-sm btn-outline-danger"
-        onClick={()=>navigate("/admin/roles")}
-        >
-              Cancle
-        </button>
+      <div className="ad-card ad-savebar">
+        <span className="ad-count">
+          <strong>{selectedTotal}</strong> of {permissions.roleClaims.length}{" "}
+          selected
+        </span>
+        <div className="ad-actions">
+          <Button onClick={() => navigate("/admin/roles")}>Cancel</Button>
+          <Button variant="primary" loading={saving} onClick={handleSave}>
+            {saving ? "Saving..." : "Save permissions"}
+          </Button>
+        </div>
       </div>
     </>
   );

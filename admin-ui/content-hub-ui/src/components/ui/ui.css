@@ -1,0 +1,160 @@
+.ui-soon {
+  flex: none;
+  padding: 0.05rem 0.5rem;
+  border-radius: 99px;
+  background: var(--ad-warning-soft);
+  color: var(--ad-warning-text);
+  font-weight: 600;
+  font-size: 0.72rem;
+  line-height: 1.6;
+}
+
+.ui-soon-pop {
+  display: grid;
+  gap: 0.35rem;
+  width: min(18rem, 75vw);
+  padding: 0.6rem 0.7rem;
+  text-align: start;
+  white-space: normal;
+
+  & p {
+    color: var(--ad-muted);
+    font-weight: 400;
+    font-size: 0.875rem;
+  }
+
+  & a {
+    min-height: 0;
+    padding: 0.25rem 0;
+    color: var(--ad-accent-text);
+    font-weight: 600;
+  }
+}
+
+/* ===== Nút lọc ===== */
+.ui-tabs {
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  & button {
+    display: inline-flex;
+    flex: none;
+    gap: 0.45rem;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: 0 0.85rem;
+    border: 1px solid var(--ad-line-strong);
+    border-radius: 99px;
+    background: var(--ad-surface);
+    color: var(--ad-ink);
+    font-weight: 500;
+    font-size: 0.875rem;
+
+    &:hover {
+      background: var(--ad-subtle);
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    & span {
+      color: var(--ad-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    &[aria-pressed="true"] {
+      border-color: var(--ad-accent-strong);
+      background: var(--ad-accent-strong);
+      color: #fff;
+
+      & span {
+        color: inherit;
+      }
+    }
+  }
+}
+
+/* ===== Đang mở trang ===== */
+.ui-progress {
+  position: fixed;
+  z-index: 1080;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--ad-accent);
+  transform-origin: left;
+  animation: ui-progress 6s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+
+.ui-loading > div {
+  display: grid;
+  gap: 1rem;
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 1.5rem 0.25rem;
+
+  & i {
+    display: block;
+    height: 1rem;
+    border-radius: 9px;
+    background: var(--ad-line);
+    animation: ui-pulse 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes ui-progress {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(0.92);
+  }
+}
+
+@keyframes ui-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-progress,
+  .ui-loading i {
+    animation: none;
+  }
+}
+
+.ui-drop {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: center;
+  padding: clamp(2rem, 8vw, 5rem) 1.25rem;
+  border: 2px dashed var(--ad-line-strong);
+  border-radius: var(--ad-radius);
+  background: var(--ad-surface);
+  text-align: center;
+
+  &[data-over] {
+    border-color: var(--ad-accent);
+    background: var(--ad-accent-soft);
+  }
+
+  & > svg {
+    color: var(--ad-accent-text);
+    font-size: 2rem;
+  }
+
+  & strong {
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
+
+  & p {
+    max-width: 34rem;
+    margin-bottom: 0.6rem;
+    color: var(--ad-muted);
+  }
+}

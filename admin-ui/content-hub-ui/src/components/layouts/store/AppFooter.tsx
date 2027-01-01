@@ -1,24 +1,9 @@
-import React from 'react'
-import { CFooter } from '@coreui/react'
-import './AppFooter.css'
+import { memo } from "react";
 
-const AppFooter = () => {
-  return (
-    <CFooter className="admin-footer">
-      <div>
-        <a href="https://coreui.io" target="_blank" rel="noopener noreferrer">
-          Content Hub
-        </a>
-        <span className="ms-1">&copy; 2025 creativeLabs.</span>
-      </div>
-      <div>
-        <span className="me-1">Powered by</span>
-        <a href="https://coreui.io/react" target="_blank" rel="noopener noreferrer">
-          Content Hub Admin
-        </a>
-      </div>
-    </CFooter>
-  )
-}
+const AppFooter = () => (
+  <footer className="ad-footer">
+    &copy; {new Date().getFullYear()} ContentHub
+  </footer>
+);
 
-export default React.memo(AppFooter)
+export default memo(AppFooter);

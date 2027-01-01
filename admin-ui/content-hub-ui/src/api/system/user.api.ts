@@ -1,9 +1,9 @@
-import "./../../config/axios";
-import axiosClient from "./../../config/axios";
+import "../../config/axiosClient";
+import axiosClient from "../../config/axiosClient";
 
 export interface UserDto {
   id: string;
-  userId:number;
+  userId: number;
   firstName: string;
   lastName: string;
   fullName: string;
@@ -54,6 +54,12 @@ export const userApi = {
   updateUser: (id: string, data: UpdateUserDto) => {
     return axiosClient.put<ApiResponse<UserDto>>(`/api/users/${id}`, data);
   },
+  /** isSoftDelete: true là khoá tài khoản, false là xoá hẳn. */
+  deleteUsers: (ids: string[], isSoftDelete: boolean) =>
+    axiosClient.delete<{ isSuccess: boolean; message: string; data: number }>(
+      "/api/users",
+      { data: { ids, isSoftDelete } },
+    ),
   getById: (id: string) => axiosClient.get<UserDto>(`/api/users/${id}`),
   update: (id: string, data: UserRequest) =>
     axiosClient.put<UserDto>(`/api/users/${id}`, data),

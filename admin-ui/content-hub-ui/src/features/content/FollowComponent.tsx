@@ -7,12 +7,8 @@ interface FollowButtonProps {
   authorId: string;
 }
 
-export default function FollowButton({
-  authorId,
-}: FollowButtonProps) {
-  const { user } = useSelector(
-    (state: RootState) => state.auth,
-  );
+export default function FollowButton({ authorId }: FollowButtonProps) {
+  const { user } = useSelector((state: RootState) => state.auth);
 
   const [isFollowing, setIsFollowing] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -52,7 +48,6 @@ export default function FollowButton({
   };
 
   if (!user || user.userId === authorId) {
-    console.log("User null", user, user?.userId);
     return null;
   }
 
@@ -64,11 +59,7 @@ export default function FollowButton({
       disabled={loading}
       onClick={handleFollow}
     >
-      {loading
-        ? "Loading..."
-        : isFollowing
-        ? "Following"
-        : "Follow"}
+      {loading ? "Đang xử lý..." : isFollowing ? "Đang theo dõi" : "Theo dõi"}
     </button>
   );
 }

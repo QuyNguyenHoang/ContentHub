@@ -1,14 +1,10 @@
-import React from 'react'
-import { Outlet } from 'react-router-dom'
-import { CContainer } from '@coreui/react'
-import './AppContent.css'
+import { memo } from "react";
+import { Outlet } from "react-router-dom";
 
-const AppContent: React.FC = () => {
-  return (
-    <CContainer className="admin-content" fluid>
-      <Outlet />
-    </CContainer>
-  )
-}
+const AppContent = () => (
+  <main id="admin-main" className="ad-content" tabIndex={-1}>
+    <Outlet />
+  </main>
+);
 
-export default React.memo(AppContent)
+export default memo(AppContent);

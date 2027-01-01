@@ -1,4 +1,4 @@
-import axiosClient from "../../config/axios";
+import axiosClient from "../../config/axiosClient";
 
 export interface PostResponse {
   id: string;
@@ -54,7 +54,7 @@ export interface PostDetailResponse {
   dateModified?: string | null;
   paidDate?: string | null;
   isDeleted: boolean;
-  authorUserId:string;
+  authorUserId: string;
   commentCount: number;
 }
 export interface Tag {
@@ -113,7 +113,7 @@ export const postApi = {
   },
   //Restore deleted post
   restoreDeletedPost: (ids: string[]) => {
-    axiosClient.patch("/admin/api/posts/restore-deleted-post", ids);
+    return axiosClient.patch("/admin/api/posts/restore-deleted-post", ids);
   },
   //Total posts
   totalPosts: () => {
@@ -121,12 +121,17 @@ export const postApi = {
   },
   // Approve post
   approvePost: (postId: string) => {
-    axiosClient.post(`/admin/api/posts/${postId}/approve`);
+    return axiosClient.post(`/admin/api/posts/${postId}/approve`);
   },
   //Reaject Post
-  rejectPost: (postId: string) => {
-    axiosClient.post(`/admin/api/posts/${postId}/reject`);
+  rejectPost: (postId: string, note: string) => {
+    return axiosClient.post(`/admin/api/posts/${postId}/reject`, { note });
   },
+  // Đổi sang trạng thái bất kỳ. currentStatus để máy chủ chặn khi người khác vừa đổi
+  changeStatus: (
+    postId: string,
+    data: { status: string; currentStatus: string | null; note?: string },
+  ) => axiosClient.put(`/admin/api/posts/${postId}/status`, data),
 
   postByUser: (userId: string) =>
     axiosClient.get("/admin/api/posts/post-by-user", {
@@ -163,7 +168,7 @@ export const postApi = {
     axiosClient.put(`/admin/api/posts/${id}`, data),
 
   delete: (id: string) => axiosClient.delete(`/admin/api/posts/${id}`),
-  //Delete permanently
+  // isSoftDelete: true đưa vào thùng rác, false xoá hẳn khỏi máy chủ
   deletePosts: (ids: string[], isSoftDelete: boolean) =>
     axiosClient.delete("/admin/api/posts", {
       data: ids,

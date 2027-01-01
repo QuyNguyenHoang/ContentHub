@@ -1,4 +1,4 @@
-import axiosClient from "../../config/axios";
+import axiosClient from "../../config/axiosClient";
 
 export interface RoleRequest {
   name: string;

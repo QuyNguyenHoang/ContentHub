@@ -1,43 +1,61 @@
 import type { PostActivityLogResponse } from "../../../api/content/postActivityLog.api";
+import { PostStatusBadge } from "../../../components/admin/Badge";
+import DataTable, { type Column } from "../../../components/admin/DataTable";
+import { formatDateTime } from "../../../components/admin/format";
+import NotFound from "../../../components/common/NotFound";
 
 interface Props {
   postActivityLog: PostActivityLogResponse[];
+  loading: boolean;
+  error: { text: string; onRetry: () => void } | null;
 }
-export default function PostActivityLogTable({ postActivityLog }: Props) {
+
+const columns: Column<PostActivityLogResponse>[] = [
+  {
+    key: "admin",
+    header: "Changed by",
+    primary: true,
+    cell: (log) => <strong>{log.adminName?.trim() || "Unknown"}</strong>,
+  },
+  {
+    key: "from",
+    header: "From",
+    cell: (log) => <PostStatusBadge status={log.fromStatus} />,
+  },
+  {
+    key: "to",
+    header: "To",
+    cell: (log) => <PostStatusBadge status={log.toStatus} />,
+  },
+  {
+    key: "date",
+    header: "Date",
+    className: "is-nowrap",
+    cell: (log) => formatDateTime(log.dateCreated),
+  },
+  {
+    key: "note",
+    header: "Note",
+    cell: (log) => (
+      <span style={{ whiteSpace: "pre-line" }}>{log.note || "–"}</span>
+    ),
+  },
+];
+
+export default function PostActivityLogTable({
+  postActivityLog,
+  loading,
+  error,
+}: Props) {
   return (
-    <div className="table-responsive">
-      <table className="table  table-hover table-sm align-middle text-center small" style={{minWidth:"800px"}}>
-        <thead>
-          <tr>
-            <th>User Approve</th>
-            <th>From Status</th>
-            <th>To Status</th>
-            <th>Date Approve</th>
-            <th>Note</th>
-          </tr>
-        </thead>
-        <tbody>
-          {postActivityLog.map((p) => {
-            return (
-              <tr key={p.id}>
-                <td>{p.adminName}</td>
-                <td
-                  className={`fw-bold ${p.fromStatus === "Pending" ? "text-danger" : "text-success"}`}
-                >
-                  {p.fromStatus}
-                </td>
-                <td
-                  className={`fw-bold ${p.fromStatus === "Published" ? "text-danger" : "text-success"}`}
-                >
-                  {p.toStatus}
-                </td>
-                <td className="text-nowrap">{new Date(p.dateCreated).toLocaleString("vi-VN")}</td>
-                <td style={{ minWidth: "200px" }}>{p.note}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+    <DataTable
+      label="Approval history"
+      columns={columns}
+      rows={postActivityLog}
+      rowKey={(log) => log.id}
+      loading={loading}
+      error={error}
+      empty={<NotFound text="No history for this post" />}
+    />
   );
 }

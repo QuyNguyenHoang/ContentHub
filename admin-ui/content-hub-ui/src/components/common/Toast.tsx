@@ -1,77 +1,85 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import {
+  BsCheckCircleFill,
+  BsExclamationCircleFill,
+  BsXLg,
+} from "react-icons/bs";
+import "./Toast.css";
 
 interface ToastProps {
   showToast: boolean;
   message: string;
-  alertColor:string;
+  alertColor: string;
   onClose: () => void;
+  /** Ví dụ nút hoàn tác. */
+  action?: { label: string; run: () => void };
 }
+
+/** Máy chủ có lúc trả lỗi dạng đối tượng, đưa thẳng vào JSX sẽ làm trắng trang. */
+const readMessage = (message: unknown): string => {
+  if (typeof message === "string") return message;
+  const detail = message as { message?: unknown; title?: unknown } | null;
+  const text = detail?.message ?? detail?.title;
+  return typeof text === "string" ? text : "Something went wrong. Try again.";
+};
 
 export default function Toast({
   showToast,
   message,
   alertColor,
   onClose,
+  action,
 }: ToastProps) {
-  const [progress, setProgress] = useState(100);
+  // Có nút hoàn tác thì để lâu hơn cho kịp bấm
+  const duration = action ? 7000 : 3000;
 
   useEffect(() => {
     if (!showToast) return;
-
-    setProgress(100);
-
-    let value = 100;
-
-    const interval = setInterval(() => {
-      value -= 2;
-
-      setProgress(value);
-
-      if (value <= 0) {
-        clearInterval(interval);
-        onClose();
-      }
-    }, 60);
-
-    return () => clearInterval(interval);
-  }, [showToast, onClose]);
+    const timer = setTimeout(onClose, duration);
+    return () => clearTimeout(timer);
+  }, [showToast, message, duration, onClose]);
 
   if (!showToast) return null;
 
+  const isError = alertColor === "danger";
+
   return (
     <div
-      className="toast show"
+      className={`toast show ad-toast ${isError ? "is-error" : ""}`}
       style={{
         position: "fixed",
-        bottom: 20,
+        bottom: "calc(20px + var(--ux-bottom, 0px))",
         right: 20,
-        minWidth: 300,
         zIndex: 9999,
       }}
+      role={isError ? "alert" : "status"}
     >
-      <div className={`toast-header bg-${alertColor} text-white`}>
-        <strong className="me-auto">Notification</strong>
-
+      {isError ? (
+        <BsExclamationCircleFill aria-hidden />
+      ) : (
+        <BsCheckCircleFill aria-hidden />
+      )}
+      <p>{readMessage(message)}</p>
+      {action && (
         <button
           type="button"
-          className="btn-close btn-close-white"
-          onClick={onClose}
-        />
-      </div>
-
-      <div className="toast-body">
-        {message}
-
-        <div className="progress mt-2" style={{ height: 4 }}>
-          <div
-           className={`progress-bar bg-${alertColor}`}
-            style={{
-              width: `${progress}%`,
-              transition: "width 0.06s linear",
-            }}
-          />
-        </div>
-      </div>
+          className="ad-toast-action"
+          onClick={() => {
+            action.run();
+            onClose();
+          }}
+        >
+          {action.label}
+        </button>
+      )}
+      <button type="button" aria-label="Close notification" onClick={onClose}>
+        <BsXLg aria-hidden />
+      </button>
+      <span
+        key={`${readMessage(message)}-${duration}`}
+        className="ad-toast-time"
+        style={{ animationDuration: `${duration}ms` }}
+      />
     </div>
   );
 }

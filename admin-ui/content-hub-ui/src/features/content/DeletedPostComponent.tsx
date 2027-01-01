@@ -1,18 +1,30 @@
 import { useCallback, useEffect, useState } from "react";
+import { BsArrowCounterclockwise, BsTrash3 } from "react-icons/bs";
 import { postApi, type PostResponse } from "../../api/content/post.api";
-import DeletedPostTable from "../../pages/content/PostUI/DeletedPostTable";
-import Toast from "../../components/common/Toast";
+import Button from "../../components/admin/Button";
+import FilterSelect from "../../components/admin/FilterSelect";
+import { plural } from "../../components/admin/format";
+import useConfirm from "../../components/admin/useConfirm";
+import NotFound from "../../components/common/NotFound";
 import Paging from "../../components/common/PagingComponent";
 import SearchBox from "../../components/common/SearchBox";
-import CIcon from "@coreui/icons-react";
-import { cilFilter } from "@coreui/icons";
+import Toast from "../../components/common/Toast";
+import DeletedPostTable from "../../pages/content/PostUI/DeletedPostTable";
+
+const SORT_OPTIONS = [
+  { value: "", label: "Default" },
+  { value: "newest", label: "Newest first" },
+  { value: "date", label: "Oldest first" },
+];
 
 interface Props {
   loadPosts: () => void;
 }
 export default function DeletedPosts({ loadPosts }: Props) {
   const [deletedPost, setDeletedPost] = useState<PostResponse[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const { confirm, dialog: confirmDialog } = useConfirm();
   const [filter, setFilter] = useState("");
   const [keyword, setKeyWord] = useState("");
   const [pageNumber, setPageNumber] = useState(1);
@@ -44,8 +56,10 @@ export default function DeletedPosts({ loadPosts }: Props) {
       const data = res.data;
       settotalPage(data.pageCount);
       setDeletedPost(data.results);
+      setLoadFailed(false);
     } catch (error) {
-      console.log(error, "Load deleted post faild!!!");
+      console.log(error, "Load deleted post failed!!!");
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -72,22 +86,22 @@ export default function DeletedPosts({ loadPosts }: Props) {
   //Delete permanently
 
   const handleDeletePermanently = async (ids: string[]) => {
-    const confirmDeletePermanently = window.confirm(
-      `Are you sure! You want to delete permanently (${ids.length}) item`,
-    );
+    const confirmDeletePermanently = await confirm({
+      title: `Delete ${plural(ids.length, "post")} forever?`,
+      text: "This cannot be undone.",
+      action: "Delete forever",
+    });
     if (confirmDeletePermanently) {
       try {
         setLoading(true);
-        const res = await postApi.deletePosts(ids, true);
-        const deleteCount = res.data
-        showAlert(
-          `Delete (${deleteCount}) item${deleteCount > 1 ? "s" : ""}`,
-          "success",
-        );
+        const res = await postApi.deletePosts(ids, false);
+        const deleteCount = res.data;
+        showAlert(`Deleted ${plural(deleteCount, "post")} forever`, "success");
         await loadDeletedPosts();
         setSelectedIds([]);
       } catch (error) {
         console.log(error, `Delete ${ids.length} failed!!!`);
+        showAlert("Could not delete the selected posts", "danger");
       } finally {
         setLoading(false);
       }
@@ -98,107 +112,98 @@ export default function DeletedPosts({ loadPosts }: Props) {
     try {
       setLoading(true);
       await postApi.restoreDeletedPost(ids);
-      showAlert(`Restore ${ids.length} items is successfully!`, "success");
+      showAlert(`Restored ${plural(ids.length, "post")}`, "success");
       setSelectedIds([]);
       await loadDeletedPosts();
       await loadPosts();
     } catch (error) {
       console.log(error, "Restore post failed!!!");
+      showAlert("Could not restore the selected posts", "danger");
     } finally {
       setLoading(false);
     }
   };
-  if (deletedPost.length === 0)
-    return <h6 className="text-center">No deleted posts found</h6>;
+
   return (
-    <div className="container">
-      {/* Search */}
-      <div className="mt-2">
-      <SearchBox
-        placeholder="Search for deleted post..."
-        keyword={keyword}
-        onChangeKeyword={(value) => {
-          setKeyWord(value);
-          setPageNumber(1);
-        }}
-        loadData={loadDeletedPosts}
-      />
-      </div>
-      {/* Filter */}
-
-      <div className="d-flex flex-column flex-lg-row  align-items-start align-items-lg-center">
-        <div className="w-100">
-          {selectedIds.length > 0 && (
-            <div className="d-flex justify-content-between align-items-center gap-2 mb-2">
-              <button
-                className="btn btn-sm btn-outline-success me-2 text-nowrap w-100"
-                onClick={() => handleRestore(selectedIds)}
-              >
-                Restore ({selectedIds.length})
-                {`item${selectedIds.length > 1 ? "s" : ""}`}
-              </button>
-              <button
-                className="btn btn-sm btn-outline-danger text-nowrap w-100"
-                title="Delete Permanently"
-                onClick={() => handleDeletePermanently(selectedIds)}
-              >
-                Delete ({selectedIds.length})
-                {`item${selectedIds.length > 1 ? "s" : ""}`}
-              </button>
-            </div>
-          )}
+    <>
+      <div className="ad-toolbar">
+        <SearchBox
+          placeholder="Search deleted posts"
+          keyword={keyword}
+          onChangeKeyword={(value) => {
+            setKeyWord(value);
+            setPageNumber(1);
+          }}
+          loadData={loadDeletedPosts}
+        />
+        <div className="ad-toolbar-end">
+          <FilterSelect
+            label="Sort by"
+            value={filter}
+            options={SORT_OPTIONS}
+            onChange={setFilter}
+          />
         </div>
-        <div className="d-flex justify-content-between align-items-center w-100 ">
-          <div
-            className="input-group input-group-sm mb-2 ms-auto"
-            style={{ maxWidth: "170px" }}
-          >
-            <span className="input-group-text">
-              <CIcon icon={cilFilter} />
-            </span>
+      </div>
 
-            <select
-              value={filter}
-              className="form-select auto"
-              onChange={(e) => setFilter(e.target.value)}
+      {selectedIds.length > 0 && (
+        <div className="ad-bulk">
+          {plural(selectedIds.length, "post")} selected
+          <div className="ad-actions">
+            <Button
+              icon={<BsArrowCounterclockwise aria-hidden />}
+              onClick={() => handleRestore(selectedIds)}
             >
-              <option>All</option>
-              <option value="date">Date</option>
-              <option value="newest">Newest</option>
-            </select>
+              Restore
+            </Button>
+            <Button
+              variant="danger"
+              icon={<BsTrash3 aria-hidden />}
+              onClick={() => handleDeletePermanently(selectedIds)}
+            >
+              Delete forever
+            </Button>
           </div>
         </div>
-      </div>
-
-      {loading ? (
-        <div className="spinner-border text-primary"></div>
-      ) : (
-        <>
-          <DeletedPostTable
-            deletedPost={deletedPost}
-            selectedIds={selectedIds}
-            handleRestore={handleRestore}
-            handleSelected={handleSelected}
-            handleToggleSelected={handleToggleSelected}
-          />
-          {/* Paging */}
-          <Paging
-            currentPage={pageNumber}
-            totalPages={totalPage}
-            onPageChange={setPageNumber}
-          />
-        </>
       )}
 
-      {/* Toast */}
-      <div>
-        <Toast
-          showToast={showToast}
-          message={message}
-          alertColor={alertColor}
-          onClose={() => setShowToast(false)}
-        />
-      </div>
-    </div>
+      <DeletedPostTable
+        deletedPost={deletedPost}
+        loading={loading}
+        error={
+          loadFailed
+            ? {
+                text: "Could not load deleted posts",
+                onRetry: loadDeletedPosts,
+              }
+            : null
+        }
+        empty={
+          <NotFound
+            text={keyword ? "No deleted posts found" : "Recycle bin is empty"}
+            hint={
+              keyword ? "Try another search." : "Deleted posts are kept here."
+            }
+          />
+        }
+        selectedIds={selectedIds}
+        handleRestore={handleRestore}
+        handleSelected={handleSelected}
+        handleToggleSelected={handleToggleSelected}
+      />
+      <Paging
+        currentPage={pageNumber}
+        totalPages={totalPage}
+        onPageChange={setPageNumber}
+      />
+
+      {confirmDialog}
+      <Toast
+        showToast={showToast}
+        message={message}
+        alertColor={alertColor}
+        onClose={() => setShowToast(false)}
+      />
+    </>
   );
 }

@@ -194,6 +194,22 @@ export const completeUrl = (value: string) => {
   return url && !/^[a-z][a-z0-9+.-]*:/i.test(url) ? `https://${url}` : url;
 };
 
+/** Điền "https://" cho mọi link, phòng khi bấm Enter để lưu mà chưa rời ô nhập. */
+export const completeLinks = (form: PortfolioForm): PortfolioForm => ({
+  ...form,
+  website: completeUrl(form.website),
+  githubUrl: completeUrl(form.githubUrl),
+  linkedinUrl: completeUrl(form.linkedinUrl),
+  projects: form.projects.map((item) => ({
+    ...item,
+    url: completeUrl(item.url),
+  })),
+});
+
+/** Hai form có gửi lên server cùng một nội dung không. */
+export const sameContent = (a: PortfolioForm, b: PortfolioForm) =>
+  JSON.stringify(toRequest(a)) === JSON.stringify(toRequest(b));
+
 /* ---------- Kiểm tra trước khi gửi, cùng quy tắc với UpdatePortfolioRequest.cs ---------- */
 
 /** Khóa là đường dẫn tới ô nhập, ví dụ "experiences[0].endMonth". */
@@ -280,6 +296,8 @@ export const readMessage = (error: unknown, fallback: string): string => {
   if (!isAxiosError(error)) return fallback;
   if (!error.response)
     return "Could not reach the server. Check your connection and try again.";
+  if (error.response.status === 401)
+    return "Your session has ended. Sign in again to continue.";
   const message: unknown = error.response.data?.message;
   return error.response.status < 500 && typeof message === "string"
     ? message

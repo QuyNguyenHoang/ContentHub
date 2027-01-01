@@ -1,107 +1,223 @@
-import { useMemo } from "react";
-
+import { BsChatDots, BsEye } from "react-icons/bs";
+import { Link } from "react-router-dom";
+import type { PostResponse } from "../../api/content/post.api";
+import type { UserDto } from "../../api/system/user.api";
+import Avatar from "../../components/admin/Avatar";
+import BarList from "../../components/admin/BarList";
+import { formatDate } from "../../components/admin/format";
+import NotFound from "../../components/common/NotFound";
+import type { Loaded } from "../../components/common/useLoad";
+import { postUrl } from "../../features/content/postUrl";
 import {
-  CButton,
-  CButtonGroup,
-  CCard,
-  CCardBody,
-  CCardFooter,
-  CCol,
-  CProgress,
-  CRow,
-} from "@coreui/react";
+  mostDiscussed,
+  PERIODS,
+  popularTags,
+  type Period,
+  type Recent,
+} from "../../features/dashboard/dashboardData";
+import Panel from "./Panel";
+import PostRanking from "./PostRanking";
+import ReviewQueue from "./ReviewQueue";
 
-import CIcon from "@coreui/icons-react";
-import { cilCloudDownload } from "@coreui/icons";
+export interface StatusCount {
+  status: string;
+  count: number;
+}
 
-import MainChart from "./MainChart";
+interface LibraryItem {
+  name: string;
+  to: string;
+  count: number | null;
+}
 
-const Dashboard = () => {
-  // ===== Progress cards =====
-  const progressExample = useMemo(
-    () => [
-      { title: "Visits", value: "29.703 Users", percent: 40, color: "success" },
-      { title: "Unique", value: "24.093 Users", percent: 20, color: "info" },
-      {
-        title: "Pageviews",
-        value: "78.706 Views",
-        percent: 60,
-        color: "warning",
-      },
-      {
-        title: "New Users",
-        value: "22.123 Users",
-        percent: 80,
-        color: "danger",
-      },
-      {
-        title: "Bounce Rate",
-        value: "Average Rate",
-        percent: 40.15,
-        color: "primary",
-      },
-    ],
-    [],
-  );
+interface Props {
+  period: Period;
+  statusCounts: Loaded<StatusCount[]>;
+  pendingPosts: Loaded<PostResponse[]>;
+  viewedPosts: Loaded<PostResponse[]>;
+  recentPosts: Loaded<Recent<PostResponse>>;
+  newestUsers: Loaded<UserDto[]>;
+  library: Loaded<LibraryItem[]>;
+  onReviewed: () => void;
+}
+
+const SHOWN_POSTS = 5;
+
+export default function Dashboard({
+  period,
+  statusCounts,
+  pendingPosts,
+  viewedPosts,
+  recentPosts,
+  newestUsers,
+  library,
+  onReviewed,
+}: Props) {
+  const inPeriod = `Posts written in the last ${PERIODS.find(({ value }) => value === period)?.label}.`;
 
   return (
-    <>
-      {/* ===== Traffic Chart ===== */}
-      <CCard className="mb-4">
-        <CCardBody>
-          <CRow>
-            <CCol sm={5}>
-              <h4 className="card-title mb-0">Traffic</h4>
-              <div className="small text-body-secondary">
-                January – July 2025
-              </div>
-            </CCol>
+    <div className="ad-grid-2">
+      <ReviewQueue posts={pendingPosts} onReviewed={onReviewed} />
 
-            <CCol sm={7} className="d-none d-md-block">
-              <CButton color="primary" className="float-end">
-                <CIcon icon={cilCloudDownload} />
-              </CButton>
+      <Panel
+        title="Posts by status"
+        description="Share of all posts, recycle bin not counted."
+        source={statusCounts}
+        errorText="Could not load posts by status"
+      >
+        {(items) =>
+          items.every(({ count }) => count === 0) ? (
+            <NotFound
+              text="No posts yet"
+              hint="Numbers appear here after the first post is written."
+            />
+          ) : (
+            <BarList
+              label="Posts by status"
+              share
+              items={items.map(({ status, count }) => ({
+                key: status,
+                label: status,
+                value: count,
+                to: `/admin/posts?status=${status}`,
+              }))}
+            />
+          )
+        }
+      </Panel>
 
-              <CButtonGroup className="float-end me-3">
-                {["Day", "Month", "Year"].map((value) => (
-                  <CButton
-                    key={value}
-                    color="outline-secondary"
-                    active={value === "Month"}
-                  >
-                    {value}
-                  </CButton>
-                ))}
-              </CButtonGroup>
-            </CCol>
-          </CRow>
+      <Panel
+        title="Most viewed posts"
+        description="Published posts, all time."
+        source={viewedPosts}
+        errorText="Could not load the most viewed posts"
+      >
+        {(posts) =>
+          posts.length === 0 ? (
+            <NotFound
+              text="No published posts yet"
+              hint="Posts show up here once they are published and read."
+            />
+          ) : (
+            <PostRanking
+              posts={posts.slice(0, SHOWN_POSTS)}
+              icon={<BsEye aria-hidden />}
+              unit="Views"
+              valueOf={(post) => post.viewCount}
+              urlOf={postUrl}
+            />
+          )
+        }
+      </Panel>
 
-          <MainChart />
-        </CCardBody>
+      <Panel
+        title="Most discussed posts"
+        description={inPeriod}
+        source={recentPosts}
+        errorText="Could not load the most discussed posts"
+      >
+        {({ items }) => {
+          const posts = mostDiscussed(items);
+          return posts.length === 0 ? (
+            <NotFound
+              text="No comments in this period"
+              hint="Choose a longer period above."
+            />
+          ) : (
+            <PostRanking
+              posts={posts}
+              icon={<BsChatDots aria-hidden />}
+              unit="Comments"
+              valueOf={(post) => post.commentCount}
+              urlOf={(post) => `/admin/comments?post=${post.id}`}
+            />
+          );
+        }}
+      </Panel>
 
-        <CCardFooter>
-          <CRow className="text-center">
-            {progressExample.map((item, index) => (
-              <CCol
-                key={index}
-                className={
-                  index + 1 === progressExample.length
-                    ? "d-none d-xl-block"
-                    : ""
-                }
-              >
-                <div className="text-body-secondary">{item.title}</div>
-                <div className="fw-semibold">
-                  {item.value} ({item.percent}%)
-                </div>
-                <CProgress thin color={item.color} value={item.percent} />
-              </CCol>
-            ))}
-          </CRow>
-        </CCardFooter>
-      </CCard>
-    </>
+      <Panel
+        title="Popular tags"
+        description={inPeriod}
+        source={recentPosts}
+        errorText="Could not load popular tags"
+        link={
+          <Link className="ad-more" to="/admin/tags">
+            Manage tags
+          </Link>
+        }
+      >
+        {({ items }) => {
+          const tags = popularTags(items);
+          return tags.length === 0 ? (
+            <NotFound
+              text="No tags in this period"
+              hint="Choose a longer period above."
+            />
+          ) : (
+            <BarList label="Popular tags" items={tags} />
+          );
+        }}
+      </Panel>
+
+      <Panel
+        title="Newest accounts"
+        description="The last five people who joined."
+        source={newestUsers}
+        errorText="Could not load the newest accounts"
+        link={
+          <Link className="ad-more" to="/admin/users">
+            Manage users
+          </Link>
+        }
+      >
+        {(users) =>
+          users.length === 0 ? (
+            <NotFound text="No accounts yet" />
+          ) : (
+            <ul className="ad-ranked">
+              {users.map((user) => (
+                <li key={user.id}>
+                  <div className="ad-person">
+                    <Avatar
+                      name={user.fullName?.trim() || user.userName}
+                      src={user.avatar}
+                    />
+                    <div>
+                      {user.fullName?.trim() || user.userName}
+                      <small>{user.email}</small>
+                    </div>
+                  </div>
+                  <span className="ad-views">
+                    {formatDate(user.dateCreated)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </Panel>
+
+      <div className="ad-span">
+        <Panel
+          title="Library"
+          description="Everything else you manage. Select one to open it."
+          source={library}
+          errorText="Could not load these numbers"
+        >
+          {(items) => (
+            <ul className="ad-library">
+              {items.map(({ name, to, count }) => (
+                <li key={name}>
+                  <Link to={to}>
+                    <strong>{count?.toLocaleString("vi-VN") ?? "–"}</strong>
+                    {name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      </div>
+    </div>
   );
-};
-
-export default Dashboard;
+}

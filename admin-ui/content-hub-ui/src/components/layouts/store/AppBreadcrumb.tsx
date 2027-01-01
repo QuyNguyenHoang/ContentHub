@@ -1,108 +1,41 @@
-import React from "react";
-import { useLocation, matchPath, Link } from "react-router-dom";
+import { memo } from "react";
+import { Link, useLocation } from "react-router-dom";
+import navigation from "./nav";
 
-import { CBreadcrumb, CBreadcrumbItem } from "@coreui/react";
+const pages = navigation.flatMap((group) => group.items);
 
-import routes from "../../../routes/routes";
-import "./AppBreadcrumb.css";
+/** Trang con không có trong menu. */
+const SUB_PAGES: Record<string, string> = {
+  newUser: "New user",
+  permissions: "Permissions",
+};
 
-interface AppRoute {
-  path?: string;
-  name?: string;
-  children?: AppRoute[];
-}
+const AppBreadcrumb = () => {
+  const { pathname } = useLocation();
+  const path = pathname.replace(/\/+$/, "");
 
-interface BreadcrumbItem {
-  pathname: string;
-  name: string;
-  active: boolean;
-}
+  const crumbs = pages
+    .filter(({ to }) => path === to || path.startsWith(`${to}/`))
+    .map(({ name, to }) => ({ name, to }));
 
-const AppBreadcrumb: React.FC = () => {
-  const currentLocation = useLocation().pathname;
-
-  // Recursive search route name
-  const getRouteName = (
-    pathname: string,
-    routes: AppRoute[],
-    parentPath = "",
-  ): string | undefined => {
-    for (const route of routes) {
-      const fullPath = route.path
-        ? `${parentPath}/${route.path}`.replace(/\/+/g, "/")
-        : parentPath;
-
-      // Match current route
-      if (
-        fullPath &&
-        matchPath(
-          {
-            path: fullPath,
-            end: true,
-          },
-          pathname,
-        )
-      ) {
-        return route.name;
-      }
-
-      // Search child routes
-      if (route.children) {
-        const childRouteName = getRouteName(pathname, route.children, fullPath);
-
-        if (childRouteName) {
-          return childRouteName;
-        }
-      }
-    }
-
-    return undefined;
-  };
-
-  const getBreadcrumbs = (location: string): BreadcrumbItem[] => {
-    const breadcrumbs: BreadcrumbItem[] = [];
-
-    location
-      .split("/")
-      .filter(Boolean)
-      .reduce((prev: string, curr: string, index: number, array: string[]) => {
-        const currentPathname = `${prev}/${curr}`;
-
-        const routeName = getRouteName(currentPathname, routes as AppRoute[]);
-
-        if (routeName) {
-          breadcrumbs.push({
-            pathname: currentPathname,
-            name: routeName,
-            active: index === array.length - 1,
-          });
-        }
-
-        return currentPathname;
-      }, "");
-
-    return breadcrumbs;
-  };
-
-  const breadcrumbs = getBreadcrumbs(currentLocation);
+  const last = path.split("/").pop() ?? "";
+  if (SUB_PAGES[last]) crumbs.push({ name: SUB_PAGES[last], to: path });
 
   return (
-    <CBreadcrumb className="admin-breadcrumb">
-      <CBreadcrumbItem>
-        <Link to="/">Home</Link>
-      </CBreadcrumbItem>
-
-      {breadcrumbs.map((breadcrumb, index) => (
-        <CBreadcrumbItem key={index} active={breadcrumb.active}>
-          {breadcrumb.active ? (
-            breadcrumb.name
-          ) : (
-            <Link to={breadcrumb.pathname}>{breadcrumb.name}</Link>
-          )}
-        </CBreadcrumbItem>
-      ))}
-    </CBreadcrumb>
+    <nav className="ad-crumbs" aria-label="Breadcrumb">
+      <ol>
+        {crumbs.map(({ name, to }, index) => (
+          <li key={to}>
+            {index === crumbs.length - 1 ? (
+              <span aria-current="page">{name}</span>
+            ) : (
+              <Link to={to}>{name}</Link>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 };
 
-export default React.memo(AppBreadcrumb);
+export default memo(AppBreadcrumb);

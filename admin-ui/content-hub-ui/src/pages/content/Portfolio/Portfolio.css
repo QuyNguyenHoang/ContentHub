@@ -18,7 +18,7 @@
   margin: -1rem -0.75rem;
   background: #f2f6fb;
   color: var(--pf-ink);
-  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-family: var(--ad-font, "Be Vietnam Pro", system-ui, sans-serif);
 
   & .btn {
     display: inline-flex;
@@ -1136,6 +1136,26 @@
     font-size: 1.1rem;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+}
+
+.pf-dialog.is-small {
+  width: min(100% - 1.5rem, 28rem);
+}
+
+.pf-confirm {
+  padding: 1.25rem 1.5rem 1.5rem;
+
+  & p {
+    margin: 0 0 1.5rem;
+    color: var(--pf-text);
+  }
+
+  & > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    justify-content: flex-end;
   }
 }
 

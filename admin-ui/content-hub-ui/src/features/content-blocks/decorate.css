@@ -1,0 +1,65 @@
+/* Khối code luôn nền tối nên chỉ cần một bộ màu */
+.hljs-comment,
+.hljs-quote {
+  color: #94a8c3;
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-doctag {
+  color: #c4b5fd;
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-attribute {
+  color: #86efac;
+}
+
+.hljs-number,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-variable,
+.hljs-template-variable {
+  color: #fdba74;
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class {
+  color: #7dd3fc;
+}
+
+.hljs-type,
+.hljs-built_in,
+.hljs-attr,
+.hljs-meta,
+.hljs-params {
+  color: #fde68a;
+}
+
+.hljs-deletion {
+  color: #fca5a5;
+}
+
+[data-latex] {
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin-block: 1.25rem;
+  padding-block: 0.25rem;
+  text-align: center;
+}
+
+iframe[src^="https://www.youtube-nocookie.com/"] {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-block: 1.5rem;
+  border: 0;
+  border-radius: 12px;
+}

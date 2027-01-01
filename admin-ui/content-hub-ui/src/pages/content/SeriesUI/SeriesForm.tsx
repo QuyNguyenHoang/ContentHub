@@ -1,6 +1,10 @@
 import { useState } from "react";
-import type { Dispatch, SetStateAction } from "react";
+import type { ChangeEvent, Dispatch, SetStateAction } from "react";
+import "./Series.css";
 import { seriesApi } from "../../../api/content/series.api";
+import Button from "../../../components/admin/Button";
+import Field from "../../../components/admin/Field";
+import Modal from "../../../components/admin/Modal";
 
 interface SeriesRequest {
   name: string;
@@ -30,10 +34,14 @@ export default function SeriesCreateDrawer({
   series,
   setSeries,
 }: Props) {
-   const API_URL = import.meta.env.VITE_API_URL;
+  const API_URL = import.meta.env.VITE_API_URL;
   const [loading, setLoading] = useState(false);
+  const [uploadFailed, setUploadFailed] = useState(false);
 
-  const handleChange = (key: keyof SeriesRequest, value: any) => {
+  const handleChange = (
+    key: keyof SeriesRequest,
+    value: string | number | undefined,
+  ) => {
     setSeries((prev) => ({
       ...prev,
       [key]: value,
@@ -71,158 +79,136 @@ export default function SeriesCreateDrawer({
     }
   };
 
+  const uploadThumbnail = async (file: File | undefined) => {
+    if (!file) return;
+
+    try {
+      setLoading(true);
+      setUploadFailed(false);
+
+      const res = await seriesApi.uploadMedia(file, "thumbnail");
+
+      // lấy path backend trả về
+      const path = res.data.path;
+
+      handleChange("thumbnail", path);
+    } catch (error) {
+      console.error("Upload failed:", error);
+      setUploadFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!visible) return null;
+
+  const textField = (
+    key: "name" | "description" | "seoKeywords" | "seoDescription" | "content",
+    label: string,
+    options: { rows?: number; hint?: string; required?: boolean } = {},
+  ) => (
+    <Field label={label} hint={options.hint} required={options.required}>
+      {(id) => {
+        const shared = {
+          id,
+          className: "ad-input",
+          value: series[key] || "",
+          disabled: loading,
+          required: options.required,
+          onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+            handleChange(key, e.target.value),
+        };
+        return options.rows ? (
+          <textarea {...shared} rows={options.rows} />
+        ) : (
+          <input {...shared} data-autofocus={key === "name" || undefined} />
+        );
+      }}
+    </Field>
+  );
+
   return (
-    <>
-      {visible && <div className="offcanvas-backdrop fade show"></div>}
-
-      <div
-        className={`offcanvas offcanvas-end ${visible ? "show" : ""} col-12 col-sm-6 col-lg-4`}
-        style={{ visibility: visible ? "visible" : "hidden" }}
-      >
-        <div className="offcanvas-header border-bottom">
-          <h5 className="offcanvas-title">
-            {selectedId ? "Edit Series" : "Create Series"}
-          </h5>
-
-          <button
-            className="btn-close"
-            onClick={handleClose}
-            disabled={loading}
-          />
-        </div>
-
-        <div className="offcanvas-body">
-          {/* NAME */}
-          <div className="mb-3">
-            <label className="form-label">Series Name</label>
+    <Modal
+      kind="drawer"
+      title={selectedId ? "Edit series" : "New series"}
+      busy={loading}
+      onClose={handleClose}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void handleSubmit();
+      }}
+      footer={
+        <>
+          <Button onClick={handleClose} disabled={loading}>
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            variant="primary"
+            loading={loading}
+            disabled={!series.name}
+          >
+            {loading
+              ? "Saving..."
+              : selectedId
+                ? "Save changes"
+                : "Create series"}
+          </Button>
+        </>
+      }
+    >
+      <div className="ad-form">
+        {textField("name", "Name", { required: true })}
+        {textField("description", "Description", { rows: 3 })}
+        <Field label="Sort order" hint="Lower numbers come first.">
+          {(id) => (
             <input
-              className="form-control"
-              value={series.name}
-              disabled={loading}
-              onChange={(e) => handleChange("name", e.target.value)}
-            />
-          </div>
-
-          {/* DESCRIPTION */}
-          <div className="mb-3">
-            <label className="form-label">Description</label>
-            <textarea
-              className="form-control"
-              rows={3}
-              value={series.description || ""}
-              disabled={loading}
-              onChange={(e) => handleChange("description", e.target.value)}
-            />
-          </div>
-
-          {/* SORT ORDER */}
-          <div className="mb-3">
-            <label className="form-label">Sort Order</label>
-            <input
+              id={id}
               type="number"
-              className="form-control"
+              className="ad-input"
               value={series.sortOrder ?? ""}
               disabled={loading}
               onChange={(e) =>
                 handleChange("sortOrder", Number(e.target.value))
               }
             />
-          </div>
-
-          {/* SEO KEYWORDS */}
-          <div className="mb-3">
-            <label className="form-label">SEO Keywords</label>
-            <input
-              className="form-control"
-              value={series.seoKeywords || ""}
-              disabled={loading}
-              onChange={(e) => handleChange("seoKeywords", e.target.value)}
-            />
-          </div>
-
-          {/* SEO DESCRIPTION */}
-          <div className="mb-3">
-            <label className="form-label">SEO Description</label>
-            <textarea
-              className="form-control"
-              rows={2}
-              value={series.seoDescription || ""}
-              disabled={loading}
-              onChange={(e) => handleChange("seoDescription", e.target.value)}
-            />
-          </div>
-
-          {/* THUMBNAIL */}
-          <div className="mb-3">
-            <label className="form-label">Thumbnail</label>
-
-            {series.thumbnail && (
-              <div className="mb-2">
+          )}
+        </Field>
+        <Field label="Thumbnail">
+          {(id) => (
+            <>
+              {series.thumbnail && (
                 <img
                   src={`${API_URL}/${series.thumbnail}`}
-                  alt="preview"
-                  width="120"
-                  className="rounded border"
+                  alt="Current thumbnail"
+                  className="ad-thumb-preview"
                 />
-              </div>
-            )}
-
-            <input
-              type="file"
-              className="form-control"
-              accept="image/*"
-              disabled={loading}
-              onChange={async (e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-
-                try {
-                  setLoading(true);
-
-                  const res = await seriesApi.uploadMedia(file, "thumbnail");
-
-                  // lấy path backend trả về
-                  const path = res.data.path;
-
-                  handleChange("thumbnail", path);
-                } catch (error) {
-                  console.error("Upload failed:", error);
-                } finally {
-                  setLoading(false);
-                }
-              }}
-            />
-          </div>
-
-          {/* CONTENT */}
-          <div className="mb-4">
-            <label className="form-label">Content</label>
-            <textarea
-              className="form-control"
-              rows={5}
-              value={series.content || ""}
-              disabled={loading}
-              onChange={(e) => handleChange("content", e.target.value)}
-            />
-          </div>
-
-          <button
-            className="btn btn-primary w-100 py-2"
-            disabled={!series.name || loading}
-            onClick={handleSubmit}
-          >
-            {loading && (
-              <span className="spinner-border spinner-border-sm me-2"></span>
-            )}
-
-            {loading
-              ? "Saving..."
-              : selectedId
-                ? "Update Series"
-                : "Create Series"}
-          </button>
-        </div>
+              )}
+              <input
+                id={id}
+                type="file"
+                className="ad-input"
+                accept="image/*"
+                disabled={loading}
+                onChange={(e) => void uploadThumbnail(e.target.files?.[0])}
+              />
+              {uploadFailed && (
+                <small className="ad-required" role="alert">
+                  Could not upload this image. Try again.
+                </small>
+              )}
+            </>
+          )}
+        </Field>
+        {textField("content", "Content", { rows: 5 })}
+        {textField("seoKeywords", "SEO keywords", {
+          hint: "Separate words with commas.",
+        })}
+        {textField("seoDescription", "SEO description", {
+          rows: 2,
+          hint: "Shown by search engines under the title.",
+        })}
       </div>
-    </>
+    </Modal>
   );
 }

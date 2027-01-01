@@ -12,7 +12,7 @@
   --pl-radius: 20px;
 
   color: var(--pl-ink);
-  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-family: var(--ad-font, "Be Vietnam Pro", system-ui, sans-serif);
 
   & .btn {
     display: inline-flex;

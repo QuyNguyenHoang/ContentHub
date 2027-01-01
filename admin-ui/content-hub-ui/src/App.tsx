@@ -3,6 +3,7 @@ import { CSpinner } from "@coreui/react";
 import { useDispatch, useSelector } from "react-redux";
 
 import AppRoutes from "./routes/AppRoutes";
+import SessionDialog from "./features/auth/SessionDialog";
 
 import "./components/layouts/styles/scss/style.scss";
 import "./components/layouts/styles/scss/examples.scss";
@@ -10,7 +11,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 
 import { authApi } from "./api/auth/auth.api";
-import { decodeToken } from "./api/extentions/decodeToken";
+import { decodeToken } from "./api/extensions/decodeToken";
 import {
   loginSuccess,
   logout,
@@ -42,7 +43,6 @@ export default function App() {
 
         const idToken = claims?.__raw;
         if (!idToken) return;
-        console.log("ID",idToken)
         const res = await authApi.googleLogin(idToken);
         const token = res.data.token;
         const user = await decodeToken(token);
@@ -99,6 +99,7 @@ export default function App() {
       }
     >
       <AppRoutes />
+      <SessionDialog />
     </Suspense>
   );
 }

@@ -3,12 +3,11 @@ import type { CommentResponse } from "../../../api/content/comment.api";
 import {
   BsHandThumbsUp,
   BsHandThumbsUpFill,
-  BsPencil,
   BsReply,
   BsThreeDots,
   BsTrash,
 } from "react-icons/bs";
-import useClickOutside from "../../../components/hooks/ClickOutside";
+import useClickOutside from "../../../components/hooks/useClickOutside";
 import { DEFAULT_AVATAR, showDefaultAvatar } from "./defaultAvatar";
 import "./PostComment.css";
 
@@ -93,12 +92,6 @@ export default function PostComment({ comments, onReply, onDelete }: Props) {
         {/* options */}
         {openOptionId === comment.id && (
           <ul className="dropdown-menu show position-absolute end-0 shadow-sm p-1">
-            <li>
-              <a className="dropdown-item rounded-2" href="#">
-                <BsPencil aria-hidden="true" className="me-2" />
-                Edit
-              </a>
-            </li>
             <li>{deleteItem}</li>
           </ul>
         )}
@@ -242,10 +235,14 @@ export default function PostComment({ comments, onReply, onDelete }: Props) {
               <div className="comment-bubble">
                 {renderHeader(
                   c,
-                  <a className="dropdown-item rounded-2" href="#">
+                  <button
+                    type="button"
+                    className="dropdown-item rounded-2"
+                    onClick={() => onDelete(c.id)}
+                  >
                     <BsTrash aria-hidden="true" className="me-2" />
                     Delete
-                  </a>,
+                  </button>,
                 )}
 
                 {/* Text */}

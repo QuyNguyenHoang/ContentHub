@@ -26,8 +26,8 @@
     align-items: center;
     padding: 0.2rem 0.3rem 0.2rem 0.75rem;
     border-radius: 99px;
-    background: #e4eeff;
-    color: #0a4cb0;
+    background: light-dark(#e4eeff, #242b56);
+    color: light-dark(#0a4cb0, #8db8ff);
     font-weight: 500;
     font-size: 0.9rem;
     overflow-wrap: anywhere;
@@ -46,7 +46,7 @@
     font-size: 1.2rem;
 
     &:hover {
-      background: #c9dcff;
+      background: light-dark(#c9dcff, #34407a);
     }
   }
 }
@@ -57,10 +57,10 @@
   justify-content: space-between;
   width: 100%;
   padding: 0.7rem 1rem;
-  border: 1px solid #cbd7e6;
+  border: 1px solid light-dark(#cbd7e6, #3b4c6b);
   border-radius: 12px;
-  background: #fff;
-  color: #4d5c70;
+  background: light-dark(#fff, #121b2e);
+  color: light-dark(#4d5c70, #9fb0c8);
 
   &:hover,
   &[aria-expanded="true"] {
@@ -85,9 +85,9 @@
   margin-top: 0.4rem;
   padding: 0.4rem;
   overflow-y: auto;
-  border: 1px solid #dbe3ed;
+  border: 1px solid light-dark(#dbe3ed, #26344f);
   border-radius: 14px;
-  background: #fff;
+  background: light-dark(#fff, #121b2e);
   box-shadow: 0 16px 40px -12px rgb(12 24 41 / 0.3);
 
   & button {
@@ -100,16 +100,16 @@
     border: 0;
     border-radius: 9px;
     background: none;
-    color: #0c1829;
+    color: light-dark(#0c1829, #f1f5f9);
     text-align: left;
     overflow-wrap: anywhere;
 
     &:hover {
-      background: #eef3f9;
+      background: light-dark(#eef3f9, #1b2740);
     }
 
     &[aria-pressed="true"] {
-      color: #0a58ca;
+      color: light-dark(#0a58ca, #8db8ff);
       font-weight: 600;
     }
   }

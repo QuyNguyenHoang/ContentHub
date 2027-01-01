@@ -7,6 +7,7 @@
     "start": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "test": "node scripts/test.mjs run",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -23,11 +24,16 @@
     "@popperjs/core": "^2.11.8",
     "@reduxjs/toolkit": "^2.12.0",
     "@tiptap/core": "^3.21.0",
+    "@tiptap/extension-details": "3.21.0",
     "@tiptap/extension-image": "2.0.0-beta.24",
     "@tiptap/extension-link": "^3.20.4",
+    "@tiptap/extension-list": "3.21.0",
     "@tiptap/extension-placeholder": "^3.20.4",
+    "@tiptap/extension-table": "3.21.0",
     "@tiptap/extension-text-align": "^3.20.4",
+    "@tiptap/extension-text-style": "3.21.0",
     "@tiptap/extension-underline": "^3.20.4",
+    "@tiptap/markdown": "3.21.0",
     "@tiptap/pm": "^3.20.4",
     "@tiptap/react": "^3.21.0",
     "@tiptap/starter-kit": "^3.21.0",
@@ -35,9 +41,12 @@
     "bootstrap": "^5.3.8",
     "chart.js": "^4.5.1",
     "dompurify": "^3.3.3",
+    "highlight.js": "11.13.0",
     "install": "^0.13.0",
     "jwt-decode": "^4.0.0",
+    "katex": "0.19.8",
     "npm": "^11.7.0",
+    "qrcode-generator": "2.0.4",
     "react": "^19.2.0",
     "react-bootstrap": "^2.10.10",
     "react-dom": "^19.2.0",
@@ -64,6 +73,7 @@
     "sass": "^1.97.3",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.46.4",
-    "vite": "^7.2.4"
+    "vite": "^7.2.4",
+    "vitest": "^5.1.2"
   }
 }

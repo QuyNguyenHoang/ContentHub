@@ -33,11 +33,11 @@
 .comment-bubble {
   padding: 0.85rem 0.75rem 0.95rem 1.15rem;
   border-radius: 6px 18px 18px;
-  background: #f2f6fb;
+  background: light-dark(#f2f6fb, #0b1120);
 
   & > p {
     margin: 0.35rem 0.4rem 0 0;
-    color: #1f2d40;
+    color: light-dark(#1f2d40, #dbe4f0);
     line-height: 1.7;
     overflow-wrap: anywhere;
     white-space: pre-line;
@@ -53,7 +53,7 @@
   }
 
   & time {
-    color: #4d5c70;
+    color: light-dark(#4d5c70, #9fb0c8);
     font-size: 0.85rem;
   }
 }
@@ -65,10 +65,10 @@
   height: 2.25rem;
   padding: 0;
   border: 0;
-  color: #4d5c70;
+  color: light-dark(#4d5c70, #9fb0c8);
 
   &:hover {
-    background: #dfe8f3;
+    background: light-dark(#dfe8f3, #26344f);
   }
 }
 
@@ -86,21 +86,21 @@
   align-items: center;
   padding: 0.35rem 0.7rem;
   border: 0;
-  color: #4d5c70;
+  color: light-dark(#4d5c70, #9fb0c8);
   font-weight: 500;
   font-size: 0.875rem;
 
   &:hover {
-    background: #eef3f9;
-    color: #0c1829;
+    background: light-dark(#eef3f9, #1b2740);
+    color: light-dark(#0c1829, #f1f5f9);
   }
 
   &:is(.comment-liked, .comment-toggle) {
-    color: #0a58ca;
+    color: light-dark(#0a58ca, #8db8ff);
   }
 
   &.comment-liked {
-    background: #e4eeff;
+    background: light-dark(#e4eeff, #242b56);
   }
 }
 
@@ -114,7 +114,7 @@
     bottom: 0;
     left: 21px;
     width: 2px;
-    background: #cbd7e6;
+    background: light-dark(#cbd7e6, #3b4c6b);
     content: "";
   }
 }
@@ -140,7 +140,7 @@
       left: 0;
       width: 1.4rem;
       height: calc(0.9rem + 17px);
-      border: solid #cbd7e6;
+      border: solid light-dark(#cbd7e6, #3b4c6b);
       border-width: 0 0 2px 2px;
       border-bottom-left-radius: 14px;
       content: "";
@@ -152,7 +152,7 @@
       bottom: 0;
       left: 0;
       width: 2px;
-      background: #cbd7e6;
+      background: light-dark(#cbd7e6, #3b4c6b);
       content: "";
     }
   }
@@ -178,6 +178,6 @@
 
 .comment-empty {
   margin: 2rem 0 0.5rem;
-  color: #4d5c70;
+  color: light-dark(#4d5c70, #9fb0c8);
   text-align: center;
 }

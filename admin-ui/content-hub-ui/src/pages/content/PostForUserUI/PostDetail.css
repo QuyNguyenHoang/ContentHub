@@ -103,13 +103,13 @@
   --pad: clamp(1.1rem, 4vw, 3rem);
 
   padding: var(--pad);
-  border: 1px solid #dbe3ed;
+  border: 1px solid light-dark(#dbe3ed, #26344f);
   border-radius: 20px;
-  background: #fff;
+  background: light-dark(#fff, #121b2e);
 
   & .placeholder {
     border-radius: 8px;
-    background: #cbd7e6;
+    background: light-dark(#cbd7e6, #3b4c6b);
   }
 }
 
@@ -146,7 +146,7 @@
 
 /* Đoạn mở đầu lớn hơn, chỉ ở trang đọc */
 .post-article .post-content > p:first-child {
-  color: #0c1829;
+  color: light-dark(#0c1829, #f1f5f9);
   font-size: 1.2rem;
   line-height: 1.75;
 }
@@ -182,7 +182,7 @@
 /* ---------- Chữ trong bài ---------- */
 /* Dùng chung cho trang đọc và khung soạn thảo ở NewPostUI */
 .post-content {
-  color: #1f2d40;
+  color: light-dark(#1f2d40, #dbe4f0);
   font-size: 1.0625rem;
   line-height: 1.85;
   overflow-wrap: break-word;
@@ -201,7 +201,7 @@
 
   & :is(h1, h2, h3, h4) {
     margin: 2.5rem 0 1rem;
-    color: #0c1829;
+    color: light-dark(#0c1829, #f1f5f9);
     font-weight: 700;
     line-height: 1.4;
     letter-spacing: -0.01em;
@@ -222,7 +222,7 @@
   }
 
   & a {
-    color: #0a58ca;
+    color: light-dark(#0a58ca, #8db8ff);
     text-underline-offset: 3px;
   }
 
@@ -231,11 +231,19 @@
     padding-left: 1.4rem;
   }
 
+  & ul {
+    list-style: disc;
+  }
+
+  & ol {
+    list-style: decimal;
+  }
+
   & li {
     margin-bottom: 0.6rem;
 
     &::marker {
-      color: #0a58ca;
+      color: light-dark(#0a58ca, #8db8ff);
       font-weight: 600;
     }
 
@@ -248,7 +256,7 @@
     margin: 1.75rem 0;
     padding: 1.1rem 1.5rem;
     border-radius: 14px;
-    background: #eef3f9;
+    background: light-dark(#eef3f9, #1b2740);
     font-size: 1.1rem;
 
     & > :last-child {
@@ -259,8 +267,8 @@
   & code {
     padding: 0.15em 0.4em;
     border-radius: 6px;
-    background: #e6edf6;
-    color: #0c1829;
+    background: light-dark(#e6edf6, #26344f);
+    color: light-dark(#0c1829, #f1f5f9);
     font-size: 0.875em;
   }
 
@@ -282,6 +290,51 @@
     }
   }
 
+  & .post-code {
+    position: relative;
+    display: flex;
+    margin: 0 0 1.75rem;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #0c1829;
+    font-size: 0.925rem;
+    line-height: 1.7;
+
+    & pre {
+      flex: 1;
+      min-width: 0;
+      margin: 0;
+      padding-left: 0.5rem;
+      border-radius: 0;
+    }
+
+    & .post-code-lines {
+      flex: none;
+      padding: 1.25rem 0.5rem 1.25rem 1rem;
+      color: #8fa3bd;
+      font-family: var(--bs-font-monospace, monospace);
+      text-align: end;
+      white-space: pre;
+      user-select: none;
+    }
+
+    & button {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      padding: 0.25rem 0.7rem;
+      border: 1px solid #3b5273;
+      border-radius: 8px;
+      background: #16263d;
+      color: #dce6f3;
+      font-size: 0.8rem;
+
+      &:hover {
+        background: #243752;
+      }
+    }
+  }
+
   & img {
     margin-block: 1.75rem;
     border-radius: 14px !important;
@@ -289,7 +342,7 @@
 
   & hr {
     margin: 2.5rem 0;
-    border-color: #b9c9dd;
+    border-color: light-dark(#b9c9dd, #3b4c6b);
     opacity: 1;
   }
 
@@ -301,15 +354,22 @@
 
   & :is(th, td) {
     padding: 0.6rem 0.9rem;
-    border: 1px solid #dbe3ed;
+    border: 1px solid light-dark(#dbe3ed, #26344f);
   }
 }
 
 /* ---------- Cuối bài ---------- */
 .post-article-source {
   margin: 2rem 0 0;
-  color: #4d5c70;
+  color: light-dark(#4d5c70, #9fb0c8);
   overflow-wrap: anywhere;
+}
+
+.post-photo {
+  display: block;
+  max-width: 100%;
+  max-height: 80vh;
+  margin: 0 auto;
 }
 
 .post-article-tags {
@@ -318,11 +378,12 @@
   gap: 0.5rem;
   margin-top: 2rem;
 
-  & span {
+  & a {
     padding: 0.3rem 0.9rem;
+    text-decoration: none;
     border-radius: 99px;
-    background: #eef3f9;
-    color: #4d5c70;
+    background: light-dark(#eef3f9, #1b2740);
+    color: light-dark(#4d5c70, #9fb0c8);
     font-size: 0.925rem;
   }
 }
@@ -334,7 +395,7 @@
   align-items: center;
   margin-top: 2rem;
   padding-top: 1.5rem;
-  border-top: 1px solid #dbe3ed;
+  border-top: 1px solid light-dark(#dbe3ed, #26344f);
 
   & strong {
     margin-right: 0.5rem;
@@ -346,14 +407,15 @@
     gap: 0.5rem;
     align-items: center;
     padding: 0.45rem 1rem;
-    border: 1px solid #dbe3ed;
+    border: 1px solid light-dark(#dbe3ed, #26344f);
     border-radius: 99px;
+    color: inherit;
     font-weight: 500;
     font-size: 0.925rem;
 
     &:hover {
-      border-color: #0a58ca;
-      color: #0a58ca;
+      border-color: light-dark(#0a58ca, #8db8ff);
+      color: light-dark(#0a58ca, #8db8ff);
     }
   }
 }
@@ -371,5 +433,154 @@
       padding-inline: 0.5rem;
       font-size: 0.875rem;
     }
+  }
+}
+
+/* ---------- Bảng, việc cần làm, hộp lưu ý, khối thu gọn ---------- */
+.post-content {
+  & table {
+    display: block;
+    width: 100%;
+    margin: 0 0 1.75rem;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.975rem;
+    line-height: 1.6;
+
+    & :is(th, td) {
+      min-width: 7rem;
+      padding: 0.65rem 0.9rem;
+      border: 1px solid light-dark(#cfd9e6, #3b4c6b);
+      text-align: left;
+      vertical-align: top;
+
+      & > :last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    & th {
+      background: light-dark(#eef3f9, #1b2740);
+      font-weight: 600;
+    }
+  }
+
+  & ul[data-type="taskList"] {
+    padding-left: 0;
+    list-style: none;
+
+    & li {
+      display: flex;
+      gap: 0.7rem;
+      align-items: flex-start;
+
+      & > label {
+        display: grid;
+        flex: none;
+        place-items: center;
+        height: 1lh;
+      }
+
+      & > div {
+        flex: 1;
+        min-width: 0;
+
+        & > p {
+          margin-bottom: 0;
+        }
+      }
+
+      &[data-checked="true"] > div {
+        color: light-dark(#5b6a7e, #8fa3bd);
+        text-decoration: line-through;
+      }
+    }
+
+    & input {
+      width: 1.05rem;
+      height: 1.05rem;
+      accent-color: light-dark(#0a58ca, #8db8ff);
+    }
+  }
+
+  & [data-callout] {
+    margin: 1.75rem 0;
+    padding: 1.1rem 1.5rem;
+    border-radius: 14px;
+    background: light-dark(#fff3d6, #3d2f12);
+
+    & > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  & :is(details, [data-type="details"]) {
+    margin: 0 0 1.25rem;
+    padding: 0.8rem 1.1rem;
+    border: 1px solid light-dark(#cfd9e6, #3b4c6b);
+    border-radius: 14px;
+
+    & summary {
+      font-weight: 600;
+    }
+
+    & [data-type="detailsContent"] {
+      margin-top: 0.6rem;
+
+      & > :last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  /* Trong trình soạn, nút mở nằm riêng bên trái tiêu đề */
+  & [data-type="details"] {
+    display: flex;
+    gap: 0.5rem;
+
+    & > button {
+      flex: none;
+      width: 1.75rem;
+      height: 1.75rem;
+      border: 0;
+      background: none;
+      color: light-dark(#0a58ca, #8db8ff);
+
+      &::before {
+        content: "\25B8";
+      }
+    }
+
+    &.is-open > button::before {
+      content: "\25BE";
+    }
+
+    & > div {
+      flex: 1;
+      min-width: 0;
+    }
+
+    & summary {
+      list-style: none;
+    }
+  }
+}
+
+.post-footnotes {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid light-dark(#dbe3ed, #26344f);
+  font-size: 0.925em;
+
+  & :is(li, a) {
+    scroll-margin-top: 6rem;
+  }
+
+  & li:target {
+    background: light-dark(#fff3d6, #3d2f12);
+  }
+
+  & a {
+    text-decoration: none;
   }
 }

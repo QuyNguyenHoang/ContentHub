@@ -1,4 +1,4 @@
-import axiosClient from "../../config/axios";
+import axiosClient from "../../config/axiosClient";
 
 export interface SeriesRequest {
   name: string;
@@ -34,7 +34,7 @@ export interface PagedResult<T> {
   rowCount: number;
   firstRowOnPage: number;
   lastRowOnPage: number;
-  additionalData: any | null;
+  additionalData: unknown;
 }
 
 export const seriesApi = {

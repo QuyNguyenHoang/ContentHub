@@ -1,0 +1,39 @@
+.ux-keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.5rem 2.5rem;
+
+  & h3 {
+    margin-bottom: 0.6rem;
+    font-weight: 600;
+    font-size: 1rem;
+  }
+
+  & dl {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+
+    & > div {
+      display: flex;
+      gap: 1rem;
+      justify-content: space-between;
+      align-items: center;
+    }
+  }
+
+  & dt {
+    font-weight: 400;
+  }
+
+  & dd {
+    flex: none;
+    margin: 0;
+  }
+
+  & kbd {
+    border: 1px solid var(--ad-line-strong);
+    background: var(--ad-subtle);
+    color: var(--ad-ink);
+  }
+}

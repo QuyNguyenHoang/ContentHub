@@ -1,42 +1,62 @@
-import { useEffect, useState } from 'react'
-import { pingApi } from '../../api/testApi'
-import type { PingResponse } from '../../api/testApi'
-import { CAlert, CSpinner } from '@coreui/react'
-import './../../../../content-hub-ui/src/index.css'
-const ApiTest = () => {
-  console.log('API URL =', import.meta.env.VITE_API_URL)
+import { useEffect, useState } from "react";
+import { BsCheckCircleFill } from "react-icons/bs";
+import { pingApi, type PingResponse } from "../../api/test.api";
+import ErrorState from "../../components/admin/ErrorState";
+import PageHeader from "../../components/admin/PageHeader";
+import SkeletonRows from "../../components/admin/SkeletonRows";
 
-  const [data, setData] = useState<PingResponse | null>(null)
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(true)
+const ApiTest = () => {
+  const [data, setData] = useState<PingResponse | null>(null);
+  const [error, setError] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  const ping = () =>
+    pingApi()
+      .then(setData)
+      .catch((reason) => {
+        console.error(reason);
+        setError(true);
+      })
+      .finally(() => setLoading(false));
 
   useEffect(() => {
-    console.log('ApiTest mounted')
+    void ping();
+  }, []);
 
-    pingApi()
-      .then(res => {
-        console.log('API RESPONSE:', res) // 👈 DEBUG QUAN TRỌNG
-        setData(res)
-      })
-      .catch(err => {
-        console.error(err)
-        setError('Không kết nối được API')
-      })
-      .finally(() => {
-        setLoading(false)
-      })
-  }, [])
-
-  if (loading) return <CSpinner color="primary" />
-
-  if (error) return <CAlert color="danger">{error}</CAlert>
+  const retry = () => {
+    setLoading(true);
+    setError(false);
+    void ping();
+  };
 
   return (
-    <CAlert color="success">
-      <strong>{data?.message}</strong>
-      <div>Server time: {data?.time}</div>
-    </CAlert>
-  )
-}
+    <div className="ad-page">
+      <PageHeader
+        title="API status"
+        description={
+          <>
+            Server address: <code>{import.meta.env.VITE_API_URL}</code>
+          </>
+        }
+      />
+      <section className="ad-card" aria-live="polite">
+        {loading ? (
+          <SkeletonRows count={2} />
+        ) : error ? (
+          <ErrorState text="Could not reach the server" onRetry={retry} />
+        ) : (
+          <div className="ad-state">
+            <BsCheckCircleFill
+              aria-hidden
+              style={{ color: "var(--ad-success)" }}
+            />
+            <strong>{data?.message}</strong>
+            <p>Server time: {data?.time}</p>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+};
 
-export default ApiTest
+export default ApiTest;

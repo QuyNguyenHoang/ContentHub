@@ -11,12 +11,14 @@ import {
   BsMortarboard,
   BsTelephone,
 } from "react-icons/bs";
+import { useBlocker } from "react-router-dom";
 import { isAxiosError } from "axios";
 import {
   portfolioApi,
   type PortfolioCv as Cv,
 } from "../../../api/content/portfolio.api";
 import Toast from "../../../components/common/Toast";
+import PortfolioConfirm from "./PortfolioConfirm";
 import PortfolioCv from "./PortfolioCv";
 import PortfolioDialog from "./PortfolioDialog";
 import PortfolioEntries from "./PortfolioEntries";
@@ -28,6 +30,7 @@ import PortfolioProgress from "./PortfolioProgress";
 import PortfolioSkeleton from "./PortfolioSkeleton";
 import PortfolioSkills from "./PortfolioSkills";
 import {
+  completeLinks,
   completeUrl,
   emptyForm,
   formatDuration,
@@ -39,6 +42,7 @@ import {
   newProject,
   readMessage,
   readServerErrors,
+  sameContent,
   splitTags,
   toForm,
   toRequest,
@@ -94,6 +98,7 @@ export default function Portfolio() {
   const [unavailable, setUnavailable] = useState(false);
   const [saving, setSaving] = useState(false);
   const [previewing, setPreviewing] = useState(false);
+  const [discarding, setDiscarding] = useState(false);
   const [toast, setToast] = useState({ id: 0, message: "", color: "success" });
   // id mới cho mỗi thông báo, để thông báo sau không dùng tiếp đồng hồ của cái trước
   const notify = useCallback(
@@ -106,7 +111,10 @@ export default function Portfolio() {
     try {
       const { data } = await portfolioApi.get();
       const next = toForm(data);
-      setForm(next);
+      // Bấm "Try again" sau khi đã gõ thì giữ lại phần đã gõ
+      setForm((current) =>
+        current && !sameContent(current, emptyForm()) ? current : next,
+      );
       setSaved(next);
       setAvatar(data.avatar);
       setCvs(data.cvs);
@@ -129,10 +137,14 @@ export default function Portfolio() {
   }, [load]);
 
   const dirty = useMemo(
-    () =>
-      Boolean(form && saved) &&
-      JSON.stringify(toRequest(form!)) !== JSON.stringify(toRequest(saved!)),
+    () => form !== null && saved !== null && !sameContent(form, saved),
     [form, saved],
+  );
+
+  // Hỏi lại khi chuyển sang trang khác, kể cả bằng nút Back
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      dirty && currentLocation.pathname !== nextLocation.pathname,
   );
 
   // Nhắc khi đóng tab lúc chưa lưu
@@ -171,7 +183,10 @@ export default function Portfolio() {
   const save = async () => {
     if (!form || saving || unavailable) return;
 
-    const found = validate(form);
+    const sent = completeLinks(form);
+    setForm(sent);
+
+    const found = validate(sent);
     if (Object.keys(found).length > 0) {
       showErrors(found);
       return;
@@ -179,19 +194,23 @@ export default function Portfolio() {
 
     try {
       setSaving(true);
-      const { data } = await portfolioApi.save(toRequest(form));
+      const { data } = await portfolioApi.save(toRequest(sent));
       const next = toForm(data);
-      setForm(next);
+      // Đã gõ thêm trong lúc chờ lưu thì giữ lại, phần đó vẫn là chưa lưu
+      setForm((current) => (current === sent ? next : current));
       setSaved(next);
       setErrors({});
       notify("Portfolio saved", "success");
     } catch (error) {
       const serverErrors = readServerErrors(error);
-      if (Object.keys(serverErrors).length > 0) showErrors(serverErrors);
+      const invalid = Object.keys(serverErrors).length > 0;
+      if (invalid) showErrors(serverErrors);
       notify(
         readMessage(
           error,
-          "Your changes were not saved. Check the form and try again.",
+          invalid
+            ? "Your changes were not saved. Check the marked fields."
+            : "Your changes were not saved. Try again in a moment.",
         ),
         "danger",
       );
@@ -648,10 +667,7 @@ export default function Portfolio() {
                 type="button"
                 className="btn pf-soft"
                 disabled={saving}
-                onClick={() => {
-                  setForm(saved);
-                  setErrors({});
-                }}
+                onClick={() => setDiscarding(true)}
               >
                 Discard
               </button>
@@ -672,6 +688,30 @@ export default function Portfolio() {
         <PortfolioDialog title="Preview" onClose={() => setPreviewing(false)}>
           <PortfolioPreview form={form} avatar={avatar} />
         </PortfolioDialog>
+      )}
+
+      {blocker.state === "blocked" ? (
+        <PortfolioConfirm
+          title="Leave without saving?"
+          text="Your latest changes to this portfolio will be lost."
+          confirmLabel="Leave"
+          onConfirm={blocker.proceed}
+          onCancel={blocker.reset}
+        />
+      ) : (
+        discarding && (
+          <PortfolioConfirm
+            title="Discard changes?"
+            text="The form goes back to the last saved version."
+            confirmLabel="Discard"
+            onConfirm={() => {
+              setForm(saved);
+              setErrors({});
+              setDiscarding(false);
+            }}
+            onCancel={() => setDiscarding(false)}
+          />
+        )
       )}
 
       <Toast

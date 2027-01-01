@@ -1,208 +1,36 @@
-import CIcon from "@coreui/icons-react";
-import { BsEye } from "react-icons/bs";
-import {
-  cilBell,
-  cilSpeedometer,
-  cilStar,
-  cilUser,
-  cilPeople,
-  cilShieldAlt,
-  cilGraph,
-  cilTag,
-  cilLayers,
-  cilDescription,
-  cilLockLocked,
-  cilSettings,
-  cilChartPie,
+import type { ReactNode } from "react";
+import { ADMIN_SECTIONS, FEATURES } from "../../../config/features";
 
-} from "@coreui/icons";
-import { CNavGroup, CNavItem, CNavTitle } from "@coreui/react";
+export interface NavItem {
+  name: string;
+  to: string;
+  icon: ReactNode;
+  description: string;
+  /** Chỉ sáng khi đúng địa chỉ này, không tính các trang con. */
+  exact?: boolean;
+}
 
-const nav = [
-  //Dashboard
-  {
-    component: CNavItem,
-    name: "Dashboard",
-    to: "/admin/dashboard",
-    icon: <CIcon icon={cilSpeedometer} customClassName="nav-icon" />,
-    badge: {
-      color: "info",
-      text: "NEW",
-    },
-  },
+export interface NavGroup {
+  title: string;
+  items: NavItem[];
+}
 
-  {
-    component: CNavTitle,
-    name: "Components",
-  },
-  {
-    component: CNavGroup,
-    name: "System",
-    icon: <CIcon icon={cilShieldAlt} customClassName="nav-icon" />,
-    items: [
-      {
-        component: CNavItem,
-        name: "Roles",
-        to: "/admin/roles",
-        icon: <CIcon icon={cilLockLocked} customClassName="nav-icon" />,
-      },
-      {
-        component: CNavItem,
-        name: "User Manager",
-        to: "/admin/users",
-        icon: <CIcon icon={cilUser} customClassName="nav-icon" />,
-      },
-    ],
-  },
-  //Analytic
-  {
-    component: CNavGroup,
-    name: "Analytic",
-    icon: <CIcon icon={cilChartPie} customClassName="nav-icon" />,
-    items: [
-      {
-        component: CNavItem,
-        name: "Total Users",
-        to: "/roles/create",
-        icon: <CIcon icon={cilPeople} customClassName="nav-icon" />,
-      },
-      {
-        component: CNavItem,
-        name: "Views",
-         to: "/roles/create",
-        icon: <BsEye className="nav-icon" />
-      },
-      {
-        component: CNavItem,
-        name: "Traffic",
-        to: "",
-        icon: <CIcon icon={cilGraph} customClassName="nav-icon" />,
-      },
-    ],
-  },
-  {
-    component: CNavGroup,
-    name: "Content",
-    icon: <CIcon icon={cilDescription} customClassName="nav-icon" />,
-    items: [
-      {
-        component: CNavItem,
-        name: "Tags Management",
-        to: "/admin/tags",
-        icon: <CIcon icon={cilTag} customClassName="nav-icon" />,
-      },
-      {
-        component: CNavItem,
-        name: "Series Management",
-        to: "/admin/series",
-        icon: <CIcon icon={cilLayers} customClassName="nav-icon" />,
-      },
-      {
-        component: CNavItem,
-        name: "Posts Management",
-
-        to: "/admin/posts",
-        icon: <CIcon icon={cilDescription} customClassName="nav-icon" />,
-      },
-    ],
-  },
-
-  {
-    component: CNavGroup,
-    name: "Notifications",
-    icon: <CIcon icon={cilBell} customClassName="nav-icon" />,
-    items: [
-      {
-        component: CNavItem,
-        name: "Alerts",
-        to: "/notifications/alerts",
-      },
-      {
-        component: CNavItem,
-        name: "Badges",
-        to: "/notifications/badges",
-      },
-      {
-        component: CNavItem,
-        name: "Modal",
-        to: "/notifications/modals",
-      },
-      {
-        component: CNavItem,
-        name: "Toasts",
-        to: "/notifications/toasts",
-      },
-    ],
-  },
-  {
-    component: CNavGroup,
-    name: "Setting",
-    icon: <CIcon icon={cilSettings} customClassName="nav-icon" />,
-    items: [
-      {
-        component: CNavItem,
-        name: "Login",
-        to: "/login",
-      },
-      {
-        component: CNavItem,
-        name: "Register",
-        to: "/register",
-      },
-      {
-        component: CNavItem,
-        name: "Error 404",
-        to: "/404",
-      },
-      {
-        component: CNavItem,
-        name: "Error 500",
-        to: "/500",
-      },
-    ],
-  },
-  {
-    component: CNavTitle,
-    name: "Extras",
-  },
-  {
-    component: CNavGroup,
-    name: "Pages",
-    icon: <CIcon icon={cilStar} customClassName="nav-icon" />,
-    items: [
-      {
-        component: CNavItem,
-        name: "Login",
-        to: "/login",
-      },
-      {
-        component: CNavItem,
-        name: "Register",
-        to: "/register",
-      },
-      {
-        component: CNavItem,
-        name: "Error 404",
-        to: "/404",
-      },
-      {
-        component: CNavItem,
-        name: "Error 500",
-        to: "/500",
-      },
-      {
-        component: CNavItem,
-        name: "User UI",
-        to: "/posts",
-      },
-    ],
-  },
-  {
-    component: CNavItem,
-    name: "Docs",
-    href: "https://coreui.io/react/docs/templates/installation/",
-    icon: <CIcon icon={cilDescription} customClassName="nav-icon" />,
-  },
-];
+/** Menu quản trị, đọc từ file khai báo chức năng. */
+const nav: NavGroup[] = ADMIN_SECTIONS.map((section) => ({
+  title: section,
+  items: FEATURES.flatMap(({ menu, route, icon: Icon, en, exact }) =>
+    menu === "admin" && route && en?.section === section
+      ? [
+          {
+            name: en.label,
+            to: route,
+            icon: <Icon />,
+            description: en.description,
+            exact,
+          },
+        ]
+      : [],
+  ),
+}));
 
 export default nav;

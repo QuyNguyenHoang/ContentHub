@@ -1,366 +1,225 @@
-import * as signalR from "@microsoft/signalr";
+import { isAxiosError } from "axios";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
-import PostComment from "../../pages/content/PostForUserUI/PostComment";
+import { BsArrowUp, BsWifiOff } from "react-icons/bs";
+import { useSelector } from "react-redux";
+import { useLocation, useParams } from "react-router-dom";
 import {
   commentApi,
   type CommentResponse,
 } from "../../api/content/comment.api";
-import { BsCheck2, BsSortDown } from "react-icons/bs";
-import { useSelector } from "react-redux";
+import Button from "../../components/admin/Button";
+import useToast from "../../components/common/useToast";
 import type { RootState } from "../../components/layouts/store/store";
+import EmptyState from "../../components/ui/EmptyState";
+import SoonButton from "../../components/ui/SoonButton";
+import CommentForm from "../comments/CommentForm";
+import CommentItem from "../comments/CommentItem";
+import {
+  findPath,
+  readAuthors,
+  REMOVED,
+  setContent,
+} from "../comments/commentTree";
+import useComments, { SORTS, type Sort } from "../comments/useComments";
+import { explainError } from "../../services/explainError";
+import { readPostId } from "./postUrl";
+import "../../pages/content/PostForUserUI/PostComment.css";
 import "./CommentComponent.css";
 
-const filters = [
-  { value: "all", label: "All comments" },
-  { value: "relevant", label: "Top comments" },
-  { value: "newest", label: "Newest" },
-  { value: "oldest", label: "Oldest" },
-];
+/** Thời gian còn bấm hoàn tác được trước khi xóa thật. */
+const UNDO_MS = 7000;
 
 export default function Comment() {
-  const { user } = useSelector((state: RootState) => state.auth);
-  const authId = user?.userId;
-  const [loading, setLoading] = useState(false);
-  const [pageNumber, setPageNumber] = useState(1);
-  const [filterBox, setFilter] = useState("all");
-  const [hasMore, setHasMore] = useState(true);
-  const [content, setContent] = useState("");
-  const [comments, setComments] = useState<CommentResponse[]>([]);
-  const [connection, setConnection] = useState<signalR.HubConnection | null>(
-    null,
-  );
-  const [totalComments, setTotalComments] = useState(0);
-  const commentBoxRef = useRef<HTMLDivElement>(null);
-
-  const [commentBox, setCommentBox] = useState(false);
-  const loadMoreRef = useRef<HTMLDivElement | null>(null);
-  //paged
-  const pageSize = 2;
+  const userId = useSelector((state: RootState) => state.auth.user?.userId);
   const { slug } = useParams();
-  const postId = slug ? slug.slice(-36) : null;
+  const postId = readPostId(slug) ?? "";
+  const {
+    comments,
+    total,
+    hasMore,
+    state,
+    sort,
+    setSort,
+    link,
+    waiting,
+    showWaiting,
+    loadMore,
+    send,
+    edit,
+  } = useComments(postId, userId);
+  const { notify, toast } = useToast();
+  const { hash } = useLocation();
+  const [sent, setSent] = useState("");
+  const target = sent || (/^#comment-(.+)$/.exec(hash)?.[1] ?? "");
+  const scrolled = useRef("");
+  const leaving = useRef(new Map<string, () => void>());
 
-  //Delete
-  const handleDelete = async (id: string) => {
-    try {
-      await commentApi.deleteComment(id);
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  const mergeComments = (
-    prev: CommentResponse[],
-    newComments: CommentResponse[],
-  ): CommentResponse[] => {
-    // hàm insert vào tree
-    const insertReply = (
-      list: CommentResponse[],
-      comment: CommentResponse,
-    ): CommentResponse[] => {
-      if (!comment.parentId) {
-        return [comment, ...list];
-      }
-
-      return list.map((item) => {
-        if (item.id === comment.parentId) {
-          return {
-            ...item,
-            children: [...(item.children || []), comment],
-          };
-        }
-
-        if (item.children && item.children.length > 0) {
-          return {
-            ...item,
-            children: insertReply(item.children, comment),
-          };
-        }
-
-        return item;
-      });
-    };
-
-    let result = [...prev];
-
-    newComments.forEach((comment) => {
-      const exists = (list: CommentResponse[]): boolean => {
-        return list.some((item) => {
-          if (item.id === comment.id) return true;
-          if (item.children) return exists(item.children);
-          return false;
-        });
-      };
-
-      if (!exists(result)) {
-        result = insertReply(result, comment);
-      }
-    });
-
-    return result;
-  };
-
-  //click outside commentbox
+  // Mở từ liên kết tới một bình luận: tải thêm cho tới khi thấy rồi cuộn đến đó
+  const found = target !== "" && findPath(comments, target).length > 0;
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        commentBoxRef.current &&
-        !commentBoxRef.current.contains(event.target as Node)
-      ) {
-        setCommentBox(false);
+    if (!target || scrolled.current === target) return;
+    if (found) {
+      scrolled.current = target;
+      document
+        .getElementById(`comment-${target}`)
+        ?.scrollIntoView({ block: "center", behavior: "smooth" });
+    } else if (state === "ready" && hasMore) loadMore();
+  }, [target, found, state, hasMore, loadMore]);
+
+  const removeNow = useCallback(
+    async (comment: CommentResponse) => {
+      try {
+        await commentApi.deleteComment(comment.id);
+      } catch (error) {
+        edit((list) => setContent(list, comment.id, comment.content));
+        notify(
+          isAxiosError(error) && error.response?.status === 403
+            ? "Bạn chỉ xóa được bình luận của mình"
+            : explainError(error, "Chưa xóa được bình luận"),
+          "danger",
+        );
       }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    },
+    [edit, notify],
+  );
+
+  const remove = (comment: CommentResponse) => {
+    edit((list) => setContent(list, comment.id, REMOVED));
+    const timer = setTimeout(() => {
+      leaving.current.delete(comment.id);
+      void removeNow(comment);
+    }, UNDO_MS);
+    leaving.current.set(comment.id, () => {
+      clearTimeout(timer);
+      void removeNow(comment);
+    });
+    notify("Đang xóa bình luận", "success", {
+      label: "Hoàn tác",
+      run: () => {
+        clearTimeout(timer);
+        leaving.current.delete(comment.id);
+        edit((list) => setContent(list, comment.id, comment.content));
+      },
+    });
+  };
+
+  // Rời trang trước khi hết giờ hoàn tác thì xóa luôn, không để lệnh bị rơi
+  useEffect(() => {
+    const pending = leaving.current;
+    const flush = () => {
+      pending.forEach((run) => run());
+      pending.clear();
+    };
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
   }, []);
 
-  const handleConnect = async () => {
-    if (!postId) return;
-
+  const copyLink = async (id: string) => {
     try {
-      // tránh tạo nhiều connection
-      if (connection) return;
-
-      const HUB_URL = import.meta.env.VITE_API_URL + "/hubs/comments";
-
-      const conn = new signalR.HubConnectionBuilder()
-        .withUrl(HUB_URL)
-        .withAutomaticReconnect([0, 2000, 5000, 10000])
-        .build();
-
-      // listen trước khi start
-      conn.on("ReceiveComment", (comment) => {
-        setComments((prev) => mergeComments(prev, [comment]));
-      });
-
-      conn.onreconnecting(() => {
-        console.log("Reconnecting...");
-      });
-
-      conn.onreconnected(async () => {
-        console.log("Reconnected");
-        await conn.invoke("JoinPost", postId);
-      });
-
-      conn.onclose(() => {
-        console.log("Connection closed");
-      });
-
-      await conn.start();
-      console.log("connected");
-
-      await conn.invoke("JoinPost", postId);
-
-      setConnection(conn);
-    } catch (error) {
-      console.log("Connect fail:", error);
-    }
-  };
-  useEffect(() => {
-    handleConnect();
-  }, [postId]);
-
-  useEffect(() => {
-    return () => {
-      if (connection) {
-        connection.stop();
-      }
-    };
-  }, [connection]);
-
-  const handleReply = async (
-    parentId: string,
-    content: string,
-    depth: number,
-  ) => {
-    if (!content || !authId || !postId || !parentId) return;
-
-    try {
-      await commentApi.createReply({
-        content,
-        authId,
-        postId,
-        depth,
-        parentId,
-      });
-      setTotalComments((prev) => prev + 1);
-    } catch (err) {
-      console.log(err);
-    }
-  };
-  const handleSend = async () => {
-    if (!content || !authId || !postId) return;
-    try {
-      await commentApi.createComment({ content, authId, postId });
-      console.log(content);
-      setContent("");
-      setTotalComments((prev) => prev + 1);
-    } catch (error) {
-      console.log("Sending error", error);
+      await navigator.clipboard.writeText(
+        `${window.location.href.split("#")[0]}#comment-${id}`,
+      );
+      notify("Đã sao chép liên kết");
+    } catch {
+      notify("Trình duyệt không cho sao chép", "danger");
     }
   };
 
-  // fetch data
-  useEffect(() => {
-    if (!postId) return;
-    getComment();
-  }, [pageNumber, postId, filterBox]);
-  //get Api Comment
-  const getComment = useCallback(async () => {
-    if (loading || !hasMore) return;
-    setLoading(true);
-    try {
-      if (!postId) return;
-      const res = await commentApi.getCommentPaged({
-        postId,
-        filter: filterBox,
-        pageNumber,
-        pageSize,
-      });
-      const commentData = res.data.results || [];
-      const total = res.data.rowCount;
-      setTotalComments(total);
-
-      setComments((prev) => {
-        const merged = mergeComments(prev, commentData);
-
-        if (merged.length >= total) {
-          setHasMore(false);
-        }
-
-        return merged;
-      });
-    } catch (erorr) {
-      console.log("Server error", erorr);
-    } finally {
-      setLoading(false);
-    }
-  }, [pageNumber, loading, hasMore, postId, filterBox, pageSize]);
-  // reset data
-  useEffect(() => {
-    setComments([]);
-    setPageNumber(1);
-    setHasMore(true);
-  }, [filterBox, postId]);
+  const authors = readAuthors(comments);
 
   return (
     <div className="comments">
-      {/* filter   */}
-      <div className="d-flex justify-content-between align-items-center gap-3 mb-4">
-        <h2>Comments ({totalComments})</h2>
-        <div className="dropdown">
-          <button
-            className="comments-sort btn"
-            type="button"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
-          >
-            <BsSortDown aria-hidden="true" />
-            {filters.find((filter) => filter.value === filterBox)?.label}
-          </button>
-
-          <ul className="dropdown-menu dropdown-menu-end shadow-sm p-1">
-            {filters.map((filter) => (
-              <li key={filter.value}>
-                <button
-                  type="button"
-                  className={`dropdown-item d-flex justify-content-between align-items-center gap-3 rounded-2 ${
-                    filterBox === filter.value ? "active" : ""
-                  }`}
-                  onClick={() => setFilter(filter.value)}
-                >
-                  {filter.label}
-                  {filterBox === filter.value && (
-                    <BsCheck2 aria-hidden="true" />
-                  )}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <div className="cm-top">
+        <h2>Bình luận ({total})</h2>
+        {link !== "online" && (
+          <span role="status">
+            <BsWifiOff aria-hidden />
+            {link === "connecting"
+              ? "Đang kết nối..."
+              : "Chưa nhận được bình luận mới tự động"}
+          </span>
+        )}
+        <select
+          className="ad-input"
+          aria-label="Sắp xếp bình luận"
+          value={sort}
+          onChange={(event) => setSort(event.target.value as Sort)}
+        >
+          {Object.entries(SORTS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
       </div>
 
-      {/* Input comment */}
-      {!commentBox && (
-        <button
-          type="button"
-          className="comments-open"
-          onClick={() => setCommentBox(true)}
-        >
-          Write a comment...
-        </button>
-      )}
-      {commentBox && (
-        <div className="comments-form" ref={commentBoxRef}>
-          <textarea
-            className="form-control"
-            aria-label="Enter your comment"
-            placeholder="Enter your comment"
-            rows={4}
-            autoFocus
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-          ></textarea>
-          <div className="d-flex justify-content-end mt-3 gap-2">
-            <button
-              type="button"
-              className="btn btn-light"
-              onClick={() => {
-                setContent("");
-                setCommentBox(false);
-              }}
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={handleSend}
-            >
-              Submit
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* List comment */}
-      <PostComment
-        comments={comments}
-        onSend={handleSend}
-        onReply={handleReply}
-        onDelete={(id) => handleDelete(id)}
+      <CommentForm
+        draftKey={`post:${postId}`}
+        label="Viết bình luận"
+        authors={authors}
+        onSend={(content) => send(content)}
       />
 
-      {/* No more */}
-      {hasMore && !loading && (
-        <div className="text-center mt-4">
-          <button
-            type="button"
-            disabled={loading}
-            className="btn btn-light"
-            onClick={() => setPageNumber((prev) => prev + 1)}
-          >
-            Load more comments
-          </button>
+      {waiting > 0 && (
+        <div className="cm-new">
+          <Button icon={<BsArrowUp aria-hidden />} onClick={showWaiting}>
+            {waiting} bình luận mới
+          </Button>
         </div>
       )}
 
-      {loading && (
+      {comments.length > 0 && (
+        <ul className="comment-list">
+          {comments.map((comment) => (
+            <CommentItem
+              key={comment.id}
+              comment={comment}
+              level={0}
+              userId={userId}
+              authors={authors}
+              target={target}
+              onReply={async (content, reply) =>
+                setSent(await send(content, reply))
+              }
+              onDelete={remove}
+              onCopyLink={(id) => void copyLink(id)}
+              onError={(message) => notify(message, "danger")}
+            />
+          ))}
+        </ul>
+      )}
+
+      {state === "loading" && (
         <div
-          className="d-flex mt-4 justify-content-center align-items-center gap-2"
+          className="cm-loading"
           role="status"
+          aria-label="Đang tải bình luận"
         >
-          <div className="spinner-border spinner-border-sm text-primary"></div>
-          <span>Loading comments...</span>
+          <span />
+          <span />
         </div>
       )}
-
-      {!hasMore && comments.length > 0 && (
-        <p className="comments-end">No more comments</p>
+      {state === "error" && (
+        <EmptyState title="Chưa tải được bình luận">
+          <Button onClick={loadMore}>Thử lại</Button>
+        </EmptyState>
+      )}
+      {state === "ready" && comments.length === 0 && (
+        <p className="comment-empty">
+          Chưa có bình luận nào. Bạn viết câu đầu tiên nhé.
+        </p>
       )}
 
-      {/* Load more trigger (infinite scroll) */}
-      <div ref={loadMoreRef}></div>
+      <div className="cm-end">
+        {state === "ready" && hasMore && (
+          <Button onClick={loadMore}>Xem thêm bình luận</Button>
+        )}
+        <SoonButton feature="comments-more">Sửa, ghim, báo cáo</SoonButton>
+      </div>
+      {toast}
     </div>
   );
 }

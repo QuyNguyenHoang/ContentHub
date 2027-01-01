@@ -4,8 +4,11 @@ import {
   BsEye,
   BsFacebook,
   BsLinkedin,
-  BsTwitter,
+  BsTwitterX,
 } from "react-icons/bs";
+import { useState, type MouseEvent, type RefObject } from "react";
+import { Link } from "react-router-dom";
+import Modal from "../../../components/admin/Modal";
 import type { PostDetailResponse } from "../../../api/content/post.api";
 import { DEFAULT_AVATAR, showDefaultAvatar } from "./defaultAvatar";
 import "./PostDetail.css";
@@ -45,10 +48,10 @@ export function PostDetailHeader({
         <nav aria-label="breadcrumb">
           <ol className="breadcrumb">
             <li className="breadcrumb-item">
-              <a href="/Home">Home</a>
+              <Link to="/home">Trang chủ</Link>
             </li>
             <li className="breadcrumb-item">
-              <a href="/posts">Posts</a>
+              <Link to="/posts">Bài viết</Link>
             </li>
             {postDetail && (
               <li className="breadcrumb-item active" aria-current="page">
@@ -60,7 +63,7 @@ export function PostDetailHeader({
 
         {loading && !postDetail && (
           <div className="placeholder-glow" role="status">
-            <span className="visually-hidden">Loading...</span>
+            <span className="visually-hidden">Đang tải</span>
             <span className="placeholder placeholder-lg col-9 d-block mb-3" />
             <span className="placeholder placeholder-lg col-6 d-block mb-4" />
             <span className="placeholder col-4 d-block" />
@@ -99,11 +102,11 @@ export function PostDetailHeader({
               </span>
               <span>
                 <BsClock aria-hidden="true" />
-                {minutes} min read
+                {minutes} phút đọc
               </span>
               <span>
                 <BsEye aria-hidden="true" />
-                {postDetail.viewCount} views
+                {postDetail.viewCount} lượt xem
               </span>
             </div>
           </>
@@ -116,10 +119,53 @@ export function PostDetailHeader({
 interface Props {
   postDetail: PostDetailResponse | null;
   loading: boolean;
-  html: string;
+  markup: { __html: string };
+  content: RefObject<HTMLDivElement | null>;
+  onNotice: (message: string, color?: "success" | "danger") => void;
 }
 
-export function PostDetail({ postDetail, loading, html }: Props) {
+const SHARE = [
+  {
+    name: "Facebook",
+    icon: <BsFacebook aria-hidden="true" />,
+    url: "https://www.facebook.com/sharer/sharer.php?u=",
+  },
+  {
+    name: "X",
+    icon: <BsTwitterX aria-hidden="true" />,
+    url: "https://twitter.com/intent/tweet?url=",
+  },
+  {
+    name: "LinkedIn",
+    icon: <BsLinkedin aria-hidden="true" />,
+    url: "https://www.linkedin.com/sharing/share-offsite/?url=",
+  },
+];
+
+export function PostDetail({
+  postDetail,
+  loading,
+  markup,
+  content,
+  onNotice,
+}: Props) {
+  const [photo, setPhoto] = useState<{ src: string; alt: string } | null>(null);
+
+  const onContentClick = async (event: MouseEvent) => {
+    const target = event.target as HTMLElement;
+    if (target instanceof HTMLImageElement && !target.closest("a"))
+      return setPhoto({ src: target.src, alt: target.alt });
+    if (!target.matches("[data-copy]")) return;
+    try {
+      await navigator.clipboard.writeText(
+        target.parentElement?.querySelector("pre")?.textContent ?? "",
+      );
+      onNotice("Đã sao chép đoạn code");
+    } catch {
+      onNotice("Trình duyệt không cho sao chép", "danger");
+    }
+  };
+
   if (!postDetail) {
     return (
       <article className="post-article">
@@ -132,7 +178,7 @@ export function PostDetail({ postDetail, loading, html }: Props) {
           </div>
         ) : (
           <p className="post-article-missing">
-            This post could not be loaded. <a href="/posts">Back to posts</a>
+            Chưa tải được bài viết. <Link to="/posts">Về danh sách bài</Link>
           </p>
         )}
       </article>
@@ -150,14 +196,16 @@ export function PostDetail({ postDetail, loading, html }: Props) {
 
       {/* Content */}
       <div
+        ref={content}
         className="post-content"
-        dangerouslySetInnerHTML={{ __html: html }}
+        onClick={(event) => void onContentClick(event)}
+        dangerouslySetInnerHTML={markup}
       ></div>
 
       {/* Source */}
       {postDetail.source && (
         <p className="post-article-source">
-          <strong>Source:</strong> {postDetail.source}
+          <strong>Nguồn:</strong> {postDetail.source}
         </p>
       )}
 
@@ -165,26 +213,43 @@ export function PostDetail({ postDetail, loading, html }: Props) {
       {postDetail.listTag?.length > 0 && (
         <div className="post-article-tags">
           {postDetail.listTag.map((tag) => (
-            <span key={tag.slug}>#{tag.name}</span>
+            <Link
+              key={tag.slug}
+              to={`/posts?tag=${encodeURIComponent(tag.name)}`}
+            >
+              #{tag.name}
+            </Link>
           ))}
         </div>
       )}
 
       <div className="post-article-share">
-        <strong>Share</strong>
-        <button type="button" className="btn">
-          <BsFacebook aria-hidden="true" />
-          Facebook
-        </button>
-        <button type="button" className="btn">
-          <BsTwitter aria-hidden="true" />
-          Twitter
-        </button>
-        <button type="button" className="btn">
-          <BsLinkedin aria-hidden="true" />
-          Linkedin
-        </button>
+        <strong>Chia sẻ</strong>
+        {SHARE.map(({ name, icon, url }) => (
+          <a
+            key={name}
+            className="btn"
+            target="_blank"
+            rel="noopener noreferrer"
+            href={url + encodeURIComponent(window.location.href.split("#")[0])}
+          >
+            {icon}
+            {name}
+          </a>
+        ))}
       </div>
+
+      {photo && (
+        <Modal
+          size="xl"
+          flush
+          closeOnBackdrop
+          title={photo.alt || "Xem ảnh"}
+          onClose={() => setPhoto(null)}
+        >
+          <img className="post-photo" src={photo.src} alt={photo.alt} />
+        </Modal>
+      )}
     </article>
   );
 }

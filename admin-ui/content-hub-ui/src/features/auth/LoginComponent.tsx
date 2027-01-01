@@ -1,102 +1,91 @@
-import React, { useEffect, useState } from "react";
+import { useState, type FormEvent } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Navigate, useLocation } from "react-router-dom";
 import { authApi, type LoginRequestDto } from "../../api/auth/auth.api";
-import { decodeToken } from "../../api/extentions/decodeToken";
-import { useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { decodeToken } from "../../api/extensions/decodeToken";
 import { loginSuccess } from "../../components/layouts/store/slices/authSlice";
+import type { RootState } from "../../components/layouts/store/store";
 import LoginForm from "../../pages/auth/login/LoginForm";
-import Toast from "../../components/common/Toast";
-import { useAuth0 } from "@auth0/auth0-react";
+import { usernameStore } from "./usernameStore";
+import { focusFirstError, landingPage, readAuthError } from "./authHelpers";
 
 export default function LoginComponent() {
-  const [loading, setLoading] = useState(false);
-  const [loginForm, setLoginForm] = useState<LoginRequestDto>({
-    username: "",
+  const { accessToken, user } = useSelector((state: RootState) => state.auth);
+  const dispatch = useDispatch();
+  const location = useLocation();
+  const [form, setForm] = useState<LoginRequestDto>({
+    username: usernameStore.get(),
     password: "",
   });
-  //Toast
-  const [alertColor, setAlertColor] = useState<"success" | "danger">("success");
+  const [remember, setRemember] = useState(() => usernameStore.get() !== "");
+  const [errors, setErrors] = useState<Partial<LoginRequestDto>>({});
   const [message, setMessage] = useState("");
-  const [showToast, setShowToast] = useState(false);
-  const showAlert = (message: string, color: "success" | "danger") => {
-    setMessage(message);
-    setAlertColor(color);
-    setShowToast(true);
+  const [loading, setLoading] = useState(false);
+
+  // Nút Exit ở trang quản trị chỉ mở trang này chứ chưa huỷ phiên, đừng chuyển về ngay
+  const [exitedToken] = useState(() =>
+    (location.state as { exited?: boolean } | null)?.exited
+      ? accessToken
+      : null,
+  );
+
+  // Vừa đăng nhập xong, hoặc đã đăng nhập từ trước mà mở lại trang này
+  if (accessToken && accessToken !== exitedToken)
+    return <Navigate to={landingPage(user, location.state)} replace />;
+
+  const change = (next: Partial<LoginRequestDto>) => {
+    setForm((current) => ({ ...current, ...next }));
+    setErrors((current) => {
+      const rest = { ...current };
+      for (const key of Object.keys(next))
+        delete rest[key as keyof LoginRequestDto];
+      return rest;
+    });
+    setMessage("");
   };
-  const navigate = useNavigate();
-  const dispatch = useDispatch();
-  const { loginWithRedirect } = useAuth0();
 
-const { isAuthenticated, getAccessTokenSilently } = useAuth0();
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (loading) return;
 
-useEffect(() => {
-  const syncUser = async () => {
-    if (!isAuthenticated) return;
+    const element = event.currentTarget;
+    const found: Partial<LoginRequestDto> = {};
+    if (!form.username.trim()) found.username = "Enter your username";
+    if (!form.password) found.password = "Enter your password";
+    setErrors(found);
+    setMessage("");
+    if (Object.keys(found).length > 0) {
+      focusFirstError(element);
+      return;
+    }
 
+    setLoading(true);
     try {
-      const token = await getAccessTokenSilently({
-        authorizationParams: {
-          audience: "ContentHub.Api"
-        }
+      const { data } = await authApi.loginApi({
+        ...form,
+        username: form.username.trim(),
       });
-      console.log("TOKEN:", token);
-      if (!token) return;
-
-      await authApi.googleLogin(token);
-    } catch (error: any) {
-   console.log("Status:", error.response?.status);
-   console.log("Data:", error.response?.data);
-}
-  };
-
-  syncUser();
-}, [isAuthenticated]);
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      setLoading(true);
-      console.log("Form run");
-      const res = await authApi.loginApi(loginForm);
-      const token = res.data.token;
-      const user = await decodeToken(token);
-      if (!user) {
-        throw new Error("Invalid Token");
-      }
-      dispatch(
-        loginSuccess({
-          token,
-          user,
-        }),
-      );
-      console.log("DECODED TOKEN:", user);
-      if (user.roles === "admin") {
-        navigate("/admin", { replace: true });
-      } else {
-        navigate("/home", { replace: true });
-      }
-    } catch (error: any) {
-      showAlert(error.response?.data.message ?? "Login failed!!!", "danger");
+      const signedIn = decodeToken(data.token);
+      if (!signedIn) throw new Error("Invalid token");
+      usernameStore.set(remember ? form.username.trim() : "");
+      dispatch(loginSuccess({ token: data.token, user: signedIn }));
+    } catch (error) {
+      setMessage(readAuthError(error, "Could not sign you in. Try again."));
       setLoading(false);
     }
   };
+
   return (
-    <>
-      <LoginForm
-        loading={loading}
-        loginForm={loginForm}
-        setLoginForm={setLoginForm}
-        handleLogin={handleLogin}
-        loginWithRedirect = {loginWithRedirect}
-      />
-      {/* Toast */}
-      <div>
-        <Toast
-          showToast={showToast}
-          message={message}
-          alertColor={alertColor}
-          onClose={() => setShowToast(false)}
-        />
-      </div>
-    </>
+    <LoginForm
+      remember={remember}
+      onRemember={setRemember}
+      form={form}
+      errors={errors}
+      message={message}
+      loading={loading}
+      onChange={change}
+      onSubmit={(event) => void submit(event)}
+      onError={setMessage}
+    />
   );
 }

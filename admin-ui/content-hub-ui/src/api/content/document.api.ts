@@ -1,5 +1,5 @@
 import type { AxiosProgressEvent } from "axios";
-import axiosClient from "../../config/axios";
+import axiosClient from "../../config/axiosClient";
 
 export interface UserDocument {
   id: string;

@@ -1,4 +1,4 @@
-import axiosClient from "../../config/axios";
+import axiosClient from "../../config/axiosClient";
 
 export interface UploadResponse {
   path: string;   
@@ -20,8 +20,8 @@ export const mediaApi = {
         }
       );
       return res.data;
-    } catch (err: any) {
-      console.error(err.response?.data || err.message);
+    } catch (err) {
+      console.error(err);
       throw new Error("Upload failed");
     }
   },
@@ -33,8 +33,8 @@ export const mediaApi = {
         params: { publicId },
       });
       return res.data;
-    } catch (err: any) {
-      console.error(err.response?.data || err.message);
+    } catch (err) {
+      console.error(err);
       throw new Error("Delete failed");
     }
   }

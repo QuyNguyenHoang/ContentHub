@@ -9,7 +9,7 @@ export default function RealtimeTest() {
   const [postId, setPostId] = useState("");
   const [userId, setUserId] = useState("");
   const [content, setContent] = useState("");
-  const [comments, setComments] = useState<any[]>([]);
+  const [comments, setComments] = useState<{ author: string; content: string }[]>([]);
   const [connection, setConnection] = useState<signalR.HubConnection | null>(null);
 
   // connect SignalR

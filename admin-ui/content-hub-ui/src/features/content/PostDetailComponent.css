@@ -1,9 +1,9 @@
 .post-page {
   /* Bù phần đệm của UserLayout để nền đầu trang tràn hết chiều ngang */
   margin: -1rem -0.75rem;
-  background: #f2f6fb;
-  color: #0c1829;
-  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  background: light-dark(#f2f6fb, #0b1120);
+  color: light-dark(#0c1829, #f1f5f9);
+  font-family: var(--ad-font, "Be Vietnam Pro", system-ui, sans-serif);
 
   & :is(a, button):focus-visible {
     outline: 3px solid #78adff;
@@ -21,15 +21,16 @@
 }
 
 .post-main {
+  position: relative; /* nằm trên phần đầu trang nền tối */
   min-width: 0;
 }
 
 .post-comments {
   margin-top: 1.5rem;
   padding: clamp(1.1rem, 4vw, 3rem);
-  border: 1px solid #dbe3ed;
+  border: 1px solid light-dark(#dbe3ed, #26344f);
   border-radius: 20px;
-  background: #fff;
+  background: light-dark(#fff, #121b2e);
   scroll-margin-top: 5.5rem;
 }
 
@@ -38,10 +39,10 @@
   position: fixed;
   z-index: 1020;
   right: 0;
-  bottom: 0;
+  bottom: var(--ux-bottom, 0);
   left: 0;
-  border-top: 1px solid #dbe3ed;
-  background: #fff;
+  border-top: 1px solid light-dark(#dbe3ed, #26344f);
+  background: light-dark(#fff, #121b2e);
 
   & > div {
     position: relative;
@@ -60,15 +61,20 @@
     border: 0;
     border-radius: 99px;
     background: none;
-    color: #4d5c70;
+    color: light-dark(#4d5c70, #9fb0c8);
     font-size: 1.2rem;
     transition:
       background-color 0.2s,
       color 0.2s;
 
-    &:is(:hover, [aria-expanded="true"]) {
-      background: #e4eeff;
-      color: #0a58ca;
+    &:is(
+      :hover,
+      [aria-expanded="true"],
+      .is-reacted,
+      .post-save[aria-pressed="true"]
+    ) {
+      background: light-dark(#e4eeff, #242b56);
+      color: light-dark(#0a58ca, #8db8ff);
     }
   }
 
@@ -85,7 +91,7 @@
   display: flex;
   padding: 0.35rem;
   border-radius: 99px;
-  background: #fff;
+  background: light-dark(#fff, #121b2e);
   box-shadow: 0 12px 32px rgb(12 24 41 / 0.22);
 
   & button:hover {
@@ -107,11 +113,14 @@
 }
 
 .post-author,
+.post-note,
+.post-marks,
+.post-related,
 .post-toc {
   padding: 1.5rem;
-  border: 1px solid #dbe3ed;
+  border: 1px solid light-dark(#dbe3ed, #26344f);
   border-radius: 20px;
-  background: #fff;
+  background: light-dark(#fff, #121b2e);
 }
 
 .post-author {
@@ -142,7 +151,7 @@
   }
 
   & span {
-    color: #4d5c70;
+    color: light-dark(#4d5c70, #9fb0c8);
     font-size: 0.925rem;
   }
 
@@ -168,19 +177,24 @@
   }
 
   & li + li {
-    border-top: 1px solid #e6edf5;
+    border-top: 1px solid light-dark(#e6edf5, #26344f);
   }
 
   & a {
     display: block;
     padding-block: 0.65rem;
-    color: #4d5c70;
+    color: light-dark(#4d5c70, #9fb0c8);
     font-size: 0.925rem;
     line-height: 1.5;
     text-decoration: none;
 
     &:hover {
-      color: #0a58ca;
+      color: light-dark(#0a58ca, #8db8ff);
+    }
+
+    &[aria-current] {
+      color: light-dark(#0a58ca, #8db8ff);
+      font-weight: 600;
     }
   }
 
@@ -189,8 +203,226 @@
   }
 }
 
+/* ---------- Ghi chú riêng và bài liên quan ---------- */
+.post-note {
+  display: grid;
+  gap: 0.6rem;
+
+  & label {
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  & textarea {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid light-dark(#b9c9dd, #3b4c6b);
+    border-radius: 10px;
+    background: none;
+    color: inherit;
+    resize: vertical;
+  }
+
+  & small {
+    color: light-dark(#4d5c70, #9fb0c8);
+  }
+}
+
+.post-related {
+  & h2 {
+    margin: 0 0 1rem;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  & ul {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  & li {
+    display: flex;
+    gap: 0.8rem;
+  }
+
+  & img {
+    flex: none;
+    width: 4rem;
+    height: 3rem;
+    border-radius: 8px;
+    object-fit: cover;
+  }
+
+  & a {
+    color: light-dark(#0c1829, #f1f5f9);
+    font-weight: 600;
+    font-size: 0.925rem;
+    line-height: 1.45;
+    text-decoration: none;
+
+    &:hover {
+      color: light-dark(#0a58ca, #8db8ff);
+    }
+  }
+
+  & small {
+    display: block;
+    color: light-dark(#4d5c70, #9fb0c8);
+  }
+}
+
+/* ---------- Tùy chọn đọc ---------- */
+.post-page {
+  & .post-article .post-content {
+    max-width: 44rem;
+    margin-inline: auto;
+    font-size: calc(1.0625rem * var(--reading, 1));
+  }
+
+  &.is-wide .post-article .post-content {
+    max-width: none;
+  }
+
+  & .post-content img {
+    cursor: zoom-in;
+  }
+}
+
+.post-actions .ad-menu-pop {
+  top: auto;
+  bottom: calc(100% + 0.75rem);
+  min-width: 15rem;
+
+  & button {
+    justify-content: flex-start;
+    height: auto;
+    min-height: 2.5rem;
+    border-radius: 8px;
+    color: light-dark(#0c1829, #f1f5f9);
+    font-size: 0.9rem;
+  }
+}
+
+.post-tools-size {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0 0 0 0.7rem;
+  font-size: 0.9rem;
+
+  & span {
+    flex: 1;
+  }
+
+  & button:nth-of-type(n) {
+    justify-content: center;
+    width: 2.75rem;
+    font-weight: 600;
+
+    &:disabled {
+      opacity: 0.4;
+    }
+  }
+}
+
+/* Chế độ tập trung: chỉ còn bài viết */
+[data-reading="focus"] {
+  & .ux-shell {
+    padding-left: 0;
+  }
+
+  &
+    :is(
+      .ad-sidebar,
+      .ux-header,
+      .ux-footer,
+      .ux-bottom,
+      .post-actions,
+      .post-aside,
+      .post-comments
+    ) {
+    display: none;
+  }
+
+  & .post-layout {
+    grid-template-columns: minmax(0, 52rem);
+    justify-content: center;
+  }
+}
+
+.post-focus-exit {
+  position: fixed;
+  z-index: 1050;
+  right: 1rem;
+  bottom: 1rem;
+  padding: 0.6rem 1.1rem;
+  border: 0;
+  border-radius: 99px;
+  background: #0c1829;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+@media print {
+  .ad-shell {
+    color-scheme: light !important;
+  }
+
+  .ad-sidebar,
+  .ux-header,
+  .ux-footer,
+  .ux-bottom,
+  .post-actions,
+  .post-aside,
+  .post-comments,
+  .post-article-share,
+  .post-detail-backdrop,
+  .ad-toast,
+  .post-focus-exit,
+  .post-code button {
+    display: none !important;
+  }
+
+  .ad-shell.ux-shell {
+    padding: 0;
+  }
+
+  .post-detail-header {
+    padding-block: 0 1.5rem;
+    background: none;
+    color: #000;
+  }
+
+  .post-detail-header *,
+  .post-content {
+    color: #000 !important;
+  }
+
+  .post-layout {
+    display: block;
+    margin: 0;
+    padding: 0;
+  }
+
+  .post-article {
+    padding: 0;
+    border: 0;
+  }
+}
+
 /* ---------- Từ máy tính bảng: nút thao tác thành cột dọc ---------- */
 @media (min-width: 768px) {
+  .post-actions .ad-menu-pop {
+    top: 0;
+    right: auto;
+    bottom: auto;
+    left: calc(100% + 0.75rem);
+  }
+
   .post-layout {
     grid-template-columns: 3.75rem minmax(0, 1fr);
     padding-bottom: 3rem;
@@ -209,9 +441,9 @@
       gap: 0.25rem;
       align-items: center;
       padding: 0.45rem;
-      border: 1px solid #dbe3ed;
+      border: 1px solid light-dark(#dbe3ed, #26344f);
       border-radius: 99px;
-      background: #fff;
+      background: light-dark(#fff, #121b2e);
     }
 
     & > div > button:has(small) {
@@ -260,5 +492,45 @@
 
   .post-page .placeholder-glow .placeholder {
     animation: none;
+  }
+}
+
+/* ---------- Không mở được bài ---------- */
+.post-missing {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+  padding: clamp(3rem, 12vh, 7rem) 1rem;
+  color: light-dark(#0c1829, #f1f5f9);
+  font-family: var(--ad-font, "Be Vietnam Pro", system-ui, sans-serif);
+  text-align: center;
+
+  & > svg {
+    color: light-dark(#0a58ca, #8db8ff);
+    font-size: 2.5rem;
+  }
+
+  & h1 {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.6rem;
+  }
+
+  & p {
+    margin: 0;
+    color: light-dark(#4d5c70, #9fb0c8);
+  }
+
+  & > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    justify-content: center;
+    margin-top: 0.75rem;
+  }
+
+  & .btn {
+    border-radius: 99px;
+    font-weight: 600;
   }
 }

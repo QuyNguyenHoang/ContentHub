@@ -13,6 +13,7 @@ import {
   portfolioApi,
   type PortfolioCv as Cv,
 } from "../../../api/content/portfolio.api";
+import { isAxiosError } from "axios";
 import PortfolioDialog from "./PortfolioDialog";
 import { readMessage } from "./portfolioForm";
 import "./PortfolioCv.css";
@@ -79,6 +80,19 @@ export default function PortfolioCv({
     onChange(res.data.cvs);
   };
 
+  /** Thao tác đã xong trên server. Tải lại danh sách hỏng thì không được báo là thao tác hỏng. */
+  const finish = async (message: string) => {
+    try {
+      await reload();
+      notify(message, "success");
+    } catch {
+      notify(
+        `${message}, but the list could not be refreshed. Reload the page.`,
+        "danger",
+      );
+    }
+  };
+
   const upload = async (file: File | undefined) => {
     if (!file || uploading || full || disabled) return;
     setError("");
@@ -99,8 +113,7 @@ export default function PortfolioCv({
       await portfolioApi.uploadCv(file, ({ loaded, total }) =>
         setProgress(total ? Math.round((loaded / total) * 100) : 0),
       );
-      await reload();
-      notify("CV uploaded", "success");
+      await finish("CV uploaded");
     } catch (err) {
       setError(readMessage(err, "Could not upload this file. Try again."));
     } finally {
@@ -118,12 +131,14 @@ export default function PortfolioCv({
     try {
       setBusyId(id);
       await action();
-      await reload();
+      await finish(done);
       setDeletingId(null);
       setRenaming(null);
-      notify(done, "success");
     } catch (err) {
       notify(readMessage(err, "Something went wrong. Try again."), "danger");
+      // CV có thể đã bị xóa ở tab khác
+      if (isAxiosError(err) && err.response?.status === 404)
+        void reload().catch(() => {});
     } finally {
       setBusyId(null);
     }
@@ -184,7 +199,9 @@ export default function PortfolioCv({
         onDrop={(event) => {
           event.preventDefault();
           setDragging(false);
-          void upload(event.dataTransfer.files[0]);
+          const { files } = event.dataTransfer;
+          if (files.length > 1) setError("Drop one file at a time.");
+          else void upload(files[0]);
         }}
       >
         <input

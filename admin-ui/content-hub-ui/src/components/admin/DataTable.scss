@@ -1,0 +1,92 @@
+/* Khung hẹp thì mỗi dòng thành một thẻ. Dựa vào bề rộng khung chứa chứ không phải
+   màn hình, vì bảng còn nằm trong cửa sổ nổi và cạnh menu trái. */
+@mixin cards {
+  .ad-table,
+  .ad-table tbody,
+  .ad-table tr {
+    display: block;
+  }
+
+  .ad-table thead {
+    display: none;
+  }
+
+  .ad-table tbody tr {
+    position: relative;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--ad-line);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  .ad-table td,
+  .ad-table :is(th, td):is(:first-child, :last-child) {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2rem;
+    padding: 0.2rem 0;
+    border: 0;
+    text-align: end;
+    overflow-wrap: anywhere;
+    white-space: normal;
+
+    &::before {
+      flex: none;
+      color: var(--ad-muted);
+      content: attr(data-label);
+    }
+  }
+
+  .ad-table td.is-primary {
+    justify-content: flex-start;
+    padding-bottom: 0.45rem;
+    font-size: 0.95rem;
+    text-align: start;
+
+    &::before {
+      content: none;
+    }
+  }
+
+  .ad-table tr:has(.ad-check) td.is-primary {
+    padding-right: 2.5rem;
+  }
+
+  .ad-table td.ad-check:first-child {
+    position: absolute;
+    top: 0.9rem;
+    right: 1rem;
+    width: auto;
+  }
+
+  .ad-table td:not(.is-primary) .ad-tags {
+    justify-content: flex-end;
+  }
+}
+
+@container (max-width: 40rem) {
+  @include cards;
+}
+
+/* Bảng nhiều cột hết chỗ sớm hơn, thẻ xếp các mục thành hai cột */
+.ad-table-wrap.is-wide {
+  @container (max-width: 57rem) {
+    @include cards;
+  }
+
+  @container (min-width: 35rem) and (max-width: 57rem) {
+    .ad-table tbody tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.1rem 2.5rem;
+    }
+
+    .ad-table td.is-primary {
+      grid-column: 1 / -1;
+    }
+  }
+}

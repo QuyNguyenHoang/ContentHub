@@ -1,0 +1,53 @@
+.ad-perms {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+
+.ad-perm {
+  margin: 0;
+  padding: 0 0 0.6rem;
+
+  & label {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    min-height: 2.4rem;
+    padding: 0.2rem 1.1rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--ad-bg);
+    }
+  }
+
+  & .ad-perm-head {
+    min-height: 3.1rem;
+    margin-bottom: 0.4rem;
+    border-bottom: 1px solid var(--ad-line);
+
+    & strong {
+      font-weight: 600;
+    }
+
+    & span {
+      margin-left: auto;
+      color: var(--ad-muted);
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}
+
+.ad-savebar {
+  position: sticky;
+  bottom: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8rem 1rem;
+  box-shadow: var(--ad-shadow-pop);
+}

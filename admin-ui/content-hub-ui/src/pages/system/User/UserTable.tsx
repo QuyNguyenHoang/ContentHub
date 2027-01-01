@@ -1,108 +1,129 @@
+import type { ReactNode } from "react";
 import type { UserDto } from "../../../api/system/user.api";
-
+import Avatar from "../../../components/admin/Avatar";
+import Badge from "../../../components/admin/Badge";
+import DataTable, { type Column } from "../../../components/admin/DataTable";
+import { formatDate, formatDateTime } from "../../../components/admin/format";
 
 interface Props {
-  users: UserDto[] | [];
-  selectUserIds: string[];
-  handleSelectUser: (id: string) => void;
-  handleToggleSelectUser: () => void;
-  setShowUserDetail: (id:string | null) => void;
+  users: UserDto[];
+  selectedIds: string[];
+  onSelect: (ids: string[]) => void;
+  loading: boolean;
+  error: { text: string; onRetry: () => void } | null;
+  empty: ReactNode;
+  setShowUserDetail: (id: string | null) => void;
 }
+
+const fullName = (user: UserDto) =>
+  `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() || user.userName;
+
+const columns: Column<UserDto>[] = [
+  {
+    key: "user",
+    header: "User",
+    primary: true,
+    values: (user) => ({
+      Name: fullName(user),
+      Email: user.email,
+      Admin: user.isAdmin ? "Yes" : "No",
+    }),
+    cell: (user) => (
+      <div className="ad-person">
+        <Avatar name={fullName(user)} src={user.avatar} />
+        <div>
+          {/* Bấm vào nút sẽ lan lên cả dòng, nơi mở cửa sổ chi tiết */}
+          <button type="button" className="ad-link">
+            {fullName(user)}
+          </button>{" "}
+          {user.isAdmin && <Badge tone="accent">Admin</Badge>}
+          <small>{user.email}</small>
+        </div>
+      </div>
+    ),
+  },
+  {
+    key: "id",
+    header: "ID",
+    className: "is-nowrap",
+    values: (user) => ({ ID: user.userId }),
+    cell: (user) => <span className="ad-dim">{"0000" + user.userId}</span>,
+  },
+  {
+    key: "userName",
+    header: "Username",
+    values: (user) => ({ Username: user.userName }),
+    cell: (user) => user.userName,
+  },
+  {
+    key: "status",
+    header: "Status",
+    values: (user) => ({ Status: user.isActive ? "Active" : "Blocked" }),
+    cell: (user) =>
+      user.isActive ? (
+        <Badge tone="success">Active</Badge>
+      ) : (
+        <Badge tone="danger">Blocked</Badge>
+      ),
+  },
+  {
+    key: "dob",
+    header: "Date of birth",
+    className: "is-nowrap",
+    values: (user) => ({ "Date of birth": user.dob?.slice(0, 10) }),
+    cell: (user) => formatDate(user.dob),
+  },
+  {
+    key: "created",
+    header: "Joined",
+    className: "is-nowrap",
+    values: (user) => ({ Joined: user.dateCreated }),
+    cell: (user) => formatDateTime(user.dateCreated),
+  },
+  {
+    key: "login",
+    header: "Last sign-in",
+    className: "is-nowrap",
+    values: (user) => ({ "Last sign-in": user.lastLoginDate }),
+    cell: (user) => formatDateTime(user.lastLoginDate),
+  },
+];
+
 export default function UserTable({
   users,
-  selectUserIds,
-  handleSelectUser,
-  handleToggleSelectUser,
+  selectedIds,
+  onSelect,
+  loading,
+  error,
+  empty,
   setShowUserDetail,
 }: Props) {
   return (
-    <div className="card-body p-0 table-responsive">
-      <table
-        className="table table-sm table-hover small align-middle"
-        style={{ minWidth: "1200px" }}
-      >
-        <thead className="table-light">
-          <tr>
-            <th>
-              <input
-                type="checkbox"
-                checked={
-                  users.length > 0 && selectUserIds.length === users.length
-                }
-                onChange={handleToggleSelectUser}
-              />
-            </th>
-            <th>Id</th>
-            <th>User</th>
-            <th>User Name</th>
-            <th>Email</th>
-            <th>Dob</th>
-
-            <th>Date Created</th>
-            <th>Last Login Date</th>
-          </tr>
-        </thead>
-        <tbody>
-          {users.map((u) => {
-            const isChecked = selectUserIds.includes(u.id);
-            return (
-              <tr
-                key={u.id}
-                style={{ cursor: "pointer" }}
-                className={u.isAdmin ? "table-success fw-semibold " : ""}
-                onClick={()=> setShowUserDetail(u.id)}
-              >
-                <td>
-                  <input
-                    type="checkbox"
-                    checked={isChecked}
-                    onChange={() => handleSelectUser(u.id)}
-                    onClick={(e)=>e.stopPropagation() }
-                  />
-                </td>
-                <td>
-                  {"0000" + u.userId}
-                </td>
-                <td>
-                  <span>
-                    <img
-                      src={
-                        u.avatar
-                          ? u.avatar
-                          : "https://cdn-icons-png.flaticon.com/512/149/149071.png"
-                      }
-                      width={24}
-                      height={24}
-                      className="rounded-circle me-1"
-                      alt="avatar"
-                    />
-                    {`${u.firstName ?? ""} ${u.lastName ?? ""}`}
-                  </span>
-                </td>
-
-                <td>{u.userName}</td>
-                <td>{u.email}</td>
-
-                <td>
-                  {u.dob ? new Date(u.dob).toLocaleDateString("vi-VN") : "-"}
-                </td>
-
-                <td>
-                  {u.dateCreated
-                    ? new Date(u.dateCreated).toLocaleString("vi-VN")
-                    : "-"}
-                </td>
-
-                <td>
-                  {u.lastLoginDate
-                    ? new Date(u.lastLoginDate).toLocaleString("vi-VN")
-                    : "-"}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+    <DataTable
+      label="Users"
+      columns={columns}
+      rows={users}
+      rowKey={(user) => user.id}
+      loading={loading}
+      error={error}
+      empty={empty}
+      selection={{
+        ids: selectedIds,
+        onToggle: (id) =>
+          onSelect(
+            selectedIds.includes(id)
+              ? selectedIds.filter((item) => item !== id)
+              : [...selectedIds, id],
+          ),
+        onToggleAll: () =>
+          onSelect(
+            selectedIds.length === users.length
+              ? []
+              : users.map(({ id }) => id),
+          ),
+        nameOf: fullName,
+      }}
+      onRowClick={(user) => setShowUserDetail(user.id)}
+    />
   );
 }

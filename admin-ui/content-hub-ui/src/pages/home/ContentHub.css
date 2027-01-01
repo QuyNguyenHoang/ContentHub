@@ -21,7 +21,7 @@
   margin: -1rem -0.75rem;
   background: #fff;
   color: var(--ch-ink);
-  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-family: var(--ad-font, "Be Vietnam Pro", system-ui, sans-serif);
   line-height: 1.65;
 }
 
@@ -68,6 +68,31 @@
 
 .ch-section {
   padding-block: clamp(3.5rem, 8vw, 7rem);
+}
+
+/* Kiểu gọn do người dùng chọn cho từng khối */
+.is-compact .ch-section {
+  padding-block: clamp(1.75rem, 3.5vw, 2.75rem);
+}
+
+.is-compact .ch-heading {
+  margin-bottom: 1.25rem;
+}
+
+.ch-customize {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 1.5rem;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: #b9c7da;
+
+  &:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
 }
 
 .ch-tint {
@@ -911,6 +936,7 @@
 }
 
 .ch-demo-review {
+  flex-wrap: wrap;
   gap: 0.5rem;
   font-weight: 600;
   font-size: 0.8rem;

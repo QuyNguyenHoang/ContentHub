@@ -1,264 +1,131 @@
-import CIcon from "@coreui/icons-react";
-import type { PostResponse } from "../../../api/content/post.api";
+import { useState, type ReactNode } from "react";
 import {
-  cilBan,
-  cilCheck,
-  cilHistory,
-  cilOptions,
-  cilPencil,
-  cilShare,
-  cilTrash,
-} from "@coreui/icons";
-import { useRef, useState } from "react";
-import useClickOutside from "../../../components/hooks/ClickOutside";
+  BsArrowLeftRight,
+  BsCheckLg,
+  BsClockHistory,
+  BsEye,
+  BsSlashCircle,
+} from "react-icons/bs";
+import type { PostResponse } from "../../../api/content/post.api";
+import { IconButton } from "../../../components/admin/Button";
+import DataTable from "../../../components/admin/DataTable";
+import { canReview } from "../../../features/content/postStatus";
 import PostApprovalHistory from "./PostApprovalHistory";
-import { POST_STATUS } from "../../../features/content/PostManagementComponent";
+import { postColumns, reachColumn, statusColumn } from "./postColumns";
 
 interface Props {
   post: PostResponse[];
-
+  loading: boolean;
+  error: { text: string; onRetry: () => void } | null;
+  empty: ReactNode;
   handleToggleSelectPost: (id: string) => void;
   handleToggleSelectAllPost: () => void;
   handleApprove: (postId: string) => void;
-  handleReject: (postId: string) => void;
+  handleReject: (post: PostResponse) => void;
+  handleChangeStatus: (post: PostResponse) => void;
   selectPostIds: string[];
   setShowPostDetail: (id: string | null) => void;
 }
 
 export default function PostTable({
   post = [],
+  loading,
+  error,
+  empty,
   handleToggleSelectAllPost,
   handleToggleSelectPost,
   handleApprove,
   handleReject,
+  handleChangeStatus,
   selectPostIds,
   setShowPostDetail,
 }: Props) {
-  const [optionId, setOptionId] = useState<string | null>(null);
-  const outSideRef = useRef<HTMLDivElement>(null);
-
   //open post approval history
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
-  const handleOption = (postId: string) => {
-    setOptionId((prev) => (prev === postId ? null : postId));
-  };
 
-  useClickOutside(outSideRef, () => {
-    setOptionId(null);
-  });
   return (
-    <div className="card-body p-0">
-      <div className="table-responsive">
-        <table
-          className="table table-sm table-hover align-middle mb-0 small "
-          style={{ minWidth: "1200px" }}
-        >
-          <thead className="table-light text-center">
-            <tr className="text-sm">
-              <th>
-                <input
-                  type="checkbox"
-                  checked={
-                    post.length > 0 && selectPostIds.length === post.length
-                  }
-                  onChange={handleToggleSelectAllPost}
-                />
-              </th>
-              <th>Name</th>
-              <th>Author User </th>
-
-              <th>Tags</th>
-
-              <th>Date Created</th>
-              <th>Date Modified</th>
-              <th>Is Paid</th>
-              <th>Is Deleted</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {post.map((p) => {
-              const isChecked = selectPostIds.includes(p.id);
-              return (
-                <tr
-                  key={p.id}
-                  className="align-middle text-center"
-                  onDoubleClick={() => setShowPostDetail(p.id)}
-                  style={{ cursor: "pointer" }}
+    <>
+      <DataTable
+        label="Posts"
+        rows={post}
+        rowKey={(p) => p.id}
+        loading={loading}
+        error={error}
+        empty={empty}
+        selection={{
+          ids: selectPostIds,
+          onToggle: handleToggleSelectPost,
+          onToggleAll: handleToggleSelectAllPost,
+          nameOf: (p) => p.name,
+        }}
+        onRowDoubleClick={(p) => setShowPostDetail(p.id)}
+        columns={[
+          ...postColumns((p) => (
+            <button
+              type="button"
+              className="ad-link"
+              onClick={() => setShowPostDetail(p.id)}
+            >
+              {p.name}
+            </button>
+          )),
+          reachColumn,
+          statusColumn,
+          {
+            key: "actions",
+            header: "Actions",
+            className: "is-end is-nowrap",
+            cell: (p) => (
+              <div
+                className="ad-row-actions"
+                onDoubleClick={(event) => event.stopPropagation()}
+              >
+                <IconButton
+                  label="View post"
+                  onClick={() => setShowPostDetail(p.id)}
                 >
-                  <td>
-                    <input
-                      type="checkbox"
-                      checked={isChecked}
-                      onChange={() => handleToggleSelectPost(p.id)}
-                    />
-                  </td>
-                  <td>{p.name}</td>
-                  <td>
-                    <div className="d-flex flex-nowrap justify-content-between">
-                      <img
-                        src={
-                          p.authorAvatar ||
-                          "https://res.cloudinary.com/dg2ztzhrt/image/upload/v1775028937/penguin_qkob1d.jpg"
-                        }
-                        alt="Author avatar"
-                        width={24}
-                        height={24}
-                        className="rounded-circle me-2"
-                      />
-                      <span>{p.authorName}</span>
-                    </div>
-                  </td>
-
-                  <td>
-                    <div
-                      className="flex gap-2 flex-wrap"
-                      style={{
-                        maxWidth: "200px",
-                        whiteSpace: "nomal",
-                        wordBreak: "break-word",
-                      }}
+                  <BsEye />
+                </IconButton>
+                <IconButton
+                  label="Change status"
+                  onClick={() => handleChangeStatus(p)}
+                >
+                  <BsArrowLeftRight />
+                </IconButton>
+                {canReview(p.status) ? (
+                  <>
+                    <IconButton
+                      label="Approve this post"
+                      tone="success"
+                      onClick={() => handleApprove(p.id)}
                     >
-                      {(p.listTag ?? []).map((tag) => (
-                        <span
-                          key={`${tag.id}-${tag.name}`}
-                          className="badge bg-light text-dark border border-secondary-subtle  px-2 py-1  rounded-pill fw-normal"
-                        >
-                          #{tag.name}
-                        </span>
-                      ))}
-                    </div>
-                  </td>
-                  <td>{new Date(p.dateCreated).toLocaleString("vi-VN")}</td>
-                  <td>
-                    {p.dateModified
-                      ? new Date(p.dateModified).toLocaleString("vi-VN")
-                      : "-"}
-                  </td>
-                  <td>
-                    {p.isPaid ? (
-                      <span className="text-success">Paid</span>
-                    ) : (
-                      <span className="fw-bold">Free</span>
-                    )}
-                  </td>
-                  <td>
-                    {p.isDeleted ? (
-                      <span className="text-danger">Deleted</span>
-                    ) : (
-                      <span className="text-success">Active</span>
-                    )}
-                  </td>
-                  <td
-                    className={`fw-bold ${p.status !== POST_STATUS.PUBLISHED ? "text-danger" : "text-success"}`}
+                      <BsCheckLg />
+                    </IconButton>
+                    <IconButton
+                      label="Reject this post"
+                      tone="danger"
+                      onClick={() => handleReject(p)}
+                    >
+                      <BsSlashCircle />
+                    </IconButton>
+                  </>
+                ) : (
+                  <IconButton
+                    label="Approval history"
+                    onClick={() => setSelectedPostId(p.id)}
                   >
-                    {p.status}
-                  </td>
-                  <td className="text-center">
-                    <div className="d-inline-flex align-items-center gap-1 position-relative">
-                      {/* Dropdown */}
-                      <div className="dropdown position-relative">
-                        <button
-                          className="btn btn-sm"
-                          onClick={() => handleOption(p.id)}
-                        >
-                          <CIcon
-                            icon={cilOptions}
-                            size="sm"
-                            title="Post options"
-                          />
-                        </button>
-
-                        {optionId === p.id && (
-                          <ul className="dropdown-menu show position-absolute end-0 mt-1">
-                            <li>
-                              <button className="dropdown-item d-flex align-items-center">
-                                <CIcon
-                                  icon={cilPencil}
-                                  size="sm"
-                                  className="me-2"
-                                />
-                                Edit
-                              </button>
-                            </li>
-
-                            <li>
-                              <button className="dropdown-item d-flex align-items-center text-danger">
-                                <CIcon
-                                  icon={cilTrash}
-                                  size="sm"
-                                  className="me-2"
-                                />
-                                Delete
-                              </button>
-                            </li>
-
-                            <li>
-                              <button className="dropdown-item d-flex align-items-center">
-                                <CIcon
-                                  icon={cilShare}
-                                  size="sm"
-                                  className="me-2"
-                                />
-                                Share
-                              </button>
-                            </li>
-                          </ul>
-                        )}
-                      </div>
-
-                      {/* Approve / Reject */}
-                      {p.status !== POST_STATUS.PUBLISHED &&
-                      p.status !== POST_STATUS.REJECTED ? (
-                        <>
-                          <button
-                            className="btn btn-sm"
-                            onClick={() => handleApprove(p.id)}
-                            title="Approve this post"
-                          >
-                            <CIcon
-                              icon={cilCheck}
-                              size="sm"
-                              className="text-success"
-                            />
-                          </button>
-
-                          <button
-                            className="btn btn-sm"
-                            onClick={() => handleReject(p.id)}
-                            title="Reject this post"
-                          >
-                            <CIcon
-                              icon={cilBan}
-                              size="sm"
-                              className="text-danger"
-                            />
-                          </button>
-                        </>
-                      ) : (
-                        <button
-                          className="btn btn-sm"
-                          onClick={() => setSelectedPostId(p.id)}
-                          title="Approval history"
-                        >
-                          <CIcon icon={cilHistory} size="sm" />
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Modal Post Approval History */}
+                    <BsClockHistory />
+                  </IconButton>
+                )}
+              </div>
+            ),
+          },
+        ]}
+      />
       <PostApprovalHistory
         selectedPostId={selectedPostId}
         setSelectedPostId={setSelectedPostId}
       />
-    </div>
+    </>
   );
 }

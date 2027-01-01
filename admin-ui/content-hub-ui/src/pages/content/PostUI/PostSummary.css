@@ -1,0 +1,70 @@
+.ad-post-summary {
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+  min-width: 18rem;
+
+  & > div {
+    flex: 1;
+    min-width: 0;
+  }
+
+  & p {
+    display: -webkit-box;
+    margin: 0.15rem 0 0;
+    overflow: hidden;
+    color: var(--ad-muted);
+    font-weight: 400;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+
+.ad-post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  margin-top: 0.3rem;
+  color: var(--ad-muted);
+  font-weight: 400;
+  font-size: 0.8rem;
+}
+
+/* Lượt xem và bình luận của một bài */
+.ad-reach {
+  display: inline-grid;
+  gap: 0.2rem;
+  color: var(--ad-muted);
+  font-variant-numeric: tabular-nums;
+
+  & span {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+  }
+}
+
+.ad-post-meta .ad-tags .ad-badge {
+  font-size: 0.75rem;
+}
+
+.ad-dates small {
+  display: block;
+  color: var(--ad-muted);
+  font-size: 0.8rem;
+}
+
+@container (max-width: 40rem) {
+  .ad-post-summary {
+    min-width: 0;
+  }
+
+  .ad-reach {
+    display: inline-flex;
+    gap: 1rem;
+  }
+}

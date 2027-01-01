@@ -1,0 +1,134 @@
+.ap-page {
+  display: grid;
+  gap: 1rem;
+  max-width: 52rem;
+
+  & > section {
+    display: grid;
+    gap: 1rem;
+    padding: 1.25rem;
+  }
+
+  & h2 {
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
+
+  & .ui-tabs {
+    flex-wrap: wrap;
+  }
+}
+
+.ap-switch {
+  display: flex;
+  gap: 0.8rem;
+  align-items: start;
+
+  & input {
+    flex: none;
+    width: 1.2rem;
+    height: 1.2rem;
+    margin-top: 0.15rem;
+    accent-color: var(--ad-accent-strong);
+  }
+
+  & small {
+    display: block;
+    color: var(--ad-muted);
+  }
+}
+
+.ap-times {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 10rem));
+  gap: 1rem;
+}
+
+.ap-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+
+  & button {
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 3px solid var(--ad-surface);
+    border-radius: 50%;
+
+    &[aria-pressed="true"] {
+      outline: 2px solid var(--ad-ink);
+    }
+  }
+}
+
+.ap-custom {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+
+  & input {
+    width: 3rem;
+    height: 2.25rem;
+    padding: 0.15rem;
+    border: 1px solid var(--ad-line-strong);
+    border-radius: 8px;
+    background: none;
+  }
+}
+
+.ap-note {
+  color: var(--ad-warning-text);
+}
+
+.ap-choice {
+  display: grid;
+  gap: 0.5rem;
+  align-items: center;
+
+  & > span {
+    font-weight: 600;
+  }
+}
+
+.ap-presets {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+  }
+
+  & i {
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+  }
+
+  & span {
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+}
+
+.ap-save {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 26rem;
+}
+
+@media (min-width: 700px) {
+  .ap-choice {
+    grid-template-columns: 8rem minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1023px) {
+  /* Khung hẹp dùng menu trượt nên không có kiểu chỉ biểu tượng */
+  .ap-wide {
+    display: none;
+  }
+}

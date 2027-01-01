@@ -1,115 +1,71 @@
+import { useSelector } from "react-redux";
+import { Link, useNavigate } from "react-router-dom";
 import {
-  CAvatar,
-  CBadge,
-  CDropdown,
-  CDropdownDivider,
-  CDropdownHeader,
-  CDropdownItem,
-  CDropdownMenu,
-  CDropdownToggle,
-} from '@coreui/react'
-import {
-  cilBell,
-  cilCreditCard,
-  cilCommentSquare,
-  cilEnvelopeOpen,
-  cilFile,
-  cilAccountLogout,
-  cilSettings,
-  cilTask,
-  cilUser,
-} from '@coreui/icons'
-import CIcon from '@coreui/icons-react'
-import { useNavigate } from 'react-router-dom'
-
-import avatar8 from '../../../../assets/images/avatars/8.jpg'
+  BsBoxArrowRight,
+  BsChevronDown,
+  BsFolder2,
+  BsHouse,
+  BsPersonBadge,
+  BsPersonGear,
+} from "react-icons/bs";
+import type { RootState } from "../store";
+import Avatar from "../../../admin/Avatar";
+import HeaderMenu from "./HeaderMenu";
 
 const AppHeaderDropdown = () => {
-  const navigate = useNavigate()
-
+  const navigate = useNavigate();
+  const user = useSelector((state: RootState) => state.auth.user);
+  const name = user?.firstName || user?.userName || "Admin";
 
   //logout
   const handleLogout = () => {
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("user");
+    localStorage.removeItem("refresh_token");
 
-    localStorage.removeItem('access_token')
-    localStorage.removeItem('user')
-    localStorage.removeItem('refresh_token')
-
-
-    navigate('/login', { replace: true })
-  }
+    // Trang đăng nhập tự chuyển người đã đăng nhập đi nơi khác, nên phải báo là vừa thoát
+    navigate("/login", { replace: true, state: { exited: true } });
+  };
 
   return (
-    <CDropdown variant="nav-item">
-      <CDropdownToggle className="py-0 pe-0" caret={false}>
-        <CAvatar src={avatar8} size="md" />
-      </CDropdownToggle>
+    <HeaderMenu
+      label="Account"
+      buttonClass="ad-user-btn"
+      button={
+        <>
+          <Avatar name={name} />
+          <span>{name}</span>
+          <BsChevronDown aria-hidden />
+        </>
+      }
+    >
+      {(close) => (
+        <>
+          <div className="ad-user-info">
+            <strong>{name}</strong>
+            {user?.email && <span>{user.email}</span>}
+          </div>
+          <hr />
+          <Link to="/" onClick={close}>
+            <BsHouse aria-hidden /> View site
+          </Link>
+          <Link to="/profile" onClick={close}>
+            <BsPersonGear aria-hidden /> My account
+          </Link>
+          <Link to="/portfolio" onClick={close}>
+            <BsPersonBadge aria-hidden /> My portfolio
+          </Link>
+          <Link to="/document" onClick={close}>
+            <BsFolder2 aria-hidden /> My documents
+          </Link>
+          <hr />
+          <button type="button" onClick={handleLogout}>
+            <BsBoxArrowRight aria-hidden /> Exit
+          </button>
+        </>
+      )}
+    </HeaderMenu>
+  );
+};
 
-      <CDropdownMenu className="pt-0">
-        <CDropdownHeader className="bg-body-secondary fw-semibold mb-2" onClick={()=> navigate('/user')}>
-          Account
-        </CDropdownHeader>
-
-        <CDropdownItem>
-          <CIcon icon={cilBell} className="me-2" />
-          Updates
-          <CBadge color="info" className="ms-2">42</CBadge>
-        </CDropdownItem>
-
-        <CDropdownItem>
-          <CIcon icon={cilEnvelopeOpen} className="me-2" />
-          Messages
-          <CBadge color="success" className="ms-2">42</CBadge>
-        </CDropdownItem>
-
-        <CDropdownItem>
-          <CIcon icon={cilTask} className="me-2" />
-          Tasks
-          <CBadge color="danger" className="ms-2">42</CBadge>
-        </CDropdownItem>
-
-        <CDropdownItem>
-          <CIcon icon={cilCommentSquare} className="me-2" />
-          Comments
-          <CBadge color="warning" className="ms-2">42</CBadge>
-        </CDropdownItem>
-
-        <CDropdownHeader className="bg-body-secondary fw-semibold my-2">
-          Settings
-        </CDropdownHeader>
-
-        <CDropdownItem>
-          <CIcon icon={cilUser} className="me-2" />
-          Profile
-        </CDropdownItem>
-
-        <CDropdownItem>
-          <CIcon icon={cilSettings} className="me-2" />
-          Settings
-        </CDropdownItem>
-
-        <CDropdownItem>
-          <CIcon icon={cilCreditCard} className="me-2" />
-          Payments
-          <CBadge color="secondary" className="ms-2">42</CBadge>
-        </CDropdownItem>
-
-        <CDropdownItem>
-          <CIcon icon={cilFile} className="me-2" />
-          Projects
-          <CBadge color="primary" className="ms-2">42</CBadge>
-        </CDropdownItem>
-
-        <CDropdownDivider />
-
-
-        <CDropdownItem onClick={handleLogout}>
-          <CIcon icon={cilAccountLogout} className="me-2" />
-          Exit
-        </CDropdownItem>
-      </CDropdownMenu>
-    </CDropdown>
-  )
-}
-
-export default AppHeaderDropdown
+export default AppHeaderDropdown;

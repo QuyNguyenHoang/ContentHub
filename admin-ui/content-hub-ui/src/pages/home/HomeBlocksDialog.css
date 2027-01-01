@@ -1,0 +1,36 @@
+.hb-list {
+  display: grid;
+
+  & li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    align-items: center;
+    padding: 0.7rem 0;
+
+    & + li {
+      border-top: 1px solid var(--ad-line);
+    }
+  }
+
+  & label {
+    display: flex;
+    flex: 1 1 11rem;
+    gap: 0.7rem;
+    align-items: center;
+    min-height: 2.25rem;
+    font-weight: 500;
+  }
+
+  & select {
+    width: 7rem;
+  }
+}
+
+.hb-error {
+  margin-bottom: 1rem !important;
+  padding: 0.7rem 0.9rem;
+  border-radius: 9px;
+  background: var(--ad-danger-soft);
+  color: var(--ad-danger-text);
+}

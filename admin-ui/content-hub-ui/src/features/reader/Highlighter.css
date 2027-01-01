@@ -1,0 +1,71 @@
+::highlight(post-highlight) {
+  background-color: #fde047;
+  color: #1c1917;
+}
+
+.post-pick {
+  position: fixed;
+  z-index: 1040;
+  display: flex;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #0f172a;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.35);
+  font-family: var(--ad-font);
+  transform: translateX(-50%);
+
+  & button {
+    display: flex;
+    gap: 0.45rem;
+    align-items: center;
+    min-height: 2.6rem;
+    padding: 0 0.9rem;
+    border: 0;
+    background: none;
+    color: #fff;
+    font-size: 0.875rem;
+    white-space: nowrap;
+
+    &:is(:hover, :focus-visible) {
+      background: #334155;
+    }
+  }
+}
+
+.post-marks {
+  & h2 {
+    margin-bottom: 0.9rem;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  & ul {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  & li {
+    display: flex;
+    gap: 0.25rem;
+    align-items: start;
+
+    & > button:first-child {
+      display: -webkit-box;
+      flex: 1;
+      overflow: hidden;
+      min-width: 0;
+      padding: 0 0 0 0.7rem;
+      border: 0;
+      border-left: 3px solid #eab308;
+      background: none;
+      color: inherit;
+      text-align: left;
+      overflow-wrap: anywhere;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+    }
+  }
+}

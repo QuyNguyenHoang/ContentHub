@@ -1,15 +1,27 @@
 import { useEffect, useState, useCallback } from "react";
+import { jwtDecode } from "jwt-decode";
+import { BsPlusLg, BsTrash3 } from "react-icons/bs";
 import { seriesApi } from "../../api/content/series.api";
-import Paging from "../../components/common/PagingComponent";
 import type {
   SeriesResponse,
   SeriesRequest,
 } from "../../api/content/series.api";
-import SeriesTable from "../../pages/content/SeriesUI/SeriesUI";
-import SeriesCreateDrawer from "../../pages/content/SeriesUI/SeriesForm";
-import { jwtDecode } from "jwt-decode";
+import Button from "../../components/admin/Button";
+import FilterSelect from "../../components/admin/FilterSelect";
+import PageHeader from "../../components/admin/PageHeader";
+import useConfirm from "../../components/admin/useConfirm";
+import NotFound from "../../components/common/NotFound";
+import Paging from "../../components/common/PagingComponent";
 import SearchBox from "../../components/common/SearchBox";
 import Toast from "../../components/common/Toast";
+import SeriesCreateDrawer from "../../pages/content/SeriesUI/SeriesForm";
+import SeriesTable from "../../pages/content/SeriesUI/SeriesUI";
+
+const FILTER_OPTIONS = [
+  { value: "all", label: "All" },
+  { value: "active", label: "Active" },
+  { value: "deleted", label: "Deleted" },
+];
 
 interface JwtPayload {
   userId?: string;
@@ -17,10 +29,12 @@ interface JwtPayload {
 }
 export default function SeriesList() {
   const [series, setSeries] = useState<SeriesResponse[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const { confirm, dialog: confirmDialog } = useConfirm();
   const [keyword, setKeyword] = useState("");
   const [pageNumber, setPageNumber] = useState(1);
-  const pageSize = 1;
+  const pageSize = 10;
   const [pageCount, setPageCount] = useState(1);
   const [filter, setFilter] = useState("active");
 
@@ -69,8 +83,6 @@ export default function SeriesList() {
 
     const userId = getUserIdFromToken();
 
-    console.log(userId);
-
     setSeriesRequest({
       name: "",
       description: "",
@@ -110,11 +122,11 @@ export default function SeriesList() {
       if (selectedId) {
         // UPDATE
         await seriesApi.updateSeries(selectedId, seriesRequest);
-        showAlert("Update Successful!", "success");
+        showAlert("Series updated", "success");
       } else {
         // CREATE
         await seriesApi.createSeries(seriesRequest);
-        showAlert("Create Successful!", "success");
+        showAlert("Series created", "success");
       }
 
       await loadSeries(); // reload list
@@ -122,7 +134,7 @@ export default function SeriesList() {
       setVisible(false); // close drawer
     } catch (error) {
       console.error("Save failed", error);
-      showAlert("Save failed", "danger");
+      showAlert("Could not save this series", "danger");
     }
   };
   //load by id
@@ -143,6 +155,7 @@ export default function SeriesList() {
       });
     } catch (error) {
       console.error("Load failed", error);
+      showAlert("Could not load this series", "danger");
     }
   };
   //Load toast Alert
@@ -161,9 +174,11 @@ export default function SeriesList() {
 
       const data = res.data;
       setSeries(data.results);
+      setLoadFailed(false);
       setPageCount(data.pageCount);
     } catch (error) {
       console.error("Failed to load series", error);
+      setLoadFailed(true);
     } finally {
       setLoading(false);
       setSelectedIds([]);
@@ -188,17 +203,19 @@ export default function SeriesList() {
   };
   //delete
   const handleDeleted = async (id: string) => {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this series?",
-    );
+    const confirmDelete = await confirm({
+      title: "Delete this series?",
+      text: "It moves to the Deleted list.",
+      action: "Delete",
+    });
     if (confirmDelete) {
       try {
         await seriesApi.deleteSeries([id]);
-        showAlert("Delete Successful!", "success");
+        showAlert("Series deleted", "success");
         await loadSeries();
       } catch (error) {
         console.log("Delete failed!!!", error);
-        showAlert("Delete Failed!!!", "danger");
+        showAlert("Could not delete this series", "danger");
       }
     }
   };
@@ -206,93 +223,114 @@ export default function SeriesList() {
     if (selectedIds.length === 0) {
       return;
     }
-    const confirmDelete = window.confirm(
-      `Are you sure you want to delete ${selectedIds.length} items?`,
-    );
+    const confirmDelete = await confirm({
+      title: `Delete ${selectedIds.length} series?`,
+      text: "They move to the Deleted list.",
+      action: "Delete",
+    });
     if (confirmDelete) {
       try {
         await seriesApi.deleteSeries(selectedIds);
-        showAlert("Delete Successful!", "success");
+        showAlert("Series deleted", "success");
         await loadSeries();
         setSelectedIds([]);
       } catch (error) {
         console.log("Can not delete", error);
-        showAlert("Delete Failed!", "danger");
+        showAlert("Could not delete the selected series", "danger");
       }
     }
   };
 
   return (
-    <div className="container mt-4">
-      <div className="card min-vh-100 d-flex flex-column p-3">
-        {/* HEADER */}
-        <div className="mb-3">
-          <div className="d-flex justify-content-center">
-            <h3>Series Management</h3>
-          </div>
-          {/* SEARCH */}
-          <div className="row g-2 mb-3">
-            <SearchBox
-              keyword={keyword}
-              onChangeKeyword={(value) => {
-                setKeyword(value);
-                setPageNumber(1);
-              }}
-              loadData={loadSeries}
-              placeholder="Search series..."
-            />
+    <div className="ad-page">
+      <PageHeader
+        title="Series"
+        description="A series groups posts that belong together."
+      >
+        <Button
+          variant="primary"
+          icon={<BsPlusLg aria-hidden />}
+          onClick={handleCreate}
+        >
+          New series
+        </Button>
+      </PageHeader>
 
-            {/* Selected Delete */}
-            {selectedIds.length > 0 && (
-              <div className="col-6 col-md-auto">
-                <button
-                  className="btn btn-danger w-100"
-                  onClick={handleDeleteSelected}
-                >
-                  Delete ({selectedIds.length})
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* CONTENT */}
-        <div className="flex-grow-1">
-          {loading ? (
-            <div className="text-center py-4">
-              <div className="spinner-border text-primary"></div>
-            </div>
-          ) : (
-            <SeriesTable
-              series={series}
-              toggleSelectItem={toggleSelectItem}
-              toggleSelectAll={toggleSelectAll}
-              selectedIds={selectedIds}
-              onDelete={handleDeleted}
-              onEdit={handleEdit}
-              onCreate={handleCreate}
-              filter={filter}
-              setFilter={setFilter}
-            />
-          )}
-          <SeriesCreateDrawer
-            visible={visible}
-            onClose={closeDrawer}
-            onSave={handleSave}
-            selectedId={selectedId}
-            series={seriesRequest}
-            setSeries={setSeriesRequest}
+      <section className="ad-card">
+        <div className="ad-toolbar">
+          <SearchBox
+            placeholder="Search series"
+            keyword={keyword}
+            onChangeKeyword={(value) => {
+              setKeyword(value);
+              setPageNumber(1);
+            }}
+            loadData={loadSeries}
           />
+          <div className="ad-toolbar-end">
+            <FilterSelect
+              label="Status"
+              value={filter}
+              options={FILTER_OPTIONS}
+              onChange={setFilter}
+            />
+          </div>
         </div>
 
-        {/* PAGINATION */}
+        {selectedIds.length > 0 && (
+          <div className="ad-bulk">
+            {selectedIds.length} series selected
+            <Button
+              variant="danger"
+              icon={<BsTrash3 aria-hidden />}
+              onClick={handleDeleteSelected}
+            >
+              Delete
+            </Button>
+          </div>
+        )}
+
+        <SeriesTable
+          series={series}
+          loading={loading}
+          error={
+            loadFailed
+              ? { text: "Could not load series", onRetry: loadSeries }
+              : null
+          }
+          empty={
+            <NotFound
+              text="No series found"
+              hint={
+                keyword || filter === "deleted"
+                  ? "Try another search or status."
+                  : "Create the first series."
+              }
+            />
+          }
+          toggleSelectItem={toggleSelectItem}
+          toggleSelectAll={toggleSelectAll}
+          selectedIds={selectedIds}
+          onDelete={handleDeleted}
+          onEdit={handleEdit}
+        />
+
         <Paging
           currentPage={pageNumber}
           totalPages={pageCount}
           onPageChange={setPageNumber}
         />
-      </div>
-      {/* TOAST */}
+      </section>
+
+      <SeriesCreateDrawer
+        visible={visible}
+        onClose={closeDrawer}
+        onSave={handleSave}
+        selectedId={selectedId}
+        series={seriesRequest}
+        setSeries={setSeriesRequest}
+      />
+      {confirmDialog}
       <Toast
         showToast={showToast}
         message={message}

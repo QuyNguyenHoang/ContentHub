@@ -1,24 +1,28 @@
 import { useCallback, useEffect, useState } from "react";
+import { BsPlusLg, BsTrash3 } from "react-icons/bs";
 import {
   roleApi,
   type RoleRequest,
   type RoleResponse,
 } from "../../api/system/role.api";
-
-import SearchBox from "../../components/common/SearchBox";
-import Paging from "../../components/common/PagingComponent";
-import Toast from "../../components/common/Toast";
+import Button from "../../components/admin/Button";
+import { plural } from "../../components/admin/format";
+import PageHeader from "../../components/admin/PageHeader";
+import useConfirm from "../../components/admin/useConfirm";
 import NotFound from "../../components/common/NotFound";
-
-import RoleTable from "../../pages/system/Role/RoleTable";
-
-import CIcon from "@coreui/icons-react";
-import { cilTrash } from "@coreui/icons";
+import Paging from "../../components/common/PagingComponent";
+import SearchBox from "../../components/common/SearchBox";
+import { readError } from "../../components/common/readError";
+import Toast from "../../components/common/Toast";
 import NewRole from "../../pages/system/Role/NewRole";
+import RolePreview from "../../pages/system/Role/RolePreview";
+import RoleTable from "../../pages/system/Role/RoleTable";
 
 export default function RoleManagement() {
   const [roles, setRoles] = useState<RoleResponse[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const { confirm, dialog: confirmDialog } = useConfirm();
 
   const [keyword, setKeyword] = useState("");
 
@@ -53,10 +57,11 @@ export default function RoleManagement() {
       });
 
       setRoles(res.data.results);
+      setLoadFailed(false);
       setPageCount(res.data.pageCount);
-    } catch (error: any) {
-      console.log(error.response?.data);
-      showAlert("Load role failed", "danger");
+    } catch (error) {
+      console.error("Load roles failed:", error);
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -66,6 +71,7 @@ export default function RoleManagement() {
     loadRoles();
   }, [loadRoles]);
 
+  const [previewing, setPreviewing] = useState(false);
   const countRole = selectedRoleId.length;
 
   const handleSelectRole = (id: string) => {
@@ -88,120 +94,148 @@ export default function RoleManagement() {
     name: "",
     displayName: "",
   });
-  const [saving,setSaving] = useState(false);
+  const [editingRole, setEditingRole] = useState<RoleResponse | null>(null);
+  const [saving, setSaving] = useState(false);
   const handleSave = async () => {
     try {
       setSaving(true);
-      await roleApi.create(roleForm);
+      if (editingRole) await roleApi.update(editingRole.id, roleForm);
+      else await roleApi.create(roleForm);
       await loadRoles();
       setRoleForm({
         name: "",
         displayName: "",
       });
-      showAlert("Create successful", "success");
+      showAlert(editingRole ? "Role updated" : "Role created", "success");
       setOpenNewRole(false);
-    } catch (error: any) {
-      console.log(error.response?.data, "Create new role Failed");
-      showAlert(error.response?.data ?? "Create new role failed", "danger");
-    }
-    finally{
+    } catch (error) {
+      console.error("Save role failed:", error);
+      showAlert(readError(error, "Could not save this role"), "danger");
+    } finally {
       setSaving(false);
     }
   };
   //Delete
   const handleDeleteRoles = async () => {
+    const accepted = await confirm({
+      title: `Delete ${plural(countRole, "role")}?`,
+      text: "People with this role lose its permissions. This cannot be undone.",
+      action: "Delete",
+    });
+    if (!accepted) return;
     try {
       const res = await roleApi.deleteRoles(selectedRoleId);
       await loadRoles();
       setSelectedRoleId([]);
-      showAlert(`Delete ${res.data.deletedCount ?? ""} role success`, "success");
-    } catch (error: any) {
-      console.log(error.response?.data, "Delete failed");
-      showAlert(error.response?.data ?? "Delete failed", "danger");
+      showAlert(
+        `Deleted ${plural(res.data.deletedCount ?? countRole, "role")}`,
+        "success",
+      );
+    } catch (error) {
+      console.error("Delete roles failed:", error);
+      showAlert(
+        readError(error, "Could not delete the selected roles"),
+        "danger",
+      );
     }
   };
   return (
-    <div className="container d-flex flex-column min-vh-100">
-      <h4 className="text-center fw-bold">Role Management</h4>
+    <div className="ad-page">
+      <PageHeader
+        title="Roles"
+        description="A role is a set of permissions you can give to people."
+      >
+        <Button onClick={() => setPreviewing(true)}>
+          Preview menus by role
+        </Button>
+        <Button
+          variant="primary"
+          icon={<BsPlusLg aria-hidden />}
+          onClick={() => {
+            setEditingRole(null);
+            setOpenNewRole(true);
+          }}
+        >
+          New role
+        </Button>
+      </PageHeader>
 
-      {/* Search */}
-      <SearchBox
-        placeholder="Search Role..."
-        keyword={keyword}
-        onChangeKeyword={(value) => {
-          setKeyword(value);
-          setPageNumber(1);
-        }}
-        loadData={loadRoles}
-      />
+      <section className="ad-card">
+        <div className="ad-toolbar">
+          <SearchBox
+            placeholder="Search roles"
+            keyword={keyword}
+            onChangeKeyword={(value) => {
+              setKeyword(value);
+              setPageNumber(1);
+            }}
+            loadData={loadRoles}
+          />
+        </div>
 
-      {/* Header */}
-      <div className="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3 pt-3 mb-2">
-        <div className="d-flex justify-content-between align-items-center gap-2 w-100">
-          {countRole > 0 && (
-            <button
-              className="btn btn-sm btn-outline-danger"
+        {countRole > 0 && (
+          <div className="ad-bulk">
+            {plural(countRole, "role")} selected
+            <Button
+              variant="danger"
+              icon={<BsTrash3 aria-hidden />}
               onClick={() => handleDeleteRoles()}
             >
-              <CIcon icon={cilTrash} size="sm" />
-              Delete ({countRole}) Role
-              {countRole > 1 ? "s" : ""}
-            </button>
-          )}
-        </div>
-
-        <div>
-          <button
-            className="btn btn-sm btn-outline-success fw-bold text-nowrap"
-            onClick={() => setOpenNewRole(true)}
-          >
-            + New Role
-          </button>
-        </div>
-      </div>
-
-      {/* Content */}
-      <div className="flex-grow-1">
-        {loading ? (
-          <div className="text-center">
-            <div className="spinner-border text-primary"></div>
+              Delete
+            </Button>
           </div>
-        ) : roles.length === 0 ? (
-          <NotFound text="Roles not found" />
-        ) : (
-          <RoleTable
-            roles={roles}
-            selectedRoleId={selectedRoleId}
-            handleSelectRole={handleSelectRole}
-            handleToggleSelectRole={handleToggleSelectRole}
-          />
         )}
-      </div>
 
-      {/* Paging */}
-      <div className="mb-4">
+        <RoleTable
+          roles={roles}
+          loading={loading}
+          error={
+            loadFailed
+              ? { text: "Could not load roles", onRetry: loadRoles }
+              : null
+          }
+          empty={
+            <NotFound
+              text="No roles found"
+              hint={keyword ? "Try another search." : "Create the first role."}
+            />
+          }
+          onEdit={(role) => {
+            setEditingRole(role);
+            setRoleForm({
+              name: role.name,
+              displayName: role.displayName ?? "",
+            });
+            setOpenNewRole(true);
+          }}
+          selectedRoleId={selectedRoleId}
+          handleSelectRole={handleSelectRole}
+          handleToggleSelectRole={handleToggleSelectRole}
+        />
+
         <Paging
           currentPage={pageNumber}
           totalPages={pageCount}
           onPageChange={setPageNumber}
         />
-      </div>
+      </section>
 
-      {/* Toast */}
-      <Toast
-        showToast={showToast}
-        message={message}
-        alertColor={alertColor}
-        onClose={() => setShowToast(false)}
-      />
-      {/* New Role */}
       <NewRole
-      saving ={saving}
+        editing={editingRole}
+        saving={saving}
         roleForm={roleForm}
         setRoleForm={setRoleForm}
         openNewRole={openNewRole}
         setOpenNewRole={setOpenNewRole}
         handleSave={handleSave}
+      />
+      {previewing && <RolePreview onClose={() => setPreviewing(false)} />}
+      {confirmDialog}
+      <Toast
+        showToast={showToast}
+        message={message}
+        alertColor={alertColor}
+        onClose={() => setShowToast(false)}
       />
     </div>
   );

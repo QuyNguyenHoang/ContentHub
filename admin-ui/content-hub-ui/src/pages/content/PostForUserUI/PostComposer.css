@@ -4,7 +4,7 @@
   border: 1px solid #dbe3ed;
   border-radius: 20px;
   background: #fff;
-  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-family: var(--ad-font, "Be Vietnam Pro", system-ui, sans-serif);
   transition: border-color 0.2s;
 
   &:focus-within {

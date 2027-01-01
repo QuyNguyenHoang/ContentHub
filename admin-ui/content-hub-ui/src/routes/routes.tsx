@@ -1,19 +1,31 @@
 import { lazy } from "react";
-import DefaultLayout from "../components/layouts/adminLayout";
-import UserLayout from "../components/layouts/userLayout";
+import { Navigate } from "react-router-dom";
+import DefaultLayout from "../components/layouts/AdminLayout";
+import UserLayout from "../components/layouts/UserLayout";
 import LoginComponent from "../features/auth/LoginComponent";
-import AdminGuard from "../api/extentions/adminGuad";
+import AdminGuard from "../api/extensions/AdminGuard";
 import RegisterComponent from "../features/auth/RegisterComponent";
-import UserGuad from "../api/extentions/userGuad";
+import UserGuard from "../api/extensions/UserGuard";
 import RoleManagement from "../features/system/RoleManagement";
 import PermissionManagement from "../features/system/PermissionManagement";
 import NewUser from "../pages/system/User/NewUser";
-const NotFoundPage = lazy(() => import("../pages/ErrorPage/404"));
+import { soonPages } from "../config/features";
+import SoonPage from "../pages/soon/SoonPage";
+const Roadmap = lazy(() => import("../pages/roadmap/Roadmap"));
+const NotFoundPage = lazy(() => import("../pages/ErrorPage/NotFoundPage"));
+const ForbiddenPage = lazy(() => import("../pages/ErrorPage/ForbiddenPage"));
+const Profile = lazy(() => import("../features/account/ProfileComponent"));
+const CategoryManagement = lazy(
+  () => import("../features/content/CategoryComponent"),
+);
+const CommentManagement = lazy(
+  () => import("../features/content/CommentManagement"),
+);
 const Home = lazy(() => import("../pages/home/Home"));
 const ContentHub = lazy(() => import("../pages/home/ContentHub"));
 const ApiTest = lazy(() => import("../features/test/ApiTest"));
 const Dashboard = lazy(
-  () => import("../features/dashboard/DashBoardComponent"),
+  () => import("../features/dashboard/DashboardComponent"),
 );
 const TagList = lazy(() => import("../features/content/TagComponent"));
 const SeriesList = lazy(() => import("../features/content/SeriesComponent"));
@@ -22,15 +34,36 @@ const NewPost = lazy(() => import("../pages/content/PostForUserUI/NewPostUI"));
 const PostDetail = lazy(
   () => import("../features/content/PostDetailComponent"),
 );
+const SavedPage = lazy(() => import("../pages/saved/SavedPage"));
+const CalendarPage = lazy(() => import("../pages/plan/CalendarPage"));
+const IdeasPage = lazy(() => import("../pages/plan/IdeasPage"));
+const ImageEditorPage = lazy(() => import("../pages/media/ImageEditorPage"));
+const PlayerPage = lazy(() => import("../pages/media/PlayerPage"));
+const CvPage = lazy(() => import("../pages/career/CvPage"));
+const ProjectsPage = lazy(() => import("../pages/career/ProjectsPage"));
+const ProjectPage = lazy(() => import("../pages/career/ProjectPage"));
+const NotesPage = lazy(() => import("../pages/notes/NotesPage"));
+const AppearancePage = lazy(() => import("../pages/settings/AppearancePage"));
+const HelpPage = lazy(() => import("../pages/help/HelpPage"));
+const ChangelogPage = lazy(() => import("../pages/help/ChangelogPage"));
+const PrivacyPage = lazy(() => import("../pages/help/PrivacyPage"));
+const OfflinePage = lazy(() => import("../pages/help/OfflinePage"));
 const Portfolio = lazy(() => import("../pages/content/Portfolio/Portfolio"));
-const Document = lazy(() => import("../pages/content/Document/Document"));
-const Comment = lazy(() => import("../features/content/CommentBox"));
+const RealtimeTest = lazy(() => import("../features/content/RealtimeTest"));
 const PostManagement = lazy(
   () => import("../features/content/PostManagementComponent"),
 );
 const UserManagement = lazy(
   () => import("../features/system/UserManagementComponent"),
 );
+
+/** Chức năng chưa xong có trang riêng, địa chỉ lấy từ file khai báo chức năng. */
+const soonRoutes = (needsLogin: boolean) =>
+  soonPages(needsLogin).map((feature) => ({
+    path: feature.route,
+    element: <SoonPage key={feature.key} feature={feature} />,
+  }));
+
 //get token
 const routes = [
   {
@@ -52,6 +85,16 @@ const routes = [
           },
 
           { path: "tags", name: "Tags", element: <TagList /> },
+          {
+            path: "categories",
+            name: "Categories",
+            element: <CategoryManagement />,
+          },
+          {
+            path: "comments",
+            name: "Comments",
+            element: <CommentManagement />,
+          },
           { path: "series", name: "Series", element: <SeriesList /> },
           { path: "posts", name: "Posts", element: <PostManagement /> },
           { path: "users", name: "Users", element: <UserManagement /> },
@@ -61,7 +104,7 @@ const routes = [
     ],
   },
   {
-    element: <UserGuad />,
+    element: <UserGuard />,
     children: [
       {
         element: <UserLayout />,
@@ -71,9 +114,20 @@ const routes = [
             path: "posts/:slug",
             element: <PostDetail />,
           },
+          { path: "/profile", element: <Profile /> },
           { path: "/portfolio", element: <Portfolio /> },
-          { path: "/document", element: <Document /> },
-          { path: "/comment", element: <Comment /> },
+          { path: "/collections", element: <SavedPage /> },
+          { path: "/calendar", element: <CalendarPage /> },
+          { path: "/ideas", element: <IdeasPage /> },
+          { path: "/image-editor", element: <ImageEditorPage /> },
+          { path: "/player", element: <PlayerPage /> },
+          { path: "/cv", element: <CvPage /> },
+          { path: "/notes", element: <NotesPage /> },
+          { path: "/appearance", element: <AppearancePage /> },
+          { path: "/projects", element: <ProjectsPage /> },
+          { path: "/projects/:slug", element: <ProjectPage /> },
+          { path: "/comment", element: <RealtimeTest /> },
+          ...soonRoutes(true),
         ],
       },
     ],
@@ -90,6 +144,12 @@ const routes = [
         path: "home",
         element: <ContentHub />,
       },
+      { path: "roadmap", element: <Roadmap /> },
+      { path: "help", element: <HelpPage /> },
+      { path: "changelog", element: <ChangelogPage /> },
+      { path: "privacy", element: <PrivacyPage /> },
+      { path: "offline", element: <OfflinePage /> },
+      ...soonRoutes(false),
     ],
   },
   {
@@ -99,7 +159,9 @@ const routes = [
   { path: "/login", element: <LoginComponent /> },
   { path: "/register", element: <RegisterComponent /> },
 
+  { path: "/403", element: <ForbiddenPage /> },
   { path: "/404", element: <NotFoundPage /> },
+  { path: "*", element: <Navigate to="/404" replace /> },
 ];
 
 export default routes;

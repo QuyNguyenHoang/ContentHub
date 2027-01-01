@@ -1,276 +1,150 @@
-import { useState } from "react";
-import CIcon from "@coreui/icons-react";
+import { useState, type ReactNode } from "react";
+import { BsImage, BsPencil, BsTrash3 } from "react-icons/bs";
 import type { SeriesResponse } from "../../../api/content/series.api";
-import {
-  cilCloudDownload,
-  cilSpreadsheet,
-  cilPencil,
-  cilTrash,
-  cilReload,
-  cilFilter,
-  cilSwapVertical,
-} from "@coreui/icons";
+import Badge from "../../../components/admin/Badge";
+import { IconButton } from "../../../components/admin/Button";
+import DataTable from "../../../components/admin/DataTable";
+import { formatDate } from "../../../components/admin/format";
+import "./Series.css";
 
 interface Props {
   series: SeriesResponse[];
+  loading: boolean;
+  error: { text: string; onRetry: () => void } | null;
+  empty: ReactNode;
   toggleSelectItem: (id: string) => void;
   selectedIds: string[];
   onDelete: (id: string) => void;
   onEdit: (id: string) => void;
-  onCreate: () => void;
   toggleSelectAll: () => void;
-  filter: string;
-  setFilter: (value: string) => void;
+}
+
+const SORTERS = {
+  sortOrder: (a: SeriesResponse, b: SeriesResponse) =>
+    a.sortOrder - b.sortOrder,
+  name: (a: SeriesResponse, b: SeriesResponse) => a.name.localeCompare(b.name),
+  date: (a: SeriesResponse, b: SeriesResponse) =>
+    new Date(b.dateCreated).getTime() - new Date(a.dateCreated).getTime(),
+};
+
+function Thumbnail({ path }: { path: string | null }) {
+  const [broken, setBroken] = useState(false);
+  return (
+    <span className="ad-thumb">
+      {path && !broken ? (
+        <img
+          src={`${import.meta.env.VITE_API_URL}${path}`}
+          alt=""
+          onError={() => setBroken(true)}
+        />
+      ) : (
+        <BsImage aria-hidden />
+      )}
+    </span>
+  );
 }
 
 export default function SeriesTable({
   series = [],
+  loading,
+  error,
+  empty,
   toggleSelectItem,
   toggleSelectAll,
   selectedIds,
   onDelete,
   onEdit,
-  onCreate,
-  filter,
-  setFilter,
 }: Props) {
-  const [sortType, setSortType] = useState("sortOrder");
+  const [sortType, setSortType] = useState<keyof typeof SORTERS>("sortOrder");
 
-  if (series.length === 0) {
-    return <div className="text-center py-5 text-muted">No series found</div>;
-  }
+  const sortBy = (type: keyof typeof SORTERS, label: string) => ({
+    active: sortType === type,
+    label,
+    onSort: () => setSortType(type),
+  });
 
-  // PROCESS DATA
-  let processedSeries = [...series];
-
-  // SORT
-  if (sortType === "sortOrder") {
-    processedSeries.sort((a, b) => a.sortOrder - b.sortOrder);
-  }
-
-  if (sortType === "name") {
-    processedSeries.sort((a, b) => a.name.localeCompare(b.name));
-  }
-
-  if (sortType === "date") {
-    processedSeries.sort(
-      (a, b) =>
-        new Date(b.dateCreated).getTime() - new Date(a.dateCreated).getTime(),
-    );
-  }
-  const URL = import.meta.env.VITE_API_URL
   return (
-    <div className="card shadow-sm">
-      {/* HEADER */}
-      <div className="card-header bg-white border-0">
-        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <button className="btn btn-primary btn-sm" onClick={onCreate}>
-            + Create Series
-          </button>
-
-          <div className="d-flex gap-2">
-            <button
-              className="btn btn-success btn-sm"
-              title="This function will be updated soon!!"
-            >
-              Upload Excel
-              <CIcon icon={cilSpreadsheet} className="ms-1" />
-            </button>
-
-            <button
-              className="btn btn-outline-primary btn-sm"
-              title="Export Excel"
-            >
-              <CIcon icon={cilCloudDownload} />
-            </button>
-          </div>
-        </div>
-
-        {/* SORT + FILTER */}
-        <div className="d-flex justify-content-end align-items-center gap-2 pt-3">
-          <div
-            className="input-group input-group-sm"
-            style={{ width: "170px" }}
-          >
-            <span className="input-group-text">
-              <CIcon icon={cilFilter} />
-            </span>
-
-            <select
-              className="form-select"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-            >
-              <option value="all">All</option>
-              <option value="active">Active</option>
-              <option value="deleted">Deleted</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      {/* TABLE */}
-      <div className="card-body p-0">
-        <div className="table-responsive">
-          <table className="table table-sm table-hover align-middle mb-0">
-            <thead className="table-light">
-              <tr>
-                <th style={{ width: 40 }}>
-                  <input
-                    type="checkbox"
-                    checked={selectedIds.length === series.length}
-                    onChange={toggleSelectAll}
-                  />
-                </th>
-
-                <th className="text-center">
-                  Sort
-                  <CIcon
-                    icon={cilSwapVertical}
-                    size="sm"
-                    className="ms-1"
-                    title="Sort by Order number"
-                    style={{ cursor: "pointer" }}
-                    onMouseEnter={(e) =>
-                      (e.currentTarget.style.color = "#0d6efd")
-                    }
-                    onMouseLeave={(e) => (e.currentTarget.style.color = "")}
-                    onClick={() => setSortType("sortOrder")}
-                  />
-                </th>
-
-                <th>
-                  Name
-                  <CIcon
-                    icon={cilSwapVertical}
-                    size="sm"
-                    className="ms-1"
-                    title="Sort by Name (A->Z)"
-                    style={{ cursor: "pointer" }}
-                    onMouseEnter={(e) =>
-                      (e.currentTarget.style.color = "#0d6efd")
-                    }
-                    onMouseLeave={(e) => (e.currentTarget.style.color = "")}
-                    onClick={() => setSortType("name")}
-                  />
-                </th>
-
-                <th className="text-center">Thumbnail</th>
-
-                <th className="text-nowrap">
-                  Date Created
-                  <CIcon
-                    icon={cilSwapVertical}
-                    size="sm"
-                    className="ms-1"
-                    title="Sort by Date Created"
-                    style={{ cursor: "pointer" }}
-                    onMouseEnter={(e) =>
-                      (e.currentTarget.style.color = "#0d6efd")
-                    }
-                    onMouseLeave={(e) => (e.currentTarget.style.color = "")}
-                    onClick={() => setSortType("date")}
-                  />
-                </th>
-
-                <th className="text-center">Status</th>
-
-                <th className="text-center">Action</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {processedSeries.map((s) => {
-                const isChecked = selectedIds.includes(s.id);
-
-                return (
-                  <tr key={s.id}>
-                    <td>
-                      <input
-                        type="checkbox"
-                        checked={isChecked}
-                        onChange={() => toggleSelectItem(s.id)}
-                      />
-                    </td>
-
-                    <td className="text-center">{s.sortOrder}</td>
-
-                    <td className="fw-semibold text-nowrap">{s.name}</td>
-
-                    <td className="text-center">
-                      <div className="d-flex justify-content-center align-items-center gap-1">
-                        {s.thumbnail ? (
-                          <img
-                            src={`${URL}${s.thumbnail}`}
-                            alt="thumbnail"
-                            className="rounded"
-                            width="40"
-                          />
-                        ) : (
-                          <span className="text-muted small">No thumbnail</span>
-                        )}
-
-                        <CIcon
-                          icon={cilPencil}
-                          size="sm"
-                          style={{ cursor: "pointer" }}
-                          onClick={() => onEdit(s.id)}
-                        />
-                      </div>
-                    </td>
-
-                    <td className="text-nowrap">
-                      {new Date(s.dateCreated).toLocaleDateString()}
-                    </td>
-
-                    <td className="text-center">
-                      <span
-                        className={`badge ${
-                          s.isActive ? "bg-success" : "bg-danger"
-                        }`}
-                      >
-                        {s.isActive ? "Active" : "Deleted"}
-                      </span>
-                    </td>
-
-                    <td>
-                      <div className="d-flex justify-content-center gap-2">
-                        {s.isActive ? (
-                          <>
-                            <button
-                              className="btn btn-outline-warning btn-sm"
-                              onClick={() => onEdit(s.id)}
-                            >
-                              <CIcon icon={cilPencil} size="sm" />
-                            </button>
-
-                            <button
-                              className="btn btn-outline-danger btn-sm"
-                              onClick={() => {
-                                onDelete(s.id);
-                              }}
-                            >
-                              <CIcon icon={cilTrash} size="sm" />
-                            </button>
-                          </>
-                        ) : (
-                          <button className="btn btn-outline-success btn-sm">
-                            <CIcon
-                              icon={cilReload}
-                              size="sm"
-                              title="Click to RESTORE - Permanently deleted after 30 day!!!"
-                            />
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+    <DataTable
+      label="Series"
+      rows={[...series].sort(SORTERS[sortType])}
+      rowKey={(s) => s.id}
+      loading={loading}
+      error={error}
+      empty={empty}
+      selection={{
+        ids: selectedIds,
+        onToggle: toggleSelectItem,
+        onToggleAll: toggleSelectAll,
+        nameOf: (s) => s.name,
+      }}
+      columns={[
+        {
+          key: "name",
+          header: "Name",
+          primary: true,
+          sort: sortBy("name", "Sort by name, A to Z"),
+          values: (s) => ({ Name: s.name, Slug: s.slug }),
+          cell: (s) => (
+            <div className="ad-person">
+              <Thumbnail key={s.thumbnail} path={s.thumbnail} />
+              <button
+                type="button"
+                className="ad-link"
+                onClick={() => onEdit(s.id)}
+              >
+                {s.name}
+              </button>
+            </div>
+          ),
+        },
+        {
+          key: "order",
+          header: "Order",
+          sort: sortBy("sortOrder", "Sort by order number"),
+          values: (s) => ({ Order: s.sortOrder }),
+          cell: (s) => s.sortOrder,
+        },
+        {
+          key: "created",
+          header: "Created",
+          className: "is-nowrap",
+          sort: sortBy("date", "Sort by date, newest first"),
+          values: (s) => ({ Created: s.dateCreated }),
+          cell: (s) => formatDate(s.dateCreated),
+        },
+        {
+          key: "status",
+          header: "Status",
+          values: (s) => ({ Status: s.isActive ? "Active" : "Deleted" }),
+          cell: (s) =>
+            s.isActive ? (
+              <Badge tone="success">Active</Badge>
+            ) : (
+              <Badge tone="danger">Deleted</Badge>
+            ),
+        },
+        {
+          key: "actions",
+          header: "Actions",
+          className: "is-end is-nowrap",
+          cell: (s) => (
+            <div className="ad-row-actions">
+              <IconButton label="Edit series" onClick={() => onEdit(s.id)}>
+                <BsPencil />
+              </IconButton>
+              {s.isActive && (
+                <IconButton
+                  label="Delete series"
+                  tone="danger"
+                  onClick={() => onDelete(s.id)}
+                >
+                  <BsTrash3 />
+                </IconButton>
+              )}
+            </div>
+          ),
+        },
+      ]}
+    />
   );
 }

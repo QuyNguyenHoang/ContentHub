@@ -11,7 +11,8 @@ export default function PostActivityLogManagement({ postId }: Props) {
   const [postActivityLog, setPostActivityLog] = useState<
     PostActivityLogResponse[]
   >([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const loadPostActivityLog = useCallback(async () => {
     try {
@@ -19,25 +20,30 @@ export default function PostActivityLogManagement({ postId }: Props) {
       const res = await postActivityLogApi.getPostActivityLog(postId);
       const data = res.data;
       setPostActivityLog(data);
+      setLoadFailed(false);
     } catch (error) {
       console.error("Load activity log failed:", error);
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
   }, [postId]);
   useEffect(() => {
     loadPostActivityLog();
-  }, [postId]);
+  }, [loadPostActivityLog]);
 
   return (
-    <div className="container">
-      {loading ? (
-        <div className="text-center text-sm">
-          <div className="spinner-border text-success"></div>
-        </div>
-      ) : (
-        <PostActivityLogTable postActivityLog={postActivityLog} />
-      )}
-    </div>
+    <PostActivityLogTable
+      postActivityLog={postActivityLog}
+      loading={loading}
+      error={
+        loadFailed
+          ? {
+              text: "Could not load the history",
+              onRetry: loadPostActivityLog,
+            }
+          : null
+      }
+    />
   );
 }

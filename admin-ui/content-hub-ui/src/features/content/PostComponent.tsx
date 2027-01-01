@@ -1,164 +1,268 @@
-import { useEffect, useRef, useState, useCallback } from "react";
-import { postApi, type PostResponse } from "../../api/content/post.api";
-import { PostList } from "../../pages/content/PostForUserUI/PostListForUser";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
+import {
+  BsGrid,
+  BsLayoutTextWindow,
+  BsList,
+  BsListUl,
+  BsPencilSquare,
+  BsSliders,
+  BsXLg,
+} from "react-icons/bs";
+import Button from "../../components/admin/Button";
+import PageHeader from "../../components/admin/PageHeader";
+import useToast from "../../components/common/useToast";
+import EmptyState from "../../components/ui/EmptyState";
 import { PostComposer } from "../../pages/content/PostForUserUI/PostComposer";
-import { PostSideBar } from "../../pages/content/PostForUserUI/PostSideBar";
-import wallCode from "../../assets/images/home/wall-code.webp";
-import wallNotes from "../../assets/images/home/wall-notes.webp";
-import wallPair from "../../assets/images/home/wall-pair.webp";
+import PostCard from "../posts/PostCard";
+import PostFilterPanel from "../posts/PostFilterPanel";
+import PostSearch from "../posts/PostSearch";
+import {
+  activeFilters,
+  applyFilters,
+  listOptions,
+  needsAllPosts,
+  readFilters,
+  SORTS,
+  toPostItem,
+  VIEWS,
+  type PostFilters,
+  type View,
+} from "../posts/postFilters";
+import usePostFeed, { MAX_POSTS } from "../posts/usePostFeed";
 import "./PostComponent.css";
 
+const VIEW_ICONS = {
+  list: BsListUl,
+  grid: BsGrid,
+  magazine: BsLayoutTextWindow,
+  compact: BsList,
+};
+
 export default function PostPage() {
-  const [postByViewCount, setPostByViewCount] = useState<PostResponse[]>([]);
-  const [posts, setPosts] = useState<PostResponse[]>([]);
-  const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(false);
-  const [hasMore, setHasMore] = useState(true);
+  const [params, setParams] = useSearchParams();
+  const filters = useMemo(() => readFilters(params), [params]);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const { posts, hasMore, state, loadMore, gathering } = usePostFeed(
+    needsAllPosts(filters),
+  );
+  const { notify, toast } = useToast();
+  const end = useRef<HTMLDivElement>(null);
 
-  const loadMoreRef = useRef<HTMLDivElement | null>(null);
-  const hasFetched = useRef(false);
-
-  const pageSize = 5;
-  const keyword = "";
-  const filter = "";
-  const isAdmin = true;
-
-  const loadPostByViewCount = async () => {
-    try {
-      setLoading(true);
-      const res = await postApi.getPostByViewCount();
-      setPostByViewCount(res.data);
-    } catch (error) {
-      console.log(error, "Load post by view count Faild");
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Vừa gửi bài từ trang soạn: báo một lần rồi xóa để tải lại trang không báo nữa
+  const sent = (useLocation().state as { sent?: string } | null)?.sent;
   useEffect(() => {
-    loadPostByViewCount();
-  }, []);
-  //Fetch API chuẩn (không stale state)
-  const fetchPosts = useCallback(async () => {
-    if (loading || !hasMore) return;
+    if (!sent) return;
+    notify(`Đã gửi "${sent}". Bài sẽ hiện khi được duyệt`);
+    window.history.replaceState(null, "");
+  }, [sent, notify]);
 
-    setLoading(true);
+  const items = useMemo(() => posts.map(toPostItem), [posts]);
+  const shown = useMemo(() => applyFilters(items, filters), [items, filters]);
+  const options = useMemo(
+    () => ({
+      categories: listOptions(items.map(({ category }) => category)),
+      tags: listOptions(items.flatMap(({ tags }) => tags)),
+      authors: listOptions(items.map(({ post }) => post.authorName)),
+    }),
+    [items],
+  );
+  const chips = activeFilters(filters);
+  const limited = hasMore && posts.length >= MAX_POSTS;
+  const failed = state === "error";
 
-    try {
-      const res = await postApi.getPost(
-        keyword,
-        filter,
-        page,
-        pageSize,
-        isAdmin,
-      );
-      const newPosts = res.data.results || [];
-
-      // merge + remove duplicate
-      setPosts((prev) => {
-        const merged = [...prev, ...newPosts];
-        return merged.filter(
-          (item, index, self) =>
-            index === self.findIndex((p) => p.id === item.id),
-        );
-      });
-
-      // check còn dữ liệu không
-      if (newPosts.length < pageSize) {
-        setHasMore(false);
-      } else {
-        setPage((prev) => prev + 1);
-      }
-    } catch (err) {
-      console.error("Fetch posts error:", err);
-    } finally {
-      setLoading(false);
-    }
-  }, [page, loading, hasMore]);
-  //Series List
-
-  useEffect(() => {
-    if (hasFetched.current) return;
-    hasFetched.current = true;
-
-    fetchPosts();
-  }, [fetchPosts]);
-
-  // Infinite scroll chuẩn
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const first = entries[0];
-
-        if (first.isIntersecting && !loading && hasMore) {
-          fetchPosts();
-        }
+  const change = (part: Partial<PostFilters>) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        for (const [key, value] of Object.entries(part))
+          if (value) next.set(key, value);
+          else next.delete(key);
+        return next;
       },
-      {
-        rootMargin: "200px",
-      },
+      { replace: true },
     );
+  // Kiểu xem và cách sắp xếp không phải điều kiện lọc nên vẫn giữ
+  const clear = () =>
+    change({
+      q: "",
+      category: "",
+      tag: "",
+      author: "",
+      from: "",
+      to: "",
+      length: "",
+    });
 
-    const el = loadMoreRef.current;
-    if (el) observer.observe(el);
-
-    return () => {
-      if (el) observer.unobserve(el);
-      observer.disconnect();
-    };
-  }, [fetchPosts, loading, hasMore]);
+  // Cuộn gần tới cuối thì tải thêm
+  const canScroll = hasMore && state === "ready" && !gathering && !limited;
+  useEffect(() => {
+    if (!canScroll || !end.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => entry.isIntersecting && void loadMore(),
+      { rootMargin: "400px" },
+    );
+    observer.observe(end.current);
+    return () => observer.disconnect();
+  }, [canScroll, loadMore]);
 
   return (
-    <div className="posts-page">
-      <header className="posts-header">
-        <div className="container">
-          <h1>What people are writing</h1>
-          <p>
-            Lessons, bugs and ideas from everyone on Content Hub. Read one, or
-            share your own.
-          </p>
-        </div>
-        <div className="posts-header-photos" aria-hidden="true">
-          <img src={wallNotes} alt="" />
-          <img src={wallCode} alt="" />
-          <img src={wallPair} alt="" />
-        </div>
-      </header>
+    <div className="ux-page ad-page pl-page">
+      <PageHeader
+        title="Bài viết"
+        description="Kinh nghiệm, lỗi đã gặp và ý tưởng của mọi người."
+      >
+        <Link to="/new" className="ad-btn is-primary">
+          <BsPencilSquare aria-hidden /> Viết bài
+        </Link>
+      </PageHeader>
 
-      <div className="posts-body container">
-        <div className="row g-4 g-xl-5">
-          {/* LEFT CONTENT */}
-          <div className="col-12 col-lg-8">
-            <PostComposer />
-            <PostList posts={posts} />
-            {loading && posts.length === 0 && (
-              <div aria-hidden="true">
-                {[1, 2].map((item) => (
-                  <div className="posts-skeleton placeholder-glow" key={item}>
-                    <span className="placeholder col-4" />
-                    <span className="placeholder placeholder-lg col-9" />
-                    <span className="placeholder col-12" />
-                    <span className="posts-skeleton-cover placeholder col-12" />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-          <div className="col-lg-4">
-            {/* RIGHT SIDEBAR */}
-            <PostSideBar posts={posts} postByViewCount={postByViewCount} />
-          </div>
-        </div>
+      <PostComposer />
 
-        {/* LOAD MORE */}
-        <div ref={loadMoreRef} className="text-center my-4">
-          {loading && (
-            <div className="spinner-border text-primary" role="status">
-              <span className="visually-hidden">Loading posts</span>
-            </div>
-          )}
-          {!hasMore && <p className="posts-end">No more posts</p>}
+      <div className="pl-bar">
+        <PostSearch value={filters.q} onSearch={(q) => change({ q })} />
+        <Button
+          icon={<BsSliders aria-hidden />}
+          aria-expanded={panelOpen}
+          aria-controls="post-filters"
+          onClick={() => setPanelOpen((open) => !open)}
+        >
+          Bộ lọc
+        </Button>
+        <select
+          className="ad-input"
+          aria-label="Sắp xếp"
+          value={filters.sort}
+          onChange={(event) =>
+            change({ sort: event.target.value as PostFilters["sort"] })
+          }
+        >
+          {Object.entries(SORTS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <div className="pl-views" role="group" aria-label="Kiểu xem">
+          {(Object.keys(VIEWS) as View[]).map((view) => {
+            const Icon = VIEW_ICONS[view];
+            return (
+              <button
+                key={view}
+                type="button"
+                aria-pressed={filters.view === view}
+                aria-label={VIEWS[view]}
+                title={VIEWS[view]}
+                onClick={() => change({ view })}
+              >
+                <Icon aria-hidden />
+              </button>
+            );
+          })}
         </div>
       </div>
+
+      {panelOpen && (
+        <PostFilterPanel
+          filters={filters}
+          options={options}
+          search={params.toString()}
+          canSave={chips.length > 0}
+          onChange={change}
+          onApply={(search) => setParams(search, { replace: true })}
+        />
+      )}
+
+      {chips.length > 0 && (
+        <div className="pl-chips">
+          {chips.map(({ key, label }) => (
+            <button
+              key={key}
+              type="button"
+              aria-label={`Bỏ ${label}`}
+              onClick={() => change({ [key]: "" })}
+            >
+              {label} <BsXLg aria-hidden />
+            </button>
+          ))}
+          <Button variant="ghost" onClick={clear}>
+            Xóa tất cả
+          </Button>
+        </div>
+      )}
+
+      <p className="pl-count" role="status">
+        {gathering
+          ? `Đang tìm, đã xem ${posts.length} bài...`
+          : chips.length > 0 && state !== "loading"
+            ? `Có ${shown.length} bài phù hợp${limited ? ` trong ${posts.length} bài mới nhất` : ""}`
+            : ""}
+      </p>
+
+      {shown.length > 0 && (
+        <div className={`pl-items is-${filters.view}`}>
+          {shown.map((item) => (
+            <PostCard
+              key={item.post.id}
+              item={item}
+              query={filters.q}
+              onTag={(tag) => change({ tag })}
+              onSaved={notify}
+            />
+          ))}
+        </div>
+      )}
+
+      {shown.length === 0 && !failed && (state === "loading" || gathering) && (
+        <div className={`pl-items is-${filters.view}`} aria-hidden>
+          {[1, 2, 3].map((item) => (
+            <div key={item} className="ad-card pl-skeleton" />
+          ))}
+        </div>
+      )}
+
+      {failed && (
+        <section className="ad-card">
+          <EmptyState
+            title="Chưa tải được bài viết"
+            hint="Kiểm tra kết nối rồi thử lại."
+          >
+            <Button onClick={() => void loadMore()}>Thử lại</Button>
+          </EmptyState>
+        </section>
+      )}
+
+      {shown.length === 0 && state === "ready" && !gathering && (
+        <section className="ad-card">
+          {chips.length > 0 ? (
+            <EmptyState
+              title="Không có bài nào khớp"
+              hint="Thử từ khóa khác hoặc bỏ bớt điều kiện lọc."
+            >
+              <Button onClick={clear}>Xóa bộ lọc</Button>
+            </EmptyState>
+          ) : (
+            <EmptyState
+              title="Chưa có bài viết nào"
+              hint="Bạn có thể là người viết bài đầu tiên."
+            >
+              <Link to="/new" className="ad-btn is-primary">
+                Viết bài
+              </Link>
+            </EmptyState>
+          )}
+        </section>
+      )}
+
+      <div ref={end} className="pl-end">
+        {hasMore && shown.length > 0 && !failed && !gathering && (
+          <Button loading={state === "loading"} onClick={() => void loadMore()}>
+            Tải thêm bài
+          </Button>
+        )}
+        {!hasMore && shown.length > 0 && <p>Đã hết bài</p>}
+      </div>
+      {toast}
     </div>
   );
 }

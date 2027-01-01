@@ -1,4 +1,4 @@
-import axiosClient from "../../config/axios";
+import axiosClient from "../../config/axiosClient";
 
 const followApi = {
   follow: (followingId: string) => {

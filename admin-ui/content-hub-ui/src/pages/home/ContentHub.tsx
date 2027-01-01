@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { Accordion, Col, Container, Row } from "react-bootstrap";
 import {
   BsArrowRight,
@@ -12,6 +12,7 @@ import {
   BsPauseFill,
   BsPersonPlus,
   BsPlayFill,
+  BsSliders,
   BsTextCenter,
   BsTypeBold,
   BsTypeItalic,
@@ -38,7 +39,11 @@ import topicDevops from "../../assets/images/home/topic-devops.webp";
 import topicCloud from "../../assets/images/home/topic-cloud.webp";
 import topicAi from "../../assets/images/home/topic-ai.webp";
 import writeImage from "../../assets/images/home/write.webp";
+import { useLocalStore } from "../../services/localStore";
+import HomeBlocksDialog from "./HomeBlocksDialog";
+import { homeStore, type HomeBlockKey } from "./homeBlocks";
 import type { RootState } from "../../components/layouts/store/store";
+import WelcomeGuide from "./WelcomeGuide";
 import "./ContentHub.css";
 
 /* ---------- Nội dung tĩnh ---------- */
@@ -648,6 +653,8 @@ export default function ContentHub() {
   const [attempt, setAttempt] = useState(0);
   const [series, setSeries] = useState<SeriesResponse[]>([]);
   const [tags, setTags] = useState<TagResponse[]>([]);
+  const layout = useLocalStore(homeStore);
+  const [customizing, setCustomizing] = useState(false);
 
   useEffect(() => {
     const previousTitle = document.title;
@@ -701,39 +708,8 @@ export default function ContentHub() {
   const writeLink = user ? "/new" : "/register";
   const writeLabel = user ? "Viết bài mới" : "Tạo tài khoản";
 
-  return (
-    <div className="ch-home" lang="vi">
-      <div className="ch-progress" aria-hidden="true" />
-      <section className="ch-hero">
-        <Container>
-          <div className="ch-hero-body">
-            <h1>
-              Chuyện&nbsp;nghề, viết bởi <mark>người làm nghề</mark>
-            </h1>
-            <p className="ch-hero-text">
-              Content Hub là nơi anh em lập trình ghi lại những gì mình học
-              được: một lỗi khó, một cách làm hay, hay vài kinh nghiệm sau mỗi
-              dự án.
-            </p>
-            <div className="d-flex flex-wrap gap-3">
-              <Link to="/posts" className="ch-btn ch-btn-primary">
-                Đọc bài viết
-              </Link>
-              <Link to={writeLink} className="ch-btn ch-btn-ghost">
-                {writeLabel}
-              </Link>
-            </div>
-            {!user && (
-              <p className="ch-hero-note">
-                Đã có tài khoản? <Link to="/login">Đăng nhập</Link> để đọc toàn
-                bộ bài viết.
-              </p>
-            )}
-          </div>
-        </Container>
-        <PhotoWall post={posts[0]} />
-      </section>
-
+  const blocks: Record<HomeBlockKey, ReactNode> = {
+    popular: (
       <section className="ch-section" aria-labelledby="ch-popular">
         <Container>
           <div className="ch-heading ch-heading-split">
@@ -777,11 +753,10 @@ export default function ContentHub() {
           )}
         </Container>
       </section>
-
-      {preview && <Preview post={preview} />}
-
-      {series.length > 0 && <SeriesList series={series} />}
-
+    ),
+    preview: preview && <Preview post={preview} />,
+    series: series.length > 0 && <SeriesList series={series} />,
+    topics: (
       <section className="ch-section ch-tint" aria-labelledby="ch-topics">
         <Container>
           <div className="ch-heading">
@@ -815,7 +790,8 @@ export default function ContentHub() {
           )}
         </Container>
       </section>
-
+    ),
+    features: (
       <section className="ch-section ch-dark" aria-labelledby="ch-features">
         <Container>
           <div className="ch-heading">
@@ -825,7 +801,8 @@ export default function ContentHub() {
           <Features />
         </Container>
       </section>
-
+    ),
+    faq: (
       <section className="ch-section" aria-labelledby="ch-faq">
         <Container>
           <Row className="gx-4 gx-xl-5 gy-4">
@@ -875,6 +852,66 @@ export default function ContentHub() {
           </div>
         </Container>
       </section>
+    ),
+  };
+
+  return (
+    <div className="ch-home" lang="vi">
+      <div className="ch-progress" aria-hidden="true" />
+      {user && <WelcomeGuide />}
+      <section className="ch-hero">
+        <Container>
+          <div className="ch-hero-body">
+            <h1>
+              Chuyện&nbsp;nghề, viết bởi <mark>người làm nghề</mark>
+            </h1>
+            <p className="ch-hero-text">
+              Content Hub là nơi anh em lập trình ghi lại những gì mình học
+              được: một lỗi khó, một cách làm hay, hay vài kinh nghiệm sau mỗi
+              dự án.
+            </p>
+            <div className="d-flex flex-wrap gap-3">
+              <Link to="/posts" className="ch-btn ch-btn-primary">
+                Đọc bài viết
+              </Link>
+              <Link to={writeLink} className="ch-btn ch-btn-ghost">
+                {writeLabel}
+              </Link>
+            </div>
+            {!user && (
+              <p className="ch-hero-note">
+                Đã có tài khoản? <Link to="/login">Đăng nhập</Link> để đọc toàn
+                bộ bài viết.
+              </p>
+            )}
+            {user && (
+              <button
+                type="button"
+                className="ch-customize"
+                onClick={() => setCustomizing(true)}
+              >
+                <BsSliders aria-hidden="true" /> Sắp xếp trang chủ
+              </button>
+            )}
+          </div>
+        </Container>
+        <PhotoWall post={posts[0]} />
+      </section>
+
+      {layout
+        .filter(({ visible }) => visible)
+        .map(({ key, compact }) =>
+          compact ? (
+            <div key={key} className="is-compact">
+              {blocks[key]}
+            </div>
+          ) : (
+            <Fragment key={key}>{blocks[key]}</Fragment>
+          ),
+        )}
+      {customizing && (
+        <HomeBlocksDialog onClose={() => setCustomizing(false)} />
+      )}
     </div>
   );
 }

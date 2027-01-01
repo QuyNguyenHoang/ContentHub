@@ -1,5 +1,6 @@
 import type { AxiosProgressEvent } from "axios";
-import axiosClient from "../../config/axios";
+import axiosClient from "../../config/axiosClient";
+import { withSession } from "../auth/withSession";
 
 export type SkillLevel = "Beginner" | "Intermediate" | "Advanced" | "Expert";
 
@@ -68,10 +69,10 @@ export interface PortfolioResponse extends PortfolioRequest {
 const BASE = "/api/portfolio/me";
 
 export const portfolioApi = {
-  get: () => axiosClient.get<PortfolioResponse>(BASE),
+  get: () => withSession(() => axiosClient.get<PortfolioResponse>(BASE)),
 
   save: (data: PortfolioRequest) =>
-    axiosClient.put<PortfolioResponse>(BASE, data),
+    withSession(() => axiosClient.put<PortfolioResponse>(BASE, data)),
 
   uploadCv: (
     file: File,
@@ -79,20 +80,29 @@ export const portfolioApi = {
   ) => {
     const form = new FormData();
     form.append("file", file);
-    return axiosClient.post<PortfolioCv>(`${BASE}/cvs`, form, {
-      headers: { "Content-Type": "multipart/form-data" },
-      timeout: 180000, // mạng chậm vẫn đủ thời gian gửi 5 MB
-      onUploadProgress,
-    });
+    return withSession(() =>
+      axiosClient.post<PortfolioCv>(`${BASE}/cvs`, form, {
+        headers: { "Content-Type": "multipart/form-data" },
+        timeout: 180000, // mạng chậm vẫn đủ thời gian gửi 5 MB
+        onUploadProgress,
+      }),
+    );
   },
 
   getCvFile: (id: string) =>
-    axiosClient.get<Blob>(`${BASE}/cvs/${id}/file`, { responseType: "blob" }),
+    withSession(() =>
+      axiosClient.get<Blob>(`${BASE}/cvs/${id}/file`, {
+        responseType: "blob",
+        timeout: 180000,
+      }),
+    ),
 
   renameCv: (id: string, name: string) =>
-    axiosClient.put(`${BASE}/cvs/${id}/name`, { name }),
+    withSession(() => axiosClient.put(`${BASE}/cvs/${id}/name`, { name })),
 
-  setPrimaryCv: (id: string) => axiosClient.put(`${BASE}/cvs/${id}/primary`),
+  setPrimaryCv: (id: string) =>
+    withSession(() => axiosClient.put(`${BASE}/cvs/${id}/primary`)),
 
-  deleteCv: (id: string) => axiosClient.delete(`${BASE}/cvs/${id}`),
+  deleteCv: (id: string) =>
+    withSession(() => axiosClient.delete(`${BASE}/cvs/${id}`)),
 };

@@ -1,3 +1,6 @@
+import { BsSearch } from "react-icons/bs";
+import Button from "../admin/Button";
+
 interface SearchBoxProps {
   placeholder?: string;
   keyword: string;
@@ -12,28 +15,26 @@ export default function SearchBox({
   loadData,
 }: SearchBoxProps) {
   return (
-    <div className="row g-2 mb-3">
-      <div className="col-12 col-md-4">
+    <form
+      className="ad-search"
+      role="search"
+      onSubmit={(event) => {
+        event.preventDefault();
+        loadData();
+      }}
+    >
+      <label>
+        <span className="ad-sr">{placeholder}</span>
+        <BsSearch aria-hidden />
         <input
-          type="text"
-          className="form-control"
+          type="search"
+          className="ad-input"
           placeholder={placeholder}
           value={keyword}
-          onChange={(e) =>
-            onChangeKeyword(e.target.value)
-          }
+          onChange={(event) => onChangeKeyword(event.target.value)}
         />
-      </div>
-
-      <div className="col-6 col-md-auto">
-        <button
-        type="button"
-          className="btn btn-primary w-100"
-          onClick={loadData}
-        >
-          Search
-        </button>
-      </div>
-    </div>
+      </label>
+      <Button type="submit">Search</Button>
+    </form>
   );
 }

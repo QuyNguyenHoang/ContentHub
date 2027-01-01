@@ -525,7 +525,7 @@ export default function AppHeaderUser() {
                 <li>
                   <Link
                     className="d-flex align-items-center gap-2 text-dark text-decoration-none py-1"
-                    to=""
+                    to="/profile"
                   >
                     Tài khoản
                   </Link>
@@ -543,7 +543,7 @@ export default function AppHeaderUser() {
                 <li>
                   <Link
                     className="d-flex align-items-center gap-2 text-dark text-decoration-none py-1"
-                    to=""
+                    to="/document"
                   >
                     Tài liệu của tôi
                   </Link>

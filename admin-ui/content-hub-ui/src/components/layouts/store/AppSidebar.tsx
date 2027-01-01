@@ -1,86 +1,101 @@
-import React from 'react'
-import { useSelector, useDispatch } from 'react-redux'
-import {
-  CCloseButton,
-  CSidebar,
-  CSidebarBrand,
-  CSidebarFooter,
-  CSidebarHeader,
-  CSidebarToggler,
-} from '@coreui/react'
-import { AppSidebarNav } from './AppSidebarNav'
-import navigation from './nav'
-import { Link } from 'react-router-dom'
-import './AppSidebar.css'
+import { memo, useEffect, useRef, useState } from "react";
+import { Link, NavLink } from "react-router-dom";
+import { BsBoxArrowUpRight, BsXLg } from "react-icons/bs";
+import { IconButton } from "../../admin/Button";
+import navigation, { type NavItem } from "./nav";
 
-// Cùng logo với trang người dùng, nằm trong thư mục public
-const logo = '/learning.png'
-
-interface RootState {
-  sidebarShow: boolean
-  sidebarUnfoldable: boolean
+interface Props {
+  collapsed: boolean;
+  open: boolean;
+  onClose: () => void;
 }
 
-const AppSidebar: React.FC = () => {
-  const dispatch = useDispatch()
-  const sidebarShow = useSelector((state: RootState) => state.sidebarShow)
-  const unfoldable = useSelector((state: RootState) => state.sidebarUnfoldable)
+const SITE_LINK: NavItem = {
+  name: "View site",
+  to: "/",
+  icon: <BsBoxArrowUpRight />,
+  description: "",
+  exact: true,
+};
+
+const AppSidebar = ({ collapsed, open, onClose }: Props) => {
+  const sidebar = useRef<HTMLElement>(null);
+  const [tip, setTip] = useState<{ text: string; top: number } | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.activeElement as HTMLElement | null;
+    sidebar.current
+      ?.querySelector<HTMLElement>(".ad-side-close button")
+      ?.focus();
+    return () => previous?.focus();
+  }, [open]);
+
+  const showTip = (text: string, element: HTMLElement) => {
+    if (!collapsed) return;
+    const { top, height } = element.getBoundingClientRect();
+    setTip({ text, top: top + height / 2 });
+  };
+
+  const link = (item: NavItem) => (
+    <li key={item.to}>
+      <NavLink
+        to={item.to}
+        end={item.exact}
+        onClick={() => {
+          setTip(null);
+          onClose();
+        }}
+        onMouseEnter={(event) => showTip(item.name, event.currentTarget)}
+        onMouseLeave={() => setTip(null)}
+        onFocus={(event) => showTip(item.name, event.currentTarget)}
+        onBlur={() => setTip(null)}
+      >
+        {item.icon}
+        <span>{item.name}</span>
+      </NavLink>
+    </li>
+  );
 
   return (
-    <CSidebar
-      position="fixed"
-      colorScheme="dark"
-      className="admin-sidebar"
-      visible={sidebarShow}
-      unfoldable={unfoldable}
-      onVisibleChange={(visible) =>
-        dispatch({ type: 'set', sidebarShow: visible })
-      }
-    >
-      <CSidebarHeader>
-
-        {/* ✅ KHÔNG bọc <Link> bên trong nữa → tránh <a> lồng <a> */}
-        <CSidebarBrand as={Link} to="/">
-          <span className="sidebar-brand-full">
-            <img src={logo} width={40} height={40} alt="" />
+    <>
+      {open && <div className="ad-backdrop" onClick={onClose} />}
+      <aside ref={sidebar} className={`ad-sidebar ${open ? "is-open" : ""}`}>
+        <div className="ad-side-head">
+          <Link className="ad-brand" to="/admin" onClick={onClose}>
+            <img src="/learning.png" alt="" />
             <span>
-              Content Hub
+              ContentHub
               <small>Admin</small>
             </span>
+          </Link>
+          <span className="ad-side-close">
+            <IconButton label="Close menu" onClick={onClose}>
+              <BsXLg />
+            </IconButton>
           </span>
-          <img
-            src={logo}
-            className="sidebar-brand-narrow"
-            width={40}
-            height={40}
-            alt="Content Hub"
-          />
-        </CSidebarBrand>
+        </div>
 
-        <CCloseButton
-          className="d-lg-none"
-          dark
-          onClick={() =>
-            dispatch({ type: 'set', sidebarShow: false })
-          }
-        />
-      </CSidebarHeader>
+        <nav className="ad-nav" aria-label="Admin">
+          {navigation.map((group) => (
+            <div key={group.title}>
+              <h2>{group.title}</h2>
+              <ul>{group.items.map(link)}</ul>
+            </div>
+          ))}
+        </nav>
 
-      <AppSidebarNav items={navigation} />
+        <div className="ad-nav is-foot">
+          <ul>{link(SITE_LINK)}</ul>
+        </div>
+      </aside>
+      {collapsed && tip && (
+        <div className="ad-tip" style={{ top: tip.top }} aria-hidden>
+          {tip.text}
+        </div>
+      )}
+    </>
+  );
+};
 
-      <CSidebarFooter className="d-none d-lg-flex">
-        <CSidebarToggler
-          aria-label="Collapse sidebar"
-          onClick={() =>
-            dispatch({
-              type: 'set',
-              sidebarUnfoldable: !unfoldable,
-            })
-          }
-        />
-      </CSidebarFooter>
-    </CSidebar>
-  )
-}
-
-export default React.memo(AppSidebar)
+export default memo(AppSidebar);

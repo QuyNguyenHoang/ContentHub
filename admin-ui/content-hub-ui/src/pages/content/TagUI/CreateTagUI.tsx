@@ -1,4 +1,7 @@
 import { useState } from "react";
+import Button from "../../../components/admin/Button";
+import Field from "../../../components/admin/Field";
+import Modal from "../../../components/admin/Modal";
 
 interface Props {
   visible: boolean;
@@ -50,65 +53,55 @@ export default function TagCreateDrawer({
     }
   };
 
+  if (!visible) return null;
+
   return (
-    <>
-      {visible && <div className="offcanvas-backdrop fade show"></div>}
-
-      <div
-        className={`offcanvas offcanvas-end ${visible ? "show" : ""} col-12 col-sm-6 col-lg-3`}
-        style={{ visibility: visible ? "visible" : "hidden" }}
-      >
-        <div className="offcanvas-header border-bottom">
-          <h5 className="offcanvas-title">
-            {selectedId ? "Edit Tag" : "Create Tag"}
-          </h5>
-
-          <button
-            className="btn-close"
-            onClick={handleClose}
-            disabled={loading}
-          />
-        </div>
-
-        <div className="offcanvas-body">
-          <div className="mb-3 mb-md-4">
-            <label className="form-label">Tag Name</label>
-
+    <Modal
+      kind="drawer"
+      title={selectedId ? "Edit tag" : "New tag"}
+      busy={loading}
+      onClose={handleClose}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void handleSubmit();
+      }}
+      footer={
+        <>
+          <Button onClick={handleClose} disabled={loading}>
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            variant="primary"
+            loading={loading}
+            disabled={!name}
+          >
+            {loading ? "Saving..." : selectedId ? "Save changes" : "Create tag"}
+          </Button>
+        </>
+      }
+    >
+      <div className="ad-form">
+        <Field label="Name" required>
+          {(id) => (
             <input
-              autoFocus
-              type="text"
-              className="form-control"
-              placeholder="Enter tag name"
+              id={id}
+              data-autofocus
+              className="ad-input"
+              required
               value={name}
               disabled={loading}
               onChange={(e) => setName(e.target.value)}
             />
-          </div>
-
-          <div className="mb-4">
-            <label className="form-label">Slug</label>
-
-            <input
-              type="text"
-              className="form-control bg-light"
-              value={slug}
-              readOnly
-            />
-          </div>
-
-          <button
-            className="btn btn-primary w-100 py-2"
-            disabled={!name || loading}
-            onClick={handleSubmit}
-          >
-            {loading && (
-              <span className="spinner-border spinner-border-sm me-2"></span>
-            )}
-
-            {loading ? "Saving..." : selectedId ? "Update Tag" : "Create Tag"}
-          </button>
-        </div>
+          )}
+        </Field>
+        <Field
+          label="Slug"
+          hint="The part used in the web address, made from the name."
+        >
+          {(id) => <input id={id} className="ad-input" value={slug} readOnly />}
+        </Field>
       </div>
-    </>
+    </Modal>
   );
 }

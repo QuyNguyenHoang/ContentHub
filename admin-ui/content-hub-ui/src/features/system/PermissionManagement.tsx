@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { roleApi, type PermissionDto } from "../../api/system/role.api";
 import Permission from "../../pages/system/Role/Permissions";
+import { readError } from "../../components/common/readError";
 import Toast from "../../components/common/Toast";
 import { useParams } from "react-router-dom";
+import PageHeader from "../../components/admin/PageHeader";
 
 export default function PermissionManagement() {
   const { roleId } = useParams();
@@ -16,64 +18,59 @@ export default function PermissionManagement() {
     setAlertColor(color);
     setShowToast(true);
   };
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   //Permission
   const [permissions, setPermissions] = useState<PermissionDto | null>(null);
-  const loadPermissions = async () => {
+  const loadPermissions = useCallback(async () => {
     try {
       setLoading(true);
       if (!roleId) return;
       const res = await roleApi.getPermissions(roleId);
       setPermissions(res.data);
-    } catch (error: any) {
-      console.log(error.response?.data);
-      showAlert("Load permisson failed", "danger");
+    } catch (error) {
+      console.error("Load permissions failed:", error);
+      showAlert("Could not load permissions", "danger");
     } finally {
       setLoading(false);
     }
-  };
+  }, [roleId]);
   useEffect(() => {
     loadPermissions();
-  }, [roleId]);
+  }, [loadPermissions]);
   //Save change
   const savePermissions = async () => {
     if (!permissions) return;
     try {
       await roleApi.savePermissions(permissions);
-      showAlert("Update permission success", "success");
-    } 
-    catch(error:any)
-    {
-      console.log(error.reponse?.data,"Save faild");
-      showAlert(error.response?.data ?? "Save faild","danger")
+      showAlert("Permissions saved", "success");
+    } catch (error) {
+      console.error("Save permissions failed:", error);
+      showAlert(readError(error, "Could not save permissions"), "danger");
     }
   };
   return (
-    <>
-      <div className="container d-flex flex-column min-vh-100">
-        <h4 className="text-center fw-bold">Permission Management</h4>
-        <h5 className="fw-bold mb-3">
-          Role Permissions - {" "}
-          <span className="text-primary">
-            {permissions?.roleName ?? "Unknown Role"}
-          </span>
-        </h5>
-        {/* Toast */}
-        <Toast
-          showToast={showToast}
-          message={message}
-          alertColor={alertColor}
-          onClose={() => setShowToast(false)}
-        />
-
-        {/* Permission */}
-        <Permission
-          loading={loading}
-          permissions={permissions}
-          setPermissions={setPermissions}
-          savePermissions={savePermissions}
-        />
-      </div>
-    </>
+    <div className="ad-page">
+      <PageHeader
+        title={
+          permissions?.roleName
+            ? `Permissions for ${permissions.roleName}`
+            : "Permissions"
+        }
+        description="Tick what people with this role are allowed to do, then save."
+      />
+      <Permission
+        loading={loading}
+        onRetry={loadPermissions}
+        permissions={permissions}
+        setPermissions={setPermissions}
+        savePermissions={savePermissions}
+      />
+      <Toast
+        showToast={showToast}
+        message={message}
+        alertColor={alertColor}
+        onClose={() => setShowToast(false)}
+      />
+    </div>
   );
 }

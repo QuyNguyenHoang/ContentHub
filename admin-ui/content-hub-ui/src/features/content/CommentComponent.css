@@ -1,6 +1,6 @@
 .comments {
-  color: #0c1829;
-  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  color: light-dark(#0c1829, #f1f5f9);
+  font-family: var(--ad-font, "Be Vietnam Pro", system-ui, sans-serif);
 
   & h2 {
     margin: 0;
@@ -15,10 +15,10 @@
   }
 
   & .btn-light {
-    background: #eef3f9;
+    background: light-dark(#eef3f9, #1b2740);
 
     &:hover {
-      background: #dfe8f3;
+      background: light-dark(#dfe8f3, #26344f);
     }
   }
 
@@ -28,12 +28,12 @@
 
   & textarea {
     padding: 0.85rem 1.1rem;
-    border-color: #cbd7e6;
+    border-color: light-dark(#cbd7e6, #3b4c6b);
     border-radius: 14px;
   }
 
   & .dropdown-menu {
-    border-color: #dbe3ed;
+    border-color: light-dark(#dbe3ed, #26344f);
     border-radius: 14px;
     font-size: 0.95rem;
   }
@@ -44,7 +44,7 @@
   gap: 0.5rem;
   align-items: center;
   flex: none;
-  border: 1px solid #dbe3ed !important;
+  border: 1px solid light-dark(#dbe3ed, #26344f) !important;
   white-space: nowrap;
 }
 
@@ -53,8 +53,8 @@
   padding: 0.8rem 1.25rem;
   border: 1px solid transparent;
   border-radius: 99px;
-  background: #eef3f9;
-  color: #4d5c70;
+  background: light-dark(#eef3f9, #1b2740);
+  color: light-dark(#4d5c70, #9fb0c8);
   text-align: left;
   transition: border-color 0.2s;
 
@@ -65,6 +65,159 @@
 
 .comments-end {
   margin: 1.5rem 0 0;
-  color: #4d5c70;
+  color: light-dark(#4d5c70, #9fb0c8);
   text-align: center;
+}
+
+.cm-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin-bottom: 1.25rem;
+
+  & > span {
+    display: inline-flex;
+    gap: 0.45rem;
+    align-items: center;
+    color: light-dark(#4d5c70, #9fb0c8);
+    font-size: 0.875rem;
+  }
+
+  & > select.ad-input {
+    width: auto;
+    margin-left: auto;
+  }
+}
+
+.cm-form {
+  display: grid;
+  gap: 0.6rem;
+
+  .comment-body > & {
+    margin-top: 0.6rem;
+  }
+
+  & textarea {
+    display: block;
+    width: 100%;
+    border: 1px solid light-dark(#cbd7e6, #3b4c6b);
+    background: light-dark(#fff, #121b2e);
+    color: light-dark(#0c1829, #f1f5f9);
+    resize: vertical;
+    field-sizing: content;
+  }
+
+  & p {
+    margin: 0;
+    color: light-dark(#b42318, #fca5a5);
+    font-weight: 500;
+    font-size: 0.9rem;
+  }
+
+  & footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  & small {
+    flex: 1;
+    min-width: 8rem;
+    color: light-dark(#4d5c70, #9fb0c8);
+    font-size: 0.825rem;
+  }
+
+  & .ad-menu-pop {
+    right: auto;
+    left: 0;
+  }
+}
+
+.cm-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+
+  & button {
+    padding: 0.25rem 0.75rem;
+    border: 0;
+    border-radius: 99px;
+    background: light-dark(#e4eeff, #242b56);
+    color: light-dark(#0a4cb0, #8db8ff);
+    font-weight: 500;
+    font-size: 0.875rem;
+  }
+}
+
+.cm-emojis {
+  display: grid;
+  grid-template-columns: repeat(5, 2.4rem);
+
+  & button {
+    display: grid;
+    place-items: center;
+    height: 2.4rem;
+    padding: 0;
+    font-size: 1.25rem;
+  }
+}
+
+.cm-head {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  & > span {
+    display: flex;
+    flex: none;
+    margin-top: -0.3rem;
+  }
+}
+
+.comment-bubble {
+  & code {
+    padding: 0.1em 0.35em;
+    border-radius: 5px;
+    background: light-dark(#dfe8f3, #26344f);
+    color: light-dark(#0c1829, #f1f5f9);
+  }
+
+  & .cm-removed {
+    color: light-dark(#4d5c70, #9fb0c8);
+    font-style: italic;
+  }
+}
+
+.comment.is-target .comment-bubble {
+  background: light-dark(#fff3d6, #3d2f12);
+}
+
+.cm-new {
+  display: grid;
+  justify-items: center;
+  margin-top: 1rem;
+}
+
+.cm-loading {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+
+  & span {
+    height: 5rem;
+    border-radius: 18px;
+    background: light-dark(#eef3f9, #1b2740);
+    animation: ui-pulse 1.4s ease-in-out infinite;
+  }
+}
+
+.cm-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+  margin-top: 1.5rem;
 }

@@ -1,7 +1,7 @@
 // store/slices/authSlice.ts
 
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { TokenPayload } from "../../../../api/extentions/decodeToken";
+import type { TokenPayload } from "../../../../api/extensions/decodeToken";
 
 interface AuthState {
   accessToken: string | null;

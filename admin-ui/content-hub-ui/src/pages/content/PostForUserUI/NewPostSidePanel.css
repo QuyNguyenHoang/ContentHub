@@ -2,7 +2,7 @@
   display: flex;
   padding: 0.25rem;
   border-radius: 12px;
-  background: #eef3f9;
+  background: light-dark(#eef3f9, #1b2740);
 
   & button {
     flex: 1;
@@ -10,17 +10,17 @@
     border: 0;
     border-radius: 9px;
     background: none;
-    color: #4d5c70;
+    color: light-dark(#4d5c70, #9fb0c8);
     font-weight: 600;
     font-size: 0.925rem;
 
     &:hover {
-      color: #0c1829;
+      color: light-dark(#0c1829, #f1f5f9);
     }
 
     &[aria-selected="true"] {
-      background: #fff;
-      color: #0c1829;
+      background: light-dark(#fff, #121b2e);
+      color: light-dark(#0c1829, #f1f5f9);
     }
   }
 }
@@ -51,10 +51,10 @@
   }
 
   & .input-group-text {
-    border-color: #dbe3ed;
+    border-color: light-dark(#dbe3ed, #26344f);
     border-radius: 12px;
-    background: #eef3f9;
-    color: #4d5c70;
+    background: light-dark(#eef3f9, #1b2740);
+    color: light-dark(#4d5c70, #9fb0c8);
     font-size: 0.925rem;
   }
 
@@ -79,7 +79,7 @@
   }
 
   & span {
-    color: #4d5c70;
+    color: light-dark(#4d5c70, #9fb0c8);
     font-size: 0.875rem;
   }
 }
@@ -89,13 +89,13 @@
   height: 6px;
   overflow: hidden;
   border-radius: 99px;
-  background: #e3eaf3;
+  background: light-dark(#e3eaf3, #26344f);
 
   & span {
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: #1f9d63;
+    background: light-dark(#1f9d63, #4ade94);
     transition: width 0.3s;
   }
 }
@@ -105,7 +105,7 @@
   gap: 0.55rem;
   margin: 0.9rem 0 0;
   padding: 0;
-  color: #34445a;
+  color: light-dark(#34445a, #c3cfdf);
   font-size: 0.925rem;
   list-style: none;
 
@@ -117,15 +117,15 @@
 
   & svg {
     flex: none;
-    color: #8796aa;
+    color: light-dark(#8796aa, #8fa0b8);
     font-size: 1.05rem;
   }
 
   & .is-done {
-    color: #4d5c70;
+    color: light-dark(#4d5c70, #9fb0c8);
 
     & svg {
-      color: #1f9d63;
+      color: light-dark(#1f9d63, #4ade94);
     }
   }
 }
@@ -133,7 +133,7 @@
 .side-outline {
   margin: 0;
   padding: 0;
-  color: #34445a;
+  color: light-dark(#34445a, #c3cfdf);
   font-size: 0.925rem;
   list-style: none;
 
@@ -162,23 +162,23 @@
     gap: 0.5rem;
     justify-items: start;
     padding: 0.8rem;
-    border: 1px solid #dbe3ed;
+    border: 1px solid light-dark(#dbe3ed, #26344f);
     border-radius: 12px;
-    background: #f5f8fc;
-    color: #4d5c70;
+    background: light-dark(#f5f8fc, #0f182b);
+    color: light-dark(#4d5c70, #9fb0c8);
     font-weight: 500;
     font-size: 0.875rem;
     line-height: 1.4;
     text-align: left;
 
     & svg {
-      color: #0a58ca;
+      color: light-dark(#0a58ca, #8db8ff);
       font-size: 1.15rem;
     }
 
     &:enabled:hover {
-      border-color: #0a58ca;
-      background: #eaf2ff;
+      border-color: light-dark(#0a58ca, #8db8ff);
+      background: light-dark(#eaf2ff, #242b56);
     }
   }
 }
@@ -187,19 +187,19 @@
 .side-result {
   margin-bottom: 0.6rem;
   padding: 1rem;
-  border: 1px solid #dbe3ed;
+  border: 1px solid light-dark(#dbe3ed, #26344f);
   border-radius: 12px;
   overflow-wrap: anywhere;
 
   & span {
-    color: #4d5c70;
+    color: light-dark(#4d5c70, #9fb0c8);
     font-size: 0.825rem;
   }
 
   & strong {
     display: block;
     margin-block: 0.2rem;
-    color: #1a0dab;
+    color: light-dark(#1a0dab, #8ab4f8);
     font-weight: 500;
     font-size: 1.1rem;
     line-height: 1.4;
@@ -207,7 +207,7 @@
 
   & p {
     margin: 0;
-    color: #4d5c70;
+    color: light-dark(#4d5c70, #9fb0c8);
     font-size: 0.875rem;
     line-height: 1.55;
   }
@@ -239,7 +239,7 @@
 /* ---------- Cài đặt ---------- */
 .side-choices,
 .side-switches {
-  border: 1px solid #dbe3ed;
+  border: 1px solid light-dark(#dbe3ed, #26344f);
   border-radius: 12px;
 
   & label {
@@ -252,7 +252,7 @@
     font-size: 0.925rem;
 
     & + label {
-      border-top: 1px solid #e6edf5;
+      border-top: 1px solid light-dark(#e6edf5, #26344f);
     }
 
     & > span {
@@ -262,7 +262,7 @@
 
   & svg {
     flex: none;
-    color: #4d5c70;
+    color: light-dark(#4d5c70, #9fb0c8);
     font-size: 1.1rem;
   }
 
@@ -288,9 +288,9 @@
   align-items: center;
   margin: 0;
   padding: 1rem;
-  border: 1px dashed #b9c9dd;
+  border: 1px dashed light-dark(#b9c9dd, #3b4c6b);
   border-radius: 12px;
-  color: #4d5c70;
+  color: light-dark(#4d5c70, #9fb0c8);
   font-size: 0.875rem;
 
   & svg {

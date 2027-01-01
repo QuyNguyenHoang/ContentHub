@@ -1,0 +1,135 @@
+.nt-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+
+  & .nt-search {
+    position: relative;
+    flex: 1 1 14rem;
+    max-width: 26rem;
+
+    & svg {
+      position: absolute;
+      top: 50%;
+      left: 0.85rem;
+      color: var(--ad-muted);
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    & input {
+      padding-left: 2.4rem;
+    }
+  }
+
+  & select.ad-input {
+    width: auto;
+  }
+}
+
+.nt-empty {
+  margin-top: 1rem;
+}
+
+.nt-grid {
+  columns: 18rem;
+  column-gap: 1rem;
+  margin-top: 1rem;
+}
+
+.nt-note {
+  display: inline-grid;
+  gap: 0.6rem;
+  width: 100%;
+  margin-bottom: 1rem;
+  padding: 1rem 1rem 0.5rem;
+  break-inside: avoid;
+  overflow-wrap: anywhere;
+
+  & > * {
+    min-width: 0;
+  }
+
+  & h2 {
+    font-weight: 600;
+    font-size: 1.05rem;
+  }
+
+  & > a {
+    color: var(--ad-accent-text);
+  }
+
+  & > p {
+    display: -webkit-box;
+    overflow: hidden;
+    white-space: pre-line;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 12;
+  }
+
+  & pre {
+    overflow: auto;
+    max-height: 16rem;
+    margin: 0;
+    padding: 0.75rem;
+    border-radius: 8px;
+    background: var(--ad-subtle);
+    color: var(--ad-ink);
+    font-size: 0.85rem;
+  }
+
+  & > small {
+    color: var(--ad-accent-text);
+  }
+
+  & footer {
+    display: flex;
+    align-items: center;
+    color: var(--ad-muted);
+    font-size: 0.85rem;
+
+    & time {
+      margin-right: auto;
+    }
+  }
+}
+
+.nt-tasks {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0;
+  list-style: none;
+
+  & li,
+  & label {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+  }
+
+  & label {
+    align-items: start;
+  }
+
+  & input[type="checkbox"] {
+    flex: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-top: 0.15rem;
+    accent-color: var(--ad-accent-strong);
+  }
+
+  & input:checked + span {
+    color: var(--ad-muted);
+    text-decoration: line-through;
+  }
+}
+
+.nt-code {
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.nt-more {
+  text-align: center;
+}

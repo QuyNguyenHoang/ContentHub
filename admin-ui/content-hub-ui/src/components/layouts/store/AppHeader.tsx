@@ -1,165 +1,86 @@
-import React, { useEffect, useRef } from 'react'
-import { NavLink } from 'react-router-dom'
-import { useSelector, useDispatch } from 'react-redux'
+import { Link } from "react-router-dom";
+import { useColorModes } from "@coreui/react";
 import {
-  CContainer,
-  CDropdown,
-  CDropdownItem,
-  CDropdownMenu,
-  CDropdownToggle,
-  CHeader,
-  CHeaderNav,
-  CHeaderToggler,
-  CNavLink,
-  CNavItem,
-  useColorModes,
-} from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import {
-  cilBell,
-  cilContrast,
-  cilEnvelopeOpen,
-  cilList,
-  cilMenu,
-  cilMoon,
-  cilSun,
-} from '@coreui/icons'
+  BsCheck2,
+  BsCircleHalf,
+  BsLayoutSidebar,
+  BsMoonStars,
+  BsPencilSquare,
+  BsSun,
+} from "react-icons/bs";
+import { IconButton } from "../../admin/Button";
+import useThemeSchedule from "../../../features/appearance/useThemeSchedule";
+import { AppBreadcrumb } from "./index";
+import { AppHeaderDropdown } from "./header";
+import HeaderMenu from "./header/HeaderMenu";
 
-import { AppBreadcrumb } from './index'
-import { AppHeaderDropdown } from './header'
-import './AppHeader.css'
-
-/** Redux state tạm thời (migrate phase) */
-interface RootState {
-  sidebarShow: boolean
+interface Props {
+  collapsed: boolean;
+  onToggleSidebar: () => void;
 }
 
-const AppHeader: React.FC = () => {
-  const headerRef = useRef<HTMLDivElement | null>(null)
+const THEMES = [
+  { value: "light", label: "Light", icon: <BsSun aria-hidden /> },
+  { value: "dark", label: "Dark", icon: <BsMoonStars aria-hidden /> },
+  {
+    value: "auto",
+    label: "Same as device",
+    icon: <BsCircleHalf aria-hidden />,
+  },
+];
 
+const AppHeader = ({ collapsed, onToggleSidebar }: Props) => {
   const { colorMode, setColorMode } = useColorModes(
-    'coreui-free-react-admin-template-theme'
-  )
-
-  const dispatch = useDispatch()
-  const sidebarShow = useSelector(
-    (state: RootState) => state.sidebarShow
-  )
-
-  useEffect(() => {
-    const handleScroll = () => {
-      if (headerRef.current) {
-        headerRef.current.classList.toggle(
-          'shadow-sm',
-          document.documentElement.scrollTop > 0
-        )
-      }
-    }
-
-    document.addEventListener('scroll', handleScroll)
-    return () => document.removeEventListener('scroll', handleScroll)
-  }, [])
+    "coreui-free-react-admin-template-theme",
+  );
+  const changeTheme = useThemeSchedule(colorMode, setColorMode);
+  const current =
+    THEMES.find((theme) => theme.value === colorMode) ?? THEMES[0];
 
   return (
-    <CHeader position="sticky" className="admin-header" ref={headerRef}>
-      <CContainer fluid>
-        <CHeaderToggler
-          onClick={() =>
-            dispatch({
-              type: 'set',
-              sidebarShow: !sidebarShow,
-            })
-          }
-          aria-label="Toggle sidebar"
-        >
-          <CIcon icon={cilMenu} size="lg" />
-        </CHeaderToggler>
+    <header className="ad-header">
+      <IconButton
+        label="Toggle sidebar"
+        aria-expanded={!collapsed}
+        onClick={onToggleSidebar}
+      >
+        <BsLayoutSidebar />
+      </IconButton>
 
-        <AppBreadcrumb />
+      <AppBreadcrumb />
 
-        <CHeaderNav className="admin-header-links d-none d-md-flex">
-          <CNavItem>
-            <CNavLink to="/admin/dashboard" as={NavLink}>
-              Dashboard
-            </CNavLink>
-          </CNavItem>
-          <CNavItem>
-            <CNavLink href="#">Users</CNavLink>
-          </CNavItem>
-          <CNavItem>
-            <CNavLink href="#">Settings</CNavLink>
-          </CNavItem>
-        </CHeaderNav>
+      <Link to="/new" className="ad-icon-btn" title="Write a post">
+        <BsPencilSquare aria-hidden />
+        <span className="ad-sr">Write a post</span>
+      </Link>
 
-        <CHeaderNav className="admin-header-icons">
-          <CNavItem>
-            <CNavLink href="#" aria-label="Notifications">
-              <CIcon icon={cilBell} size="lg" />
-            </CNavLink>
-          </CNavItem>
-          <CNavItem>
-            <CNavLink href="#" aria-label="Tasks">
-              <CIcon icon={cilList} size="lg" />
-            </CNavLink>
-          </CNavItem>
-          <CNavItem>
-            <CNavLink href="#" aria-label="Messages">
-              <CIcon icon={cilEnvelopeOpen} size="lg" />
-            </CNavLink>
-          </CNavItem>
-        </CHeaderNav>
+      <HeaderMenu
+        label="Color theme"
+        buttonClass="ad-icon-btn"
+        button={current.icon}
+      >
+        {(close) =>
+          THEMES.map(({ value, label, icon }) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={current.value === value}
+              onClick={() => {
+                changeTheme(value);
+                close();
+              }}
+            >
+              {icon}
+              {label}
+              {current.value === value && <BsCheck2 aria-hidden />}
+            </button>
+          ))
+        }
+      </HeaderMenu>
 
-        <CHeaderNav className="admin-header-icons">
-          <CDropdown variant="nav-item">
-            <CDropdownToggle caret={false} aria-label="Color theme">
-              {colorMode === 'dark' ? (
-                <CIcon icon={cilMoon} size="lg" />
-              ) : colorMode === 'auto' ? (
-                <CIcon icon={cilContrast} size="lg" />
-              ) : (
-                <CIcon icon={cilSun} size="lg" />
-              )}
-            </CDropdownToggle>
+      <AppHeaderDropdown />
+    </header>
+  );
+};
 
-            <CDropdownMenu>
-              <CDropdownItem
-                active={colorMode === 'light'}
-                className="d-flex align-items-center"
-                as="button"
-                type="button"
-                onClick={() => setColorMode('light')}
-              >
-                <CIcon className="me-2" icon={cilSun} size="lg" /> Light
-              </CDropdownItem>
-
-              <CDropdownItem
-                active={colorMode === 'dark'}
-                className="d-flex align-items-center"
-                as="button"
-                type="button"
-                onClick={() => setColorMode('dark')}
-              >
-                <CIcon className="me-2" icon={cilMoon} size="lg" /> Dark
-              </CDropdownItem>
-
-              <CDropdownItem
-                active={colorMode === 'auto'}
-                className="d-flex align-items-center"
-                as="button"
-                type="button"
-                onClick={() => setColorMode('auto')}
-              >
-                <CIcon className="me-2" icon={cilContrast} size="lg" /> Auto
-              </CDropdownItem>
-            </CDropdownMenu>
-          </CDropdown>
-
-          <AppHeaderDropdown />
-        </CHeaderNav>
-      </CContainer>
-    </CHeader>
-  )
-}
-
-
-export default AppHeader
+export default AppHeader;

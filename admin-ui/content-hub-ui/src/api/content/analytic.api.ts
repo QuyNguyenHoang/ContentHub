@@ -1,4 +1,4 @@
-import axiosClient from "../../config/axios";
+import axiosClient from "../../config/axiosClient";
 import type { UserDto } from "../system/user.api";
 
 export const TimeRange = {

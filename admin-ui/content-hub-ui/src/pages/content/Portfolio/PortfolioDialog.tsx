@@ -1,17 +1,24 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { BsXLg } from "react-icons/bs";
 
 interface Props {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  small?: boolean;
 }
 
 /** Hộp thoại dùng thẻ <dialog>: trình duyệt tự giữ tiêu điểm và đóng bằng phím Esc. */
-export default function PortfolioDialog({ title, onClose, children }: Props) {
+export default function PortfolioDialog({
+  title,
+  onClose,
+  children,
+  small = false,
+}: Props) {
   const ref = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
+  // Đóng trước khi thẻ bị gỡ thì trình duyệt mới trả tiêu điểm về nút đã mở hộp thoại
+  useLayoutEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
     document.body.style.overflow = "hidden";
@@ -24,7 +31,7 @@ export default function PortfolioDialog({ title, onClose, children }: Props) {
   return (
     <dialog
       ref={ref}
-      className="pf-dialog"
+      className={small ? "pf-dialog is-small" : "pf-dialog"}
       aria-labelledby="pf-dialog-title"
       onCancel={(event) => {
         event.preventDefault();

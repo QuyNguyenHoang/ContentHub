@@ -1,0 +1,18 @@
+.ad-category.is-child {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding-left: 0.75rem;
+
+  & > svg {
+    flex: none;
+    margin-top: 0.25rem;
+    color: var(--ad-muted);
+  }
+
+  & small {
+    display: block;
+    color: var(--ad-muted);
+    font-size: 0.82rem;
+  }
+}

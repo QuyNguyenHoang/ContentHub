@@ -1,41 +1,62 @@
 import { useCallback, useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import {
+  BsArrowLeftRight,
+  BsPlusLg,
+  BsRecycle,
+  BsTrash3,
+} from "react-icons/bs";
 import {
   postApi,
   type PostDetailResponse,
   type PostResponse,
 } from "./../../api/content/post.api";
-import PostTable from "../../pages/content/PostUI/PostTable";
-import SearchBox from "../../components/common/SearchBox";
+import Button from "../../components/admin/Button";
+import { plural } from "../../components/admin/format";
+import PageHeader from "../../components/admin/PageHeader";
+import useConfirm from "../../components/admin/useConfirm";
+import NotFound from "../../components/common/NotFound";
 import Paging from "../../components/common/PagingComponent";
-import CIcon from "@coreui/icons-react";
-import { cilFilter, cilTrash } from "@coreui/icons";
+import SearchBox from "../../components/common/SearchBox";
 import Toast from "../../components/common/Toast";
-import { useNavigate } from "react-router-dom";
+import useLoad from "../../components/common/useLoad";
+import { readError } from "../../components/common/readError";
 import DeletedPost from "../../pages/content/PostUI/DeletedPost";
 import PostDetail from "../../pages/content/PostUI/PostDetail";
-import NotFound from "../../components/common/NotFound";
+import PostTable from "../../pages/content/PostUI/PostTable";
+import StatusDialog, {
+  type StatusRequest,
+} from "../../pages/content/PostUI/StatusDialog";
+import StatusTabs from "../../pages/content/PostUI/StatusTabs";
+import { loadStatusCounts } from "../dashboard/dashboardData";
+import { POST_STATUS, POST_STATUS_OPTIONS } from "./postStatus";
 
-export const POST_STATUS = {
-  DRAFT: "Draft",
-  PENDING: "Pending",
-  REJECTED: "Rejected",
-  PUBLISHED: "Published",
-} as const;
-export const POST_STATUS_OPTIONS = Object.values(POST_STATUS);
 export default function PostManagement() {
   const navigate = useNavigate();
+  // Bộ lọc nằm trên địa chỉ (?status=Pending) để tải lại trang không mất,
+  // dashboard cũng mở sẵn bộ lọc hoặc thùng rác (?bin=open) bằng cách này
+  const [params, setParams] = useSearchParams();
   const [post, setPost] = useState<PostResponse[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const { confirm, dialog: confirmDialog } = useConfirm();
   const [keyword, setKeyword] = useState("");
   const [pageNumber, setPageNumber] = useState(1);
   const [pageCount, setPageCount] = useState(1);
   const pageSize = 10;
-  const [filter, setFilter] = useState("");
+  const filter =
+    POST_STATUS_OPTIONS.find((option) => option === params.get("status")) ?? "";
+  const counts = useLoad(loadStatusCounts);
+  const [statusRequest, setStatusRequest] = useState<StatusRequest | null>(
+    null,
+  );
   //state modal detail post
   const [showPostDetail, setShowPostDetail] = useState<string | null>(null);
   const [postDetail, setPostDetail] = useState<PostDetailResponse | null>(null);
   //state modal deleted post
-  const [showDeletedPost, setShowDeletedPost] = useState(false);
+  const [showDeletedPost, setShowDeletedPost] = useState(
+    params.get("bin") === "open",
+  );
   //Toast
   const [alertColor, setAlertColor] = useState<"success" | "danger">("success");
   const [message, setMessage] = useState("");
@@ -54,7 +75,7 @@ export default function PostManagement() {
         setPostDetail(res.data);
       }
     } catch (error) {
-      console.log(error, "load post detail faild!!!");
+      console.log(error, "load post detail failed!!!");
     } finally {
       setLoading(false);
     }
@@ -70,60 +91,26 @@ export default function PostManagement() {
       document.body.style.overflow = "auto";
     };
   }, [showPostDetail]);
-  //Total posts
-  const [totalPosts, setTotalPosts] = useState(0);
-  const handleTotalPosts = async () => {
-    try {
-      const res = await postApi.totalPosts();
-
-      setTotalPosts(res.data);
-    } catch (error) {
-      console.log(error, "Get total post failed");
-    }
-  };
-  useEffect(() => {
-    handleTotalPosts();
-  }, [handleTotalPosts]);
-
   //filter
   const handleFilterChange = (value: string) => {
-    setFilter(value === "All" ? "" : value);
+    setParams(value ? { status: value } : {}, { replace: true });
     setPageNumber(1);
+  };
+  // Bài vừa đổi có thể không còn thuộc bộ lọc đang xem nên tải lại cả danh sách lẫn số đếm
+  const refresh = async () => {
+    await Promise.all([loadPosts(), counts.reload()]);
   };
   // Approve
   const handleApprove = async (postId: string) => {
     try {
       setLoading(true);
       await postApi.approvePost(postId);
-      setPost((prev) =>
-        prev.map((p) =>
-          p.id === postId ? { ...p, status: POST_STATUS.PUBLISHED } : p,
-        ),
-      );
       setShowPostDetail(null);
-      showAlert("Approve post is successfully!", "success");
+      showAlert("Post approved", "success");
+      await refresh();
     } catch (error) {
-      console.log("Approve faild", error);
-      showAlert("Approve Post is faild!!!", "danger");
-    } finally {
-      setLoading(false);
-    }
-  };
-  //Reject Post
-  const handleReject = async (postId: string) => {
-    try {
-      setLoading(true);
-      await postApi.rejectPost(postId);
-      setPost((prev) =>
-        prev.map((p) =>
-          p.id === postId ? { ...p, status: POST_STATUS.REJECTED } : p,
-        ),
-      );
-      setShowPostDetail(null);
-      showAlert("Rejected Post is successfull", "success");
-    } catch (error) {
-      console.log("Call api was failed");
-      showAlert("Rejected Post is failed!!!", "success");
+      console.error("Approve failed", error);
+      showAlert(readError(error, "Could not approve this post"), "danger");
     } finally {
       setLoading(false);
     }
@@ -134,23 +121,30 @@ export default function PostManagement() {
   //Delele post method
   const handleDeletePosts = async (ids: string[]) => {
     if (countPost <= 0) return;
-    const confirmDelete = window.confirm(
-      `Are you sure you want to delete ${countPost} items post`,
-    );
+    const confirmDelete = await confirm({
+      title: `Delete ${plural(countPost, "post")}?`,
+      text: "Deleted posts move to the recycle bin. You can restore them from there.",
+      action: "Delete",
+    });
     if (confirmDelete) {
       try {
         setLoading(true);
-        await postApi.deletePosts(ids, false);
-        showAlert(`Successfully deleted ${ids.length} posts!`, "success");
+        await postApi.deletePosts(ids, true);
+        showAlert(
+          `Moved ${plural(ids.length, "post")} to the recycle bin`,
+          "success",
+        );
         if (post.length === ids.length && pageNumber > 1) {
           setPageNumber((prev) => prev - 1);
+          void counts.reload();
         } else {
-          await loadPosts();
+          await refresh();
         }
 
         setSelectPostIds([]);
       } catch (error) {
         console.log(error, `Can not delete post with id = ${ids}`);
+        showAlert("Could not delete the selected posts", "danger");
       } finally {
         setLoading(false);
       }
@@ -190,8 +184,10 @@ export default function PostManagement() {
 
       setPageCount(data.pageCount);
       setPost(data.results);
-    } catch (erorr) {
-      console.log("Fetch post faild", erorr);
+      setLoadFailed(false);
+    } catch (error) {
+      console.log("Fetch post failed", error);
+      setLoadFailed(true);
     } finally {
       setLoading(false);
       setSelectPostIds([]);
@@ -201,136 +197,147 @@ export default function PostManagement() {
     loadPosts();
   }, [loadPosts]);
   return (
-    <div className="container d-flex flex-column min-vh-100">
-      <h3 className="text-center fw-bold p-2">Posts Management</h3>
-      <SearchBox
-        placeholder="Search post ..."
-        keyword={keyword}
-        onChangeKeyword={(value) => {
-          setKeyword(value);
-          setPageNumber(1);
-        }}
-        loadData={loadPosts}
-      />
-      {/* Recycle Bin Areas  */}
-      <div className="d-flex justify-content-end align-items-center">
-        <button className="btn btn-sm" onClick={() => setShowDeletedPost(true)}>
-          <CIcon icon={cilTrash} size="sm" title="Recycle Bin" />
-        </button>
-      </div>
-      {/* filter areas */}
-      <div className="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3 pt-3 mb-2">
-        <div className="d-flex justify-content-between align-items-center gap-2 w-100">
-          <div>
-            <h4 className="fw-bold m-0">Total Post ({totalPosts})</h4>
-          </div>
-          {/* delete button */}
-          {countPost > 0 && (
-            <div className="">
-              <button
-                className="btn btn-sm btn-outline-danger"
+    <div className="ad-page">
+      <PageHeader
+        title="Posts"
+        description="Open a post to read it, then approve or reject it."
+      >
+        <Button
+          icon={<BsRecycle aria-hidden />}
+          onClick={() => setShowDeletedPost(true)}
+        >
+          Recycle bin
+        </Button>
+        <Button
+          variant="primary"
+          icon={<BsPlusLg aria-hidden />}
+          onClick={() => navigate("/new")}
+        >
+          New post
+        </Button>
+      </PageHeader>
+
+      <section className="ad-card">
+        <StatusTabs
+          value={filter}
+          options={POST_STATUS_OPTIONS}
+          counts={counts.data}
+          onChange={handleFilterChange}
+        />
+        <div className="ad-toolbar">
+          <SearchBox
+            placeholder="Search posts"
+            keyword={keyword}
+            onChangeKeyword={(value) => {
+              setKeyword(value);
+              setPageNumber(1);
+            }}
+            loadData={loadPosts}
+          />
+        </div>
+
+        {countPost > 0 && (
+          <div className="ad-bulk">
+            {plural(countPost, "post")} selected
+            <div className="ad-row-actions is-buttons">
+              <Button
+                icon={<BsArrowLeftRight aria-hidden />}
+                onClick={() =>
+                  setStatusRequest({
+                    posts: post.filter(({ id }) => selectPostIds.includes(id)),
+                  })
+                }
+              >
+                Change status
+              </Button>
+              <Button
+                variant="danger"
+                icon={<BsTrash3 aria-hidden />}
                 onClick={() => handleDeletePosts(selectPostIds)}
               >
-                <CIcon icon={cilTrash} size="sm" />
-                Delete ({countPost}) Post{countPost === 1 ? "" : "s"}
-              </button>
+                Delete
+              </Button>
             </div>
-          )}
-        </div>
-
-        <div className="d-flex justify-content-between align-items-center gap-2 w-100">
-          <div className="input-group input-group-sm">
-            <span className="input-group-text">
-              <CIcon icon={cilFilter} />
-            </span>
-
-            <select
-              value={filter}
-              className="form-select auto"
-              onChange={(e) => {
-                handleFilterChange(e.target.value);
-              }}
-            >
-              <option value="All">All</option>
-
-              {POST_STATUS_OPTIONS.map((status) => (
-                <option key={status} value={status}>
-                  {status}
-                </option>
-              ))}
-            </select>
-          </div>
-          {/* New button */}
-          <div>
-            <button
-              className="btn btn-sm btn-outline-success rounded-2 fw-bold text-nowrap"
-              onClick={() => navigate("/new")}
-            >
-              + New Post
-            </button>
-          </div>
-        </div>
-      </div>
-      {/* Content */}
-      <div className="flex-grow-1">
-        {loading ? (
-          <div className="text-center">
-            <div className="spinner-border text-primary small"></div>
-          </div>
-        ) : (
-          <div>
-            {post.length === 0 ? (
-              <NotFound text="No posts found" />
-            ) : (
-              <PostTable
-                post={post}
-                selectPostIds={selectPostIds}
-                handleToggleSelectPost={handleToggleSelectPost}
-                handleToggleSelectAllPost={handleToggleSelectAllPost}
-                handleApprove={handleApprove}
-                handleReject={handleReject}
-                setShowPostDetail={setShowPostDetail}
-              />
-            )}
           </div>
         )}
-      </div>
 
-      {/* Paging */}
-      <div className="mb-4">
+        <PostTable
+          post={post}
+          loading={loading}
+          error={
+            loadFailed
+              ? { text: "Could not load posts", onRetry: loadPosts }
+              : null
+          }
+          empty={
+            <NotFound
+              text="No posts found"
+              hint={
+                keyword || filter
+                  ? "Try another search or status."
+                  : "New posts will be listed here."
+              }
+            />
+          }
+          selectPostIds={selectPostIds}
+          handleToggleSelectPost={handleToggleSelectPost}
+          handleToggleSelectAllPost={handleToggleSelectAllPost}
+          handleApprove={handleApprove}
+          handleReject={(p) =>
+            setStatusRequest({ posts: [p], next: POST_STATUS.REJECTED })
+          }
+          handleChangeStatus={(p) => setStatusRequest({ posts: [p] })}
+          setShowPostDetail={setShowPostDetail}
+        />
+
         <Paging
           currentPage={pageNumber}
           totalPages={pageCount}
           onPageChange={setPageNumber}
         />
-      </div>
-      {/* Toast */}
-      <div>
-        <Toast
-          showToast={showToast}
-          message={message}
-          alertColor={alertColor}
-          onClose={() => setShowToast(false)}
+      </section>
+
+      <DeletedPost
+        showDeletedPost={showDeletedPost}
+        setShowDeletedPost={setShowDeletedPost}
+        loadPosts={refresh}
+      />
+      <PostDetail
+        loading={loading}
+        onRetry={loadPostById}
+        postDetail={postDetail}
+        showPostDetail={showPostDetail}
+        setShowPostDetail={setShowPostDetail}
+        handleApprove={handleApprove}
+        handleReject={(p) =>
+          setStatusRequest({ posts: [p], next: POST_STATUS.REJECTED })
+        }
+        handleChangeStatus={(p) => setStatusRequest({ posts: [p] })}
+      />
+      {statusRequest && (
+        <StatusDialog
+          {...statusRequest}
+          onClose={(stale) => {
+            setStatusRequest(null);
+            if (stale) void refresh();
+          }}
+          onChanged={(text, done) => {
+            if (done) {
+              setStatusRequest(null);
+              setShowPostDetail(null);
+            }
+            showAlert(text, "success");
+            void refresh();
+          }}
         />
-      </div>
-      {/* Deleted post list */}
-      <div>
-        <DeletedPost
-          showDeletedPost={showDeletedPost}
-          setShowDeletedPost={setShowDeletedPost}
-          loadPosts={loadPosts}
-        />
-      </div>
-      {/* Post Detail */}
-      <div>
-        <PostDetail
-          postDetail={postDetail}
-          showPostDetail={showPostDetail}
-          setShowPostDetail={setShowPostDetail}
-          handleApprove={handleApprove}
-          handleReject={handleReject}
-        />
-      </div>
+      )}
+      {confirmDialog}
+      <Toast
+        showToast={showToast}
+        message={message}
+        alertColor={alertColor}
+        onClose={() => setShowToast(false)}
+      />
     </div>
   );
 }
