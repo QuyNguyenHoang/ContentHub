@@ -16,6 +16,7 @@ import useToast from "../../components/common/useToast";
 import SoonButton from "../../components/ui/SoonButton";
 import type { RootState } from "../../components/layouts/store/store";
 import { today } from "../../pages/auth/register/registerRules";
+import SoonShelf from "../../components/ui/SoonShelf";
 import "./Profile.css";
 
 const MAX_NAME = 100;
@@ -251,6 +252,7 @@ export default function ProfileComponent() {
           </dl>
         </section>
       </div>
+      <SoonShelf place="profile" />
       {toast}
     </div>
   );

@@ -11,7 +11,7 @@ import {
 } from "react-icons/bs";
 import { postApi, type PostResponse } from "../../../api/content/post.api";
 import {
-  canUse,
+  canSee,
   FEATURES,
   GROUPS,
   matchesText,
@@ -93,7 +93,7 @@ export default function CommandPalette({
   });
 
   const pages = FEATURES.filter(
-    (feature) => feature.route && canUse(feature, roles),
+    (feature) => feature.route && canSee(feature, roles),
   );
   const result = canSearch && search?.query === text ? search : null;
 

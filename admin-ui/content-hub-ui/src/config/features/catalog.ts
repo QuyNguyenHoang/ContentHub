@@ -17,6 +17,7 @@ import {
   BsFolder2,
   BsGithub,
   BsGraphUp,
+  BsGrid,
   BsHouse,
   BsImages,
   BsInboxes,
@@ -92,6 +93,16 @@ export const FEATURES: Feature[] = [
     menu: "user",
     description: "Chức năng nào đã dùng được, chức năng nào sắp có.",
   },
+  {
+    key: "hub",
+    label: "Tất cả chức năng",
+    icon: BsGrid,
+    route: "/hub",
+    group: "shell",
+    roles: MEMBERS,
+    status: "ready",
+    description: "Xem toàn bộ chức năng, chia theo từng nhóm.",
+  },
 
   // ===== 2. Trang chủ =====
   {
@@ -121,6 +132,7 @@ export const FEATURES: Feature[] = [
     group: "home",
     roles: EVERYONE,
     status: "soon",
+    codes: ["C07"],
     description:
       "Giới thiệu, trạng thái tìm việc, bài ghim, dự án và kỹ năng cho khách xem.",
     needs: ["GET /api/portfolio/public/{username}", "GET /api/posts/public"],
@@ -132,6 +144,7 @@ export const FEATURES: Feature[] = [
     group: "home",
     roles: EVERYONE,
     status: "soon",
+    codes: ["U01"],
     description: "Khách để lại email để nhận bài mới.",
     needs: ["POST /api/newsletter/subscribe"],
   },
@@ -162,6 +175,7 @@ export const FEATURES: Feature[] = [
     group: "auth",
     roles: EVERYONE,
     status: "soon",
+    codes: ["G03"],
     description: "Dùng tài khoản GitHub thay cho mật khẩu.",
     needs: ["POST /api/admin/auth/github"],
   },
@@ -173,6 +187,7 @@ export const FEATURES: Feature[] = [
     group: "auth",
     roles: EVERYONE,
     status: "soon",
+    codes: ["G11", "G02"],
     description: "Nhận liên kết đặt lại mật khẩu qua email.",
     bullets: [
       "Nhập email để nhận liên kết đặt lại",
@@ -194,6 +209,7 @@ export const FEATURES: Feature[] = [
     group: "auth",
     roles: MEMBERS,
     status: "soon",
+    codes: ["G10", "G04", "G05", "G06"],
     menu: "user",
     description: "Bảo vệ tài khoản và xem ai đang đăng nhập.",
     bullets: [
@@ -240,6 +256,7 @@ export const FEATURES: Feature[] = [
     group: "profile",
     roles: MEMBERS,
     status: "soon",
+    codes: ["C10", "C07"],
     description:
       "Tiểu sử, ảnh bìa, chặn người dùng và chọn ai xem được từng thông tin.",
     needs: [
@@ -279,6 +296,7 @@ export const FEATURES: Feature[] = [
     group: "posts",
     roles: MEMBERS,
     status: "soon",
+    codes: ["B05"],
     menu: "user",
     description: "Mọi bài bạn đã viết và trạng thái duyệt của từng bài.",
     bullets: [
@@ -319,6 +337,7 @@ export const FEATURES: Feature[] = [
     group: "reader",
     roles: MEMBERS,
     status: "soon",
+    codes: ["A06"],
     description: "Xem bài trước, bài sau trong cùng chuỗi.",
     needs: ["GET /api/posts/{id}/series"],
   },
@@ -362,6 +381,7 @@ export const FEATURES: Feature[] = [
     group: "editor",
     roles: MEMBERS,
     status: "soon",
+    codes: ["E07", "E02"],
     description:
       "Chèn nhiều ảnh, file để tải về và thẻ xem trước trang web khác.",
     needs: [
@@ -377,6 +397,7 @@ export const FEATURES: Feature[] = [
     group: "editor",
     roles: MEMBERS,
     status: "soon",
+    codes: ["A04"],
     description:
       "Chọn danh mục, chuỗi bài, slug, SEO riêng, ai được xem và tắt bình luận.",
     needs: [
@@ -390,6 +411,7 @@ export const FEATURES: Feature[] = [
     group: "editor",
     roles: MEMBERS,
     status: "soon",
+    codes: ["B07", "B08", "B09"],
     description: "Hẹn giờ, so sánh phiên bản và nhiều người cùng sửa một bài.",
     needs: [
       "PUT /admin/api/posts/{id}/schedule",
@@ -440,6 +462,7 @@ export const FEATURES: Feature[] = [
     group: "comments",
     roles: MEMBERS,
     status: "soon",
+    codes: ["C01", "C04", "C09"],
     description: "Sửa bình luận, ghim, báo cáo, ảnh và người đang nhập.",
     needs: [
       "PUT /api/comments/{id}",
@@ -458,6 +481,7 @@ export const FEATURES: Feature[] = [
     group: "media",
     roles: MEMBERS,
     status: "soon",
+    codes: ["E07"],
     menu: "user",
     description: "Lưu, sắp xếp và tìm lại ảnh, video.",
     bullets: [
@@ -482,6 +506,7 @@ export const FEATURES: Feature[] = [
     group: "media",
     roles: MEMBERS,
     status: "soon",
+    codes: ["E07"],
     description: "Gom ảnh và video theo chủ đề.",
     bullets: [
       "Tạo album và chọn ảnh bìa",
@@ -520,6 +545,7 @@ export const FEATURES: Feature[] = [
     group: "viewer",
     roles: MEMBERS,
     status: "soon",
+    codes: ["E07"],
     description:
       "Xem toàn màn hình, trình chiếu, so sánh hai ảnh và chia chương video.",
     needs: ["GET /api/media", "GET, POST /api/playlists"],
@@ -534,6 +560,7 @@ export const FEATURES: Feature[] = [
     group: "share",
     roles: MEMBERS,
     status: "soon",
+    codes: ["E14"],
     menu: "user",
     description: "Tạo và quản lý mọi link bạn đã chia sẻ.",
     bullets: [
@@ -593,6 +620,7 @@ export const FEATURES: Feature[] = [
     group: "recruiter",
     roles: EVERYONE,
     status: "soon",
+    codes: ["D14"],
     description: "Tóm tắt đọc trong 30 giây, xem được không cần đăng nhập.",
     bullets: [
       "Vị trí, kỹ năng chính và 3 dự án tốt nhất",
@@ -616,6 +644,7 @@ export const FEATURES: Feature[] = [
     group: "notes",
     roles: MEMBERS,
     status: "soon",
+    codes: ["E01"],
     menu: "user",
     description: "Lưu và mở lại tài liệu cá nhân.",
     bullets: [
@@ -663,6 +692,7 @@ export const FEATURES: Feature[] = [
     group: "inbox",
     roles: MEMBERS,
     status: "soon",
+    codes: ["C05", "C06"],
     menu: "user",
     description: "Biết ngay khi có bình luận, theo dõi hoặc bài được duyệt.",
     bullets: [
@@ -686,6 +716,7 @@ export const FEATURES: Feature[] = [
     group: "inbox",
     roles: MEMBERS,
     status: "soon",
+    codes: ["C13"],
     menu: "user",
     description: "Nhắn riêng với người khác trên ContentHub.",
     bullets: [
@@ -863,12 +894,28 @@ export const FEATURES: Feature[] = [
     },
   },
   {
+    key: "admin-roadmap",
+    label: "Lộ trình quản trị",
+    icon: BsMap,
+    route: "/admin/roadmap",
+    group: "admin",
+    roles: ADMINS,
+    status: "ready",
+    description: "Mọi chức năng theo nhóm, mức và kỹ năng.",
+    en: {
+      label: "Roadmap",
+      description: "Every feature by group, level and skill.",
+      section: "Overview",
+    },
+  },
+  {
     key: "admin-analytics",
     label: "Thống kê truy cập",
     icon: BsGraphUp,
     group: "admin",
     roles: ADMINS,
     status: "soon",
+    codes: ["U04", "H08"],
     description: "Nguồn truy cập, thiết bị và từ khóa tìm kiếm.",
     en: {
       label: "Traffic",
@@ -887,6 +934,7 @@ export const FEATURES: Feature[] = [
     group: "admin",
     roles: ADMINS,
     status: "soon",
+    codes: ["H07"],
     description: "Ai đã thay đổi gì và lúc nào trên toàn hệ thống.",
     en: {
       label: "Activity log",
@@ -902,6 +950,7 @@ export const FEATURES: Feature[] = [
     group: "admin",
     roles: ADMINS,
     status: "soon",
+    codes: ["H06", "Y10"],
     description: "Xử lý báo cáo và chặn bình luận chứa từ cấm.",
     en: {
       label: "Reports and blocked words",
@@ -921,6 +970,7 @@ export const FEATURES: Feature[] = [
     group: "admin",
     roles: ADMINS,
     status: "soon",
+    codes: ["L06", "I03", "I01", "Y04"],
     description: "Kết nối dịch vụ ngoài, sao lưu và chế độ bảo trì.",
     en: {
       label: "Backups, webhooks and API keys",
@@ -941,6 +991,7 @@ export const FEATURES: Feature[] = [
     group: "admin",
     roles: ADMINS,
     status: "soon",
+    codes: ["A05"],
     description: "Mời qua email, gộp hai thẻ trùng và quản lý media chung.",
     en: {
       label: "Invites and tag merging",
@@ -961,6 +1012,7 @@ export const FEATURES: Feature[] = [
     group: "admin",
     roles: ADMINS,
     status: "soon",
+    codes: ["Y02", "Y03"],
     description: "Sửa menu của trang và chuyển link cũ sang link mới.",
     en: {
       label: "Menus and redirects",
@@ -1008,6 +1060,7 @@ export const FEATURES: Feature[] = [
     group: "preferences",
     roles: EVERYONE,
     status: "soon",
+    codes: ["G08"],
     description: "Đổi ngôn ngữ cho toàn bộ giao diện.",
   },
   {
@@ -1057,6 +1110,7 @@ export const FEATURES: Feature[] = [
     group: "preferences",
     roles: EVERYONE,
     status: "soon",
+    codes: ["T02", "T03"],
     description: "Báo lỗi hoặc đề xuất thay đổi ngay trên web.",
     needs: ["POST /api/feedback"],
   },
@@ -1070,6 +1124,7 @@ export const FEATURES: Feature[] = [
     group: "ai",
     roles: MEMBERS,
     status: "soon",
+    codes: ["I12"],
     menu: "user",
     description: "Hỗ trợ tìm ý, viết lại và kiểm tra bài.",
     bullets: [
@@ -1087,6 +1142,7 @@ export const FEATURES: Feature[] = [
     group: "ai",
     roles: MEMBERS,
     status: "soon",
+    codes: ["I05"],
     description: "Viết lại đoạn đang chọn, xem trước rồi chấp nhận hoặc bỏ.",
     needs: ["POST /api/ai/rewrite"],
   },

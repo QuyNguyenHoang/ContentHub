@@ -32,6 +32,7 @@ import {
 } from "../../features/notes/noteStore";
 import { downloadText } from "../../services/download";
 import { useLocalStore } from "../../services/localStore";
+import SoonShelf from "../../components/ui/SoonShelf";
 import "./Notes.css";
 
 const PAGE = 60;
@@ -325,6 +326,7 @@ export default function NotesPage() {
         </div>
       )}
 
+      <SoonShelf place="notes" />
       {dialog && (
         <NoteDialog
           key={form?.note.id ?? "new"}

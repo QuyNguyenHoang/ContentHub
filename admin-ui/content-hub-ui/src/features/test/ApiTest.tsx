@@ -4,6 +4,7 @@ import { pingApi, type PingResponse } from "../../api/test.api";
 import ErrorState from "../../components/admin/ErrorState";
 import PageHeader from "../../components/admin/PageHeader";
 import SkeletonRows from "../../components/admin/SkeletonRows";
+import SoonShelf from "../../components/ui/SoonShelf";
 
 const ApiTest = () => {
   const [data, setData] = useState<PingResponse | null>(null);
@@ -55,6 +56,7 @@ const ApiTest = () => {
           </div>
         )}
       </section>
+      <SoonShelf place="admin-test" />
     </div>
   );
 };

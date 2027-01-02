@@ -12,6 +12,7 @@ import SearchBox from "../../components/common/SearchBox";
 import Toast from "../../components/common/Toast";
 import TagCreateDrawer from "../../pages/content/TagUI/CreateTagUI";
 import TagTable from "../../pages/content/TagUI/TagUI";
+import SoonShelf from "../../components/ui/SoonShelf";
 
 export default function TagList() {
   const [tags, setTags] = useState<TagResponse[]>([]);
@@ -252,6 +253,7 @@ export default function TagList() {
         />
       </section>
 
+      <SoonShelf place="admin-tags" />
       <TagCreateDrawer
         visible={visible}
         name={name}

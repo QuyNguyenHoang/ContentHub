@@ -6,6 +6,7 @@ import PageHeader from "../../components/admin/PageHeader";
 import useToast from "../../components/common/useToast";
 import { downloadText } from "../../services/download";
 import { clearLocalData, exportLocalData } from "../../services/localStore";
+import SoonShelf from "../../components/ui/SoonShelf";
 import "./Help.css";
 
 const PARTS = [
@@ -88,6 +89,7 @@ export default function PrivacyPage() {
           </Button>
         </div>
       </section>
+      <SoonShelf place="privacy" />
       {asking && (
         <Modal
           title="Xóa dữ liệu trên trình duyệt này?"

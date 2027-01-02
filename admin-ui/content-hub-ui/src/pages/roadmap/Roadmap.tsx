@@ -9,6 +9,7 @@ import EmptyState from "../../components/ui/EmptyState";
 import FilterTabs from "../../components/ui/FilterTabs";
 import SoonBadge from "../../components/ui/SoonBadge";
 import {
+  canSeeSoon,
   canUse,
   FEATURES,
   filterFeatures,
@@ -37,9 +38,12 @@ export default function Roadmap() {
   const status = readStatus(params.get("status"));
   const query = params.get("q") ?? "";
 
-  // Người thường không cần biết các mục của khu quản trị
+  // Người thường không cần biết các mục của khu quản trị, khách không thấy Soon
+  const showSoon = canSeeSoon(roles);
   const visible = FEATURES.filter(
-    (feature) => feature.group !== "admin" || canUse(feature, roles),
+    (feature) =>
+      (feature.group !== "admin" || canUse(feature, roles)) &&
+      (feature.status === "ready" || showSoon),
   );
   const inGroup = filterFeatures(visible, { group, status: "all", query });
   const shown = filterFeatures(inGroup, {
@@ -68,8 +72,18 @@ export default function Roadmap() {
     <div className="ux-page ad-page">
       <PageHeader
         title="Lộ trình"
-        description="Chức năng nào đã dùng được và chức năng nào sắp có trên ContentHub."
-      />
+        description={
+          showSoon
+            ? "Chức năng nào đã dùng được và chức năng nào sắp có trên ContentHub."
+            : "Những gì bạn làm được trên ContentHub."
+        }
+      >
+        {user && (
+          <Link className="ad-btn" to="/hub">
+            Xem theo nhóm
+          </Link>
+        )}
+      </PageHeader>
 
       <div className="rm-filters">
         <FilterTabs<Status>
@@ -79,7 +93,15 @@ export default function Roadmap() {
           options={[
             { value: "all", label: "Tất cả", count: inGroup.length },
             { value: "ready", label: "Đã có", count: count("ready") },
-            { value: "soon", label: "Sắp có", count: count("soon") },
+            ...(showSoon
+              ? [
+                  {
+                    value: "soon" as const,
+                    label: "Sắp có",
+                    count: count("soon"),
+                  },
+                ]
+              : []),
           ]}
         />
         <div className="rm-search">

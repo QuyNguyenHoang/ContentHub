@@ -15,6 +15,7 @@ import {
   type Stage,
 } from "../../features/plan/planStore";
 import usePlans from "../../features/plan/usePlans";
+import SoonShelf from "../../components/ui/SoonShelf";
 import "./Plan.css";
 
 const HINTS: Record<Stage, string> = {
@@ -215,6 +216,7 @@ export default function IdeasPage() {
         })}
       </div>
 
+      <SoonShelf place="ideas" />
       {editing && (
         <PlanDialog
           plan={editing}

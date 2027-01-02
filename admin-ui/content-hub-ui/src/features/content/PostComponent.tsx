@@ -30,6 +30,7 @@ import {
   type View,
 } from "../posts/postFilters";
 import usePostFeed, { MAX_POSTS } from "../posts/usePostFeed";
+import SoonShelf from "../../components/ui/SoonShelf";
 import "./PostComponent.css";
 
 const VIEW_ICONS = {
@@ -172,6 +173,8 @@ export default function PostPage() {
           onApply={(search) => setParams(search, { replace: true })}
         />
       )}
+
+      {panelOpen && <SoonShelf place="posts" />}
 
       {chips.length > 0 && (
         <div className="pl-chips">

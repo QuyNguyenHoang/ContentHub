@@ -32,6 +32,7 @@ import {
 } from "../../features/plan/planStore";
 import usePlans from "../../features/plan/usePlans";
 import { downloadText } from "../../services/download";
+import SoonShelf from "../../components/ui/SoonShelf";
 import "./Plan.css";
 
 const VIEWS = { month: "Tháng", week: "Tuần", list: "Danh sách" } as const;
@@ -304,6 +305,7 @@ export default function CalendarPage() {
         </div>
       )}
 
+      <SoonShelf place="calendar" />
       {editing && (
         <PlanDialog
           plan={editing}

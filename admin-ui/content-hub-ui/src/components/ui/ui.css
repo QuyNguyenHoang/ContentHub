@@ -158,3 +158,95 @@
     color: var(--ad-muted);
   }
 }
+
+/* ===== Khung chức năng sắp có của một trang ===== */
+.ui-soon-pop ul {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding-left: 1.1rem;
+  list-style: disc;
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+
+.ui-shelf {
+  border: 1px solid var(--ad-line);
+  border-radius: var(--ad-radius);
+  background: var(--ad-surface);
+  color: var(--ad-ink);
+
+  & > summary {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border-radius: inherit;
+    font-weight: 600;
+    font-size: 0.9rem;
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    & > svg {
+      margin-left: auto;
+      transition: rotate 0.15s;
+    }
+  }
+
+  &[open] > summary > svg {
+    rotate: 180deg;
+  }
+
+  & > p {
+    margin: 0;
+    padding: 0 1rem 1rem;
+    color: var(--ad-muted);
+  }
+
+  & > ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 0.5rem;
+    align-items: start;
+    margin: 0;
+    padding: 0 1rem 1rem;
+    list-style: none;
+  }
+
+  & .ad-menu > button {
+    justify-content: space-between;
+    width: 100%;
+    height: auto;
+    padding-block: 0.4rem;
+    text-align: start;
+    white-space: normal;
+  }
+
+  /* Lời giải thích mở ngay bên dưới nút, không bị cắt ở mép khung */
+  & .ad-menu-pop {
+    position: static;
+    min-width: 0;
+    margin-top: 0.35rem;
+    box-shadow: none;
+  }
+
+  & .ui-soon-pop {
+    width: auto;
+  }
+}
+
+/* Đang đọc tập trung thì chỉ còn bài viết */
+[data-reading="focus"] .ui-shelf {
+  display: none;
+}
+
+@media print {
+  .ui-shelf {
+    display: none;
+  }
+}

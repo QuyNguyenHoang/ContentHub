@@ -15,6 +15,7 @@ import {
 } from "../../features/projects/projectStore";
 import useProjects from "../../features/projects/useProjects";
 import { readLink } from "../../features/cv/cvStore";
+import SoonShelf from "../../components/ui/SoonShelf";
 import "./Career.css";
 
 const FILTERS: { name: keyof ProjectFilter; label: string }[] = [
@@ -195,6 +196,7 @@ export default function ProjectsPage() {
           )}
         </>
       )}
+      <SoonShelf place="projects" />
     </div>
   );
 }

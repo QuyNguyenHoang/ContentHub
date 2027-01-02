@@ -7,6 +7,7 @@ import useDecorate from "../../features/content-blocks/useDecorate";
 import { offlineStore } from "../../features/offline/offlineStore";
 import { useLocalStore } from "../../services/localStore";
 import { readPostContent } from "../content/PostForUserUI/postContent";
+import SoonShelf from "../../components/ui/SoonShelf";
 import "./Help.css";
 
 export default function OfflinePage() {
@@ -63,6 +64,7 @@ export default function OfflinePage() {
           </ul>
         )}
       </section>
+      <SoonShelf place="offline" />
     </div>
   );
 }

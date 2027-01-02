@@ -30,6 +30,7 @@ import StatusDialog, {
 import StatusTabs from "../../pages/content/PostUI/StatusTabs";
 import { loadStatusCounts } from "../dashboard/dashboardData";
 import { POST_STATUS, POST_STATUS_OPTIONS } from "./postStatus";
+import SoonShelf from "../../components/ui/SoonShelf";
 
 export default function PostManagement() {
   const navigate = useNavigate();
@@ -297,6 +298,7 @@ export default function PostManagement() {
         />
       </section>
 
+      <SoonShelf place="admin-posts" />
       <DeletedPost
         showDeletedPost={showDeletedPost}
         setShowDeletedPost={setShowDeletedPost}

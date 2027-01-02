@@ -1,10 +1,13 @@
 import { Link } from "react-router-dom";
 import PageHeader from "../../components/admin/PageHeader";
+import useRoles from "../../components/hooks/useRoles";
 import ShortcutList from "../../components/layouts/user/ShortcutList";
 import SoonButton from "../../components/ui/SoonButton";
+import SoonShelf from "../../components/ui/SoonShelf";
+import { canSeeSoon } from "../../config/features";
 import "./Help.css";
 
-const QUESTIONS = [
+const QUESTIONS: { ask: string; answer: string; soon?: boolean }[] = [
   {
     ask: "Tôi viết bài xong thì bài đi đâu?",
     answer:
@@ -24,6 +27,7 @@ const QUESTIONS = [
     ask: "Nhãn Soon nghĩa là gì?",
     answer:
       "Chức năng đó chưa dùng được. Trang Lộ trình cho biết mọi chức năng đang ở đâu.",
+    soon: true,
   },
   {
     ask: "Mất mạng thì đọc được gì?",
@@ -33,23 +37,27 @@ const QUESTIONS = [
 ];
 
 export default function HelpPage() {
+  const showSoon = canSeeSoon(useRoles());
   return (
     <div className="ux-page ad-page hp-page">
       <PageHeader title="Trợ giúp" description="Câu hỏi hay gặp và phím tắt.">
         <SoonButton feature="feedback" />
       </PageHeader>
       <section className="ad-card hp-questions">
-        {QUESTIONS.map(({ ask, answer }) => (
-          <details key={ask}>
-            <summary>{ask}</summary>
-            <p>{answer}</p>
-          </details>
-        ))}
+        {QUESTIONS.filter(({ soon }) => !soon || showSoon).map(
+          ({ ask, answer }) => (
+            <details key={ask}>
+              <summary>{ask}</summary>
+              <p>{answer}</p>
+            </details>
+          ),
+        )}
       </section>
       <section className="ad-card hp-box">
         <h2>Phím tắt</h2>
         <ShortcutList />
       </section>
+      <SoonShelf place="help" />
       <p>
         Xem thêm <Link to="/changelog">Có gì mới</Link>,{" "}
         <Link to="/roadmap">Lộ trình</Link> và{" "}

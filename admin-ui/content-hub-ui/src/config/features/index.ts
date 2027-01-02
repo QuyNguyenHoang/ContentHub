@@ -1,4 +1,5 @@
 import { FEATURES } from "./catalog";
+import { SHOW_SOON_TO_GUESTS } from "../soon/places";
 import { GROUPS } from "./types";
 import type { AdminSection, Feature, GroupKey, Role } from "./types";
 
@@ -45,10 +46,18 @@ export const readRoles = (roles?: string | null): Role[] => {
 export const canUse = (feature: Feature, roles: Role[]) =>
   feature.roles.some((role) => roles.includes(role));
 
+/** Khách không thấy mục Soon khi cờ cấu hình đang tắt. */
+export const canSeeSoon = (roles: Role[]) =>
+  SHOW_SOON_TO_GUESTS || !roles.includes("guest");
+
+/** Mục được phép hiện ra với người này. */
+export const canSee = (feature: Feature, roles: Role[]) =>
+  canUse(feature, roles) && (feature.status === "ready" || canSeeSoon(roles));
+
 export const userMenu = (roles: Role[]) =>
   USER_MENU.map(({ title, keys }) => ({
     title,
-    items: keys.map(getFeature).filter((feature) => canUse(feature, roles)),
+    items: keys.map(getFeature).filter((feature) => canSee(feature, roles)),
   })).filter(({ items }) => items.length > 0);
 
 export const ADMIN_SECTIONS: AdminSection[] = ["Overview", "Content", "System"];

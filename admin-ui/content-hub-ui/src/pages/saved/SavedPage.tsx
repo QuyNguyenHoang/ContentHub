@@ -24,6 +24,7 @@ import {
   type SavedItem,
 } from "../../features/saved/savedStore";
 import { useLocalStore } from "../../services/localStore";
+import SoonShelf from "../../components/ui/SoonShelf";
 import "./SavedPage.css";
 
 const ALL = "all";
@@ -404,6 +405,7 @@ export default function SavedPage() {
           </div>
         </Modal>
       )}
+      <SoonShelf place="saved" />
       {toast}
     </div>
   );

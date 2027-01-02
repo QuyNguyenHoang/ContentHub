@@ -39,6 +39,7 @@ import { keepPost, offlineStore } from "../offline/offlineStore";
 import useDecorate from "../content-blocks/useDecorate";
 import Highlighter from "../reader/Highlighter";
 import QrDialog from "../share/QrDialog";
+import SoonShelf from "../../components/ui/SoonShelf";
 import "./PostDetailComponent.css";
 
 export default function PostDetailPage() {
@@ -302,6 +303,7 @@ function PostDetailView({ postId }: { postId: string }) {
               onNotice={notify}
             />
 
+            {postDetail && <SoonShelf place="reader" />}
             {/* COMMENT */}
             <section id="comments" className="post-comments">
               <Comment />

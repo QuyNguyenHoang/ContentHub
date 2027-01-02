@@ -45,6 +45,11 @@ export default function Home() {
       {soon.length > 0 && (
         <section>
           <h2 className="ad-section-title">Coming soon</h2>
+          <p className="ad-roadmap-link">
+            <Link className="ad-more" to="/admin/roadmap">
+              Xem lộ trình quản trị đầy đủ
+            </Link>
+          </p>
           <ul className="ad-shortcuts">
             {soon.map(({ key, icon: Icon, en }) => (
               <li key={key}>

@@ -48,6 +48,8 @@ export interface Feature {
   en?: { label: string; description: string; section: AdminSection };
   /** Endpoint máy chủ còn thiếu. Mục Soon không có trường này là phần giao diện chưa viết. */
   needs?: string[];
+  /** Mã trong danh mục config/soon mà mục Soon này đã gộp vào, mã chính đứng đầu. */
+  codes?: string[];
 }
 
 export type AdminSection = "Overview" | "Content" | "System";

@@ -20,6 +20,7 @@ import {
 } from "../../features/media/playback";
 import { moveItem } from "../../services/list";
 import { createLocalStore } from "../../services/localStore";
+import SoonShelf from "../../components/ui/SoonShelf";
 import "./Media.css";
 
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
@@ -390,6 +391,7 @@ export default function PlayerPage() {
           </aside>
         </div>
       )}
+      <SoonShelf place="player" />
       {toast}
     </div>
   );

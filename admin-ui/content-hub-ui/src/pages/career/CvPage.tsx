@@ -36,6 +36,7 @@ import QrDialog from "../../features/share/QrDialog";
 import { downloadText } from "../../services/download";
 import { explainError } from "../../services/explainError";
 import { useLocalStore } from "../../services/localStore";
+import SoonShelf from "../../components/ui/SoonShelf";
 import "../media/Media.css";
 import "./Career.css";
 
@@ -164,6 +165,7 @@ export default function CvPage() {
             </div>
           </EmptyState>
         </section>
+        <SoonShelf place="cv" />
         {fileField}
         {toast}
       </div>
@@ -439,6 +441,7 @@ export default function CvPage() {
         <CvPreview cv={cv} />
       </div>
 
+      <SoonShelf place="cv" />
       {createPortal(
         <div className="cv-print">
           <CvPaper cv={cv} />

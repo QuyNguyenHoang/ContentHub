@@ -10,7 +10,13 @@ import RoleManagement from "../features/system/RoleManagement";
 import PermissionManagement from "../features/system/PermissionManagement";
 import NewUser from "../pages/system/User/NewUser";
 import { soonPages } from "../config/features";
-import SoonPage from "../pages/soon/SoonPage";
+import { SHOW_SOON_TO_GUESTS } from "../config/soon/places";
+const SoonPage = lazy(() => import("../pages/soon/SoonPage"));
+const HubIndex = lazy(() => import("../pages/hub/HubIndex"));
+const HubGroup = lazy(() => import("../pages/hub/HubGroup"));
+const HubItemPage = lazy(() => import("../pages/hub/HubItemPage"));
+const RoadmapItemPage = lazy(() => import("../pages/hub/RoadmapItemPage"));
+const AdminRoadmap = lazy(() => import("../pages/roadmap/AdminRoadmap"));
 const Roadmap = lazy(() => import("../pages/roadmap/Roadmap"));
 const NotFoundPage = lazy(() => import("../pages/ErrorPage/NotFoundPage"));
 const ForbiddenPage = lazy(() => import("../pages/ErrorPage/ForbiddenPage"));
@@ -64,6 +70,13 @@ const soonRoutes = (needsLogin: boolean) =>
     element: <SoonPage key={feature.key} feature={feature} />,
   }));
 
+/** Danh mục đầy đủ. Khách chỉ vào được khi cờ cấu hình cho phép. */
+const hubRoutes = [
+  { path: "/hub", element: <HubIndex /> },
+  { path: "/hub/:group", element: <HubGroup /> },
+  { path: "/hub/:group/:slug", element: <HubItemPage /> },
+];
+
 //get token
 const routes = [
   {
@@ -99,6 +112,9 @@ const routes = [
           { path: "posts", name: "Posts", element: <PostManagement /> },
           { path: "users", name: "Users", element: <UserManagement /> },
           { path: "users/newUser", name: "NewUser", element: <NewUser /> },
+          { path: "roadmap", element: <AdminRoadmap /> },
+          { path: "roadmap/:id", element: <RoadmapItemPage /> },
+          { path: "hub/:group", element: <HubGroup admin /> },
         ],
       },
     ],
@@ -128,6 +144,7 @@ const routes = [
           { path: "/projects/:slug", element: <ProjectPage /> },
           { path: "/comment", element: <RealtimeTest /> },
           ...soonRoutes(true),
+          ...(SHOW_SOON_TO_GUESTS ? [] : hubRoutes),
         ],
       },
     ],
@@ -150,6 +167,7 @@ const routes = [
       { path: "privacy", element: <PrivacyPage /> },
       { path: "offline", element: <OfflinePage /> },
       ...soonRoutes(false),
+      ...(SHOW_SOON_TO_GUESTS ? hubRoutes : []),
     ],
   },
   {

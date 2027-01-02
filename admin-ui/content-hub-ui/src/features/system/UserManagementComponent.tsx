@@ -25,6 +25,7 @@ import Toast from "../../components/common/Toast";
 import type { RootState } from "../../components/layouts/store/store";
 import UserDetail from "../../pages/system/User/UserDetail";
 import UserTable from "../../pages/system/User/UserTable";
+import SoonShelf from "../../components/ui/SoonShelf";
 
 const USER_FILTER = {
   ADMIN: "admin",
@@ -326,6 +327,7 @@ export default function UserManagement() {
         />
       </section>
 
+      <SoonShelf place="admin-users" />
       <UserDetail
         loading={loading}
         onRetry={loadUserDetail}

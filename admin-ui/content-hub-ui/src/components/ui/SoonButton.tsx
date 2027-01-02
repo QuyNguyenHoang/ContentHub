@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
-import { getFeature } from "../../config/features";
-import HeaderMenu from "../layouts/store/header/HeaderMenu";
-import SoonBadge from "./SoonBadge";
+import { canSeeSoon, getFeature } from "../../config/features";
+import useRoles from "../hooks/useRoles";
+import SoonTip from "./SoonTip";
 
 interface Props {
   /** Mã chức năng trong config/features. */
@@ -12,27 +11,16 @@ interface Props {
 
 /** Nút cho chức năng chưa có: bấm vào sẽ giải thích thay vì không làm gì. */
 export default function SoonButton({ feature: key, children }: Props) {
-  const feature = getFeature(key);
+  const { label, description } = getFeature(key);
+  if (!canSeeSoon(useRoles())) return null;
   return (
-    <HeaderMenu
-      label={`${feature.label}, sắp có`}
-      buttonClass="ad-btn"
-      button={
-        <>
-          {children ?? feature.label}
-          <SoonBadge />
-        </>
-      }
+    <SoonTip
+      name={label}
+      text={description}
+      to="/roadmap"
+      linkLabel="Xem lộ trình"
     >
-      {(close) => (
-        <div className="ui-soon-pop">
-          <strong>{feature.label}</strong>
-          <p>{feature.description}</p>
-          <Link to="/roadmap" onClick={close}>
-            Xem lộ trình
-          </Link>
-        </div>
-      )}
-    </HeaderMenu>
+      {children}
+    </SoonTip>
   );
 }

@@ -20,6 +20,7 @@ import {
   loadStatusCounts,
   type Period,
 } from "./dashboardData";
+import SoonShelf from "../../components/ui/SoonShelf";
 import "../../pages/dashboard/Dashboard.css";
 
 const loadTopUsers = async () => (await analyticApi.getTopUserByPost()).data;
@@ -136,6 +137,7 @@ export default function DashboardComponent() {
         state={topUsers.state}
         onRetry={() => void topUsers.reload()}
       />
+      <SoonShelf place="dashboard" />
     </div>
   );
 }

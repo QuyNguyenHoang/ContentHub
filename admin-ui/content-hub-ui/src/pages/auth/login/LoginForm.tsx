@@ -6,6 +6,7 @@ import photo from "../../../assets/images/home/wall-team.webp";
 import AuthField from "../AuthField";
 import AuthLayout from "../AuthLayout";
 import GoogleButton from "../GoogleButton";
+import { SHOW_SOON_TO_GUESTS } from "../../../config/soon/places";
 
 const DEMO: LoginRequestDto = { username: "Demo", password: "Demo@123" };
 
@@ -86,9 +87,11 @@ export default function LoginForm({
             />
             Remember my username
           </label>
-          <Link className="au-forgot" to="/forgot-password">
-            Forgot your password?
-          </Link>
+          {SHOW_SOON_TO_GUESTS && (
+            <Link className="au-forgot" to="/forgot-password">
+              Forgot your password?
+            </Link>
+          )}
         </div>
         <button
           type="submit"

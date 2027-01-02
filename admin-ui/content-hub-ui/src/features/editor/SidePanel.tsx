@@ -5,6 +5,7 @@ import { useEditorState } from "@tiptap/react";
 import FilterTabs from "../../components/ui/FilterTabs";
 import SoonButton from "../../components/ui/SoonButton";
 import type { DraftForm } from "./draft";
+import SoonShelf from "../../components/ui/SoonShelf";
 
 const SEO_TITLE = 60;
 const SEO_DESCRIPTION = 155;
@@ -154,6 +155,7 @@ export default function SidePanel({ editor, form, words, children }: Props) {
           <SoonButton feature="editor-settings">Danh mục, quyền xem</SoonButton>
           <SoonButton feature="editor-publish">Hẹn giờ, phiên bản</SoonButton>
           <SoonButton feature="ai-editor">Trợ lý viết</SoonButton>
+          <SoonShelf place="editor" />
         </div>
       </div>
 

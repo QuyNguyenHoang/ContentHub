@@ -17,6 +17,7 @@ import Toast from "../../components/common/Toast";
 import NewRole from "../../pages/system/Role/NewRole";
 import RolePreview from "../../pages/system/Role/RolePreview";
 import RoleTable from "../../pages/system/Role/RoleTable";
+import SoonShelf from "../../components/ui/SoonShelf";
 
 export default function RoleManagement() {
   const [roles, setRoles] = useState<RoleResponse[]>([]);
@@ -220,6 +221,7 @@ export default function RoleManagement() {
         />
       </section>
 
+      <SoonShelf place="admin-roles" />
       <NewRole
         editing={editingRole}
         saving={saving}

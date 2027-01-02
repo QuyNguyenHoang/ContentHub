@@ -30,6 +30,7 @@ import { shrinkPhoto } from "../../features/appearance/shrinkPhoto";
 import { downloadText } from "../../services/download";
 import { useLocalStore } from "../../services/localStore";
 import { sidebarStore } from "../../services/shellStore";
+import SoonShelf from "../../components/ui/SoonShelf";
 import "./Appearance.css";
 
 const CHOICES = [
@@ -353,6 +354,7 @@ export default function AppearancePage() {
           </form>
         </section>
       </div>
+      <SoonShelf place="appearance" />
       <input
         ref={fileInput}
         type="file"
