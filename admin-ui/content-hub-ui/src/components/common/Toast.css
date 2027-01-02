@@ -69,6 +69,12 @@
   }
 }
 
+/* Thanh này báo lúc thông báo tự đóng, nên vẫn chạy khi bật giảm chuyển động.
+   Chế độ đó ép mọi animation về 0.01ms !important, ở đây phải dùng !important. */
+.toast.ad-toast .ad-toast-time {
+  animation-duration: var(--toast-time, 3s) !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .toast.ad-toast {
     animation: none;

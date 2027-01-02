@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, type CSSProperties } from "react";
 import {
   BsCheckCircleFill,
   BsExclamationCircleFill,
@@ -78,7 +78,7 @@ export default function Toast({
       <span
         key={`${readMessage(message)}-${duration}`}
         className="ad-toast-time"
-        style={{ animationDuration: `${duration}ms` }}
+        style={{ "--toast-time": `${duration}ms` } as CSSProperties}
       />
     </div>
   );
